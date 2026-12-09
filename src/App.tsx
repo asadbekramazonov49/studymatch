@@ -713,34 +713,62 @@ const isImg=f=>f&&f.type&&f.type.startsWith('image/');
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 
 function Composer({busy,progress,isS,att,setAtt,onSend,onMic}){
-  const [txt,setTxt]=useState(''),ta=useRef(null);
-  const add=files=>{const ok=[...files].filter(Boolean).slice(0,10);if(ok.length)setAtt(a=>[...a,...ok.map(f=>({f,id:Math.random().toString(36).slice(2),url:isImg(f)?URL.createObjectURL(f):''}))].slice(0,10))};
+  const [txt,setTxt]=useState(''),[menu,setMenu]=useState(false),ta=useRef(null),mref=useRef(null);const [cfg]=useSettings();
+  const add=files=>{const ok=[...files].filter(Boolean).slice(0,10);if(ok.length)setAtt(a=>[...a,...ok.map(f=>({f,id:Math.random().toString(36).slice(2),url:isImg(f)?URL.createObjectURL(f):''}))].slice(0,10));setMenu(false)};
   const go=()=>{const t=txt.trim();if(busy||(!t&&!att.length))return;onSend(t);setTxt('');if(ta.current)ta.current.style.height=''};
-  const grow=e=>{const el=e.target;el.style.height='auto';el.style.height=Math.min(140,el.scrollHeight)+'px'};
-  const rb='w-10 h-10 rounded-full grid place-items-center shrink-0 transition active:scale-95';
-  const soft=`${rb} bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 cursor-pointer`;
+  const grow=e=>{const el=e.target;el.style.height='auto';el.style.height=Math.min(144,el.scrollHeight)+'px'};
+  useEffect(()=>{if(!menu)return;const f=e=>{if(mref.current&&!mref.current.contains(e.target))setMenu(false)};const k=e=>{if(e.key==='Escape')setMenu(false)};document.addEventListener('pointerdown',f);document.addEventListener('keydown',k);return()=>{document.removeEventListener('pointerdown',f);document.removeEventListener('keydown',k)}},[menu]);
+  const ib='w-9 h-9 rounded-full grid place-items-center shrink-0 text-slate-500 dark:text-slate-400 hover:text-violet-600 hover:bg-violet-100/70 dark:hover:text-violet-300 dark:hover:bg-white/10 transition cursor-pointer';
+  const mi='flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-white/5 cursor-pointer';
+  const chip=(c,ic)=><span className={`w-9 h-9 rounded-xl grid place-items-center ${c}`}><I n={ic} c="w-[18px] h-[18px]" sw={1.75}/></span>;
+  const file=(accept,extra={})=><input type="file" multiple accept={accept} className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}} {...extra}/>;
   const can=txt.trim()||att.length;
   return <div className="border-t border-slate-200 dark:border-white/10">
-    {att.length>0&&<div className="px-3 pt-3 flex gap-2 overflow-x-auto">{att.map(x=><div key={x.id} className="relative shrink-0">
-      {x.url?<img src={x.url} alt="" className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-white/10"/>:<div className="w-36 h-20 rounded-xl border border-slate-200 dark:border-white/10 p-2 text-xs flex flex-col justify-between"><I n="file" c="w-5 h-5 text-violet-600"/><span className="truncate">{x.f.name}</span><span className="text-slate-400">{kb(x.f.size)}</span></div>}
+    {att.length>0&&<div className="px-3 pt-3 flex gap-2 overflow-x-auto">{att.map(x=><div key={x.id} className="relative shrink-0 pop">
+      {x.url?<img src={x.url} alt="" className="w-20 h-20 rounded-2xl object-cover border border-slate-200 dark:border-white/10"/>:<div className="w-36 h-20 rounded-2xl border border-slate-200 dark:border-white/10 p-2 text-xs flex flex-col justify-between"><I n="file" c="w-5 h-5 text-violet-600"/><span className="truncate">{x.f.name}</span><span className="text-slate-400">{kb(x.f.size)}</span></div>}
       {!busy&&<button onClick={()=>{x.url&&URL.revokeObjectURL(x.url);setAtt(a=>a.filter(y=>y.id!==x.id))}} aria-label={tr('Remove')} className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 grid place-items-center shadow"><I n="x" c="w-3.5 h-3.5"/></button>}</div>)}
-      {!busy&&att.length<10&&<label className="w-20 h-20 shrink-0 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/20 grid place-items-center text-slate-400 hover:text-violet-600 hover:border-violet-400 cursor-pointer" title={tr('Add more')}><I n="plus"/><input type="file" multiple accept="image/*" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>}</div>}
+      {!busy&&att.length<10&&<label className="w-20 h-20 shrink-0 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/20 grid place-items-center text-slate-400 hover:text-violet-600 hover:border-violet-400 cursor-pointer" title={tr('Add more')}><I n="plus"/>{file('image/*')}</label>}</div>}
     {busy&&progress&&<div className="px-3 pt-2"><div className="h-1 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div className="h-full bg-violet-600 transition-all" style={{width:`${progress[0]/progress[1]*100}%`}}/></div><p className="text-[11px] text-slate-500 mt-1">{tr('Sending…')} {progress[0]}/{progress[1]}</p></div>}
-    <div className="p-3 flex items-end gap-2">
-      <label className={soft} title={tr("Send photo")}><I n="image" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept="image/*" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>
-      <label className={soft+' hidden sm:grid'} title={tr("Send file")}><I n="clip" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept=".pdf,.txt,.md,.csv,.json,.doc,.docx" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>
-      <textarea ref={ta} rows="1" className={inp+' !rounded-2xl !px-4 resize-none !py-2.5 max-h-36 !text-base sm:!text-sm'} placeholder={busy?tr('Sending…'):att.length?tr('Add a caption…'):isS?tr('Save a note…'):tr('Write a message…')} value={txt}
-        onChange={e=>{setTxt(e.target.value);grow(e)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}}}
-        onPaste={e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();add(fs)}}}/>
-      {can?<button onClick={go} disabled={busy} aria-label={tr('Send')} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`}><I n="send" c="w-5 h-5" sw={1.75}/></button>
-      :<button onClick={onMic} disabled={busy} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`} title={tr("Record voice message")}><I n="mic" c="w-5 h-5" sw={1.75}/></button>}
+    <div className="p-2.5 sm:p-3 flex items-end gap-2">
+      <div className="flex-1 min-w-0 flex items-end gap-0.5 rounded-[22px] border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[.04] p-1 focus-within:border-violet-400 dark:focus-within:border-violet-500/60 focus-within:bg-white dark:focus-within:bg-white/[.06] focus-within:ring-4 focus-within:ring-violet-500/10 transition">
+        <div className="relative" ref={mref}>
+          <button type="button" onClick={()=>setMenu(!menu)} className={ib+(menu?' !text-violet-600 bg-violet-100/70 dark:bg-white/10':'')} aria-label={tr('Attach')} aria-expanded={menu} title={tr('Attach')}><I n="plus" c={`w-5 h-5 transition-transform ${menu?'rotate-45':''}`}/></button>
+          {menu&&<div className="absolute bottom-12 left-0 z-20 w-56 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xl p-1.5 pop" role="menu">
+            <label className={mi} role="menuitem">{chip('bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200','image')}{tr('Photos')}{file('image/*')}</label>
+            <label className={mi+' sm:hidden'} role="menuitem">{chip('bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200','camera')}{tr('Take a photo')}{file('image/*',{capture:'environment',multiple:false})}</label>
+            <label className={mi} role="menuitem">{chip('bg-amber-100 text-amber-700 dark:bg-amber-400/20 dark:text-amber-200','file')}{tr('Document')}{file('.pdf,.txt,.md,.csv,.json,.doc,.docx,.ppt,.pptx,.xls,.xlsx')}</label>
+          </div>}
+        </div>
+        <textarea ref={ta} rows="1" className="flex-1 min-w-0 bg-transparent resize-none outline-none py-2 px-1.5 max-h-36 text-base sm:text-sm leading-5 placeholder:text-slate-400" placeholder={busy?tr('Sending…'):att.length?tr('Add a caption…'):isS?tr('Save a note…'):tr('Write a message…')} value={txt}
+          onChange={e=>{setTxt(e.target.value);grow(e)}} onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;const send=cfg.enter?!e.shiftKey:(e.ctrlKey||e.metaKey);if(send){e.preventDefault();go()}}}
+          onPaste={e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();add(fs)}}}/>
+        <label className={ib} title={tr("Send photo")} aria-label={tr("Send photo")}><I n="image" c="w-5 h-5" sw={1.75}/>{file('image/*')}</label>
+      </div>
+      {can?<button key="s" onClick={go} disabled={busy} aria-label={tr('Send')} title={tr('Send')} className="pop w-11 h-11 rounded-full grid place-items-center shrink-0 text-white bg-violet-600 hover:bg-violet-700 shadow-lg shadow-violet-600/25 transition active:scale-90 disabled:opacity-50"><I n="send" c="w-5 h-5 -ml-0.5" sw={1.9}/></button>
+      :<button key="m" onClick={onMic} disabled={busy} aria-label={tr("Record voice message")} title={tr("Record voice message")} className="pop w-11 h-11 rounded-full grid place-items-center shrink-0 text-white bg-violet-600 hover:bg-violet-700 shadow-lg shadow-violet-600/25 transition active:scale-90 disabled:opacity-50"><I n="mic" c="w-5 h-5" sw={1.9}/></button>}
     </div>
-    <p className="hidden sm:block px-4 pb-2 -mt-1 text-[11px] text-slate-400">{tr('Tip: drag photos into the chat or paste them with Ctrl+V. Shift+Enter for a new line.')}</p>
+    <p className="hidden sm:block px-4 pb-2 -mt-1 text-[11px] text-slate-400">{cfg.enter?tr('Tip: drag photos into the chat or paste them with Ctrl+V. Shift+Enter for a new line.'):tr('Tip: drag photos into the chat or paste them with Ctrl+V. Ctrl+Enter to send.')}</p>
   </div>;
 }
 
+// Voice message bubble: play/pause, a waveform you can tap to seek, and playback speed.
+function Voice({url,dur,mine,id}){
+  const a=useRef(),[on,setOn]=useState(false),[t,setT]=useState(0),[d,setD]=useState(dur||0),[rate,setRate]=useState(1);
+  const bars=useMemo(()=>{let h=7;for(const c of String(id||url||''))h=(h*31+c.charCodeAt(0))>>>0;return Array.from({length:30},()=>{h=(h*1103515245+12345)>>>0;return .22+((h>>>16)%100)/128})},[id,url]);
+  const toggle=()=>{const el=a.current;if(!el)return;if(el.paused){document.querySelectorAll('audio[data-voice]').forEach(o=>o!==el&&o.pause());el.playbackRate=rate;el.play().catch(()=>{})}else el.pause()};
+  const seek=e=>{const r=e.currentTarget.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(a.current&&d){a.current.currentTime=f*d;setT(f*d)}};
+  const f2=n=>`${Math.floor((n||0)/60)}:${String(Math.floor((n||0)%60)).padStart(2,'0')}`;const prog=d?t/d:0;
+  return <div className="flex items-center gap-2.5 w-60 max-w-full py-0.5">
+    <audio data-voice ref={a} src={url} preload="metadata" onPlay={()=>setOn(true)} onPause={()=>setOn(false)} onEnded={()=>{setOn(false);setT(0)}} onTimeUpdate={e=>setT(e.currentTarget.currentTime)} onLoadedMetadata={e=>{const v=e.currentTarget.duration;if(isFinite(v)&&v>0)setD(v)}}/>
+    <button onClick={toggle} className={`w-10 h-10 rounded-full grid place-items-center shrink-0 transition active:scale-90 ${mine?'bg-white text-violet-700 hover:bg-violet-50':'bg-violet-600 text-white hover:bg-violet-700'}`} aria-label={on?tr('Pause'):tr('Play')}><I n={on?'pause':'play'} c={`w-4 h-4 ${on?'':'ml-0.5'}`} sw={2.4}/></button>
+    <div className="flex-1 min-w-0">
+      <div onClick={seek} role="slider" aria-label={tr('Voice message')} aria-valuemin={0} aria-valuemax={Math.round(d)} aria-valuenow={Math.round(t)} className="flex items-center gap-[2px] h-7 cursor-pointer">{bars.map((h,i)=><span key={i} className={`flex-1 rounded-full transition-colors ${i/bars.length<prog?(mine?'bg-white':'bg-violet-600 dark:bg-violet-400'):(mine?'bg-white/40':'bg-slate-300 dark:bg-white/20')}`} style={{height:`${h*100}%`}}/>)}</div>
+      <div className={`flex justify-between items-center text-[11px] mt-0.5 ${mine?'text-white/80':'text-slate-500'}`}><span className="tabular-nums">{f2(on||t?t:d)}</span><button onClick={()=>{const r=rate===1?1.5:rate===1.5?2:1;setRate(r);if(a.current)a.current.playbackRate=r}} className={`font-semibold px-1.5 rounded-md ${mine?'bg-white/15':'bg-slate-200/70 dark:bg-white/10'}`} title={tr('Playback speed')}>{rate}×</button></div>
+    </div></div>;
+}
+
 function Messages({conn,active,setActive,msgs,send,myId,saved,saveItem,delSaved,flash,startCall}){
-  const [busy,setBusy]=useState(false),[progress,setProgress]=useState(null),[att,setAtt]=useState([]),[drag,setDrag]=useState(0),[q,setQ]=useState(''),[read,setRead]=useState(()=>lsGet('sm-read-'+myId,{})),box=useRef(),[view,setView]=useState(null),[recOn,setRecOn]=useState(false),[sec,setSec]=useState(0),end=useRef(),mrRef=useRef(),chunks=useRef([]),cancel=useRef(false),t0=useRef(0),tm=useRef();
+  const [busy,setBusy]=useState(false),[progress,setProgress]=useState(null),[att,setAtt]=useState([]),[drag,setDrag]=useState(0),[q,setQ]=useState(''),[read,setRead]=useState(()=>lsGet('sm-read-'+myId,{})),box=useRef(),[view,setView]=useState(null),[recOn,setRecOn]=useState(false),[sec,setSec]=useState(0),end=useRef(),mrRef=useRef(),chunks=useRef([]),cancel=useRef(false),t0=useRef(0),tm=useRef(),[wave,setWave]=useState([]),recA=useRef(null);
   const isS=active==='saved';
   const lastTs=id=>{const t=msgs.filter(x=>(x.from===myId&&x.to===id)||(x.from===id&&x.to===myId));return t.length?Math.max(...t.map(x=>x.ts||0)):0};
   const unreadOf=id=>msgs.filter(x=>x.from===id&&x.to===myId&&(x.ts||0)>(read[id]||0)).length;
@@ -759,13 +787,13 @@ function Messages({conn,active,setActive,msgs,send,myId,saved,saveItem,delSaved,
   const deliver=async o=>{setBusy(true);try{await deliver1(o)}catch(e){flash(tr('Could not send')+': '+((e&&e.message)||'upload failed'))}setBusy(false)};
   const sendAll=async t=>{if(busy)return;const files=att;if(!files.length){deliver({t});return}
     setBusy(true);setProgress([0,files.length]);let failed=0;
-    for(let i=0;i<files.length;i++){const x=files[i];try{const img=isImg(x.f);const blob=img?await shrinkImage(x.f):x.f;await deliver1({kind:img?'image':'file',blob,fn:x.f.name,t:i===files.length-1?t:''})}catch(e){failed++}setProgress([i+1,files.length])}
+    for(let i=0;i<files.length;i++){const x=files[i];try{const img=isImg(x.f);const blob=img?await shrinkImage(x.f,SETV.hq?2048:1280):x.f;await deliver1({kind:img?'image':'file',blob,fn:x.f.name,t:i===files.length-1?t:''})}catch(e){failed++}setProgress([i+1,files.length])}
     files.forEach(x=>x.url&&URL.revokeObjectURL(x.url));setAtt([]);setBusy(false);setProgress(null);if(failed)flash(`${tr('Could not send')}: ${failed}`)};
   const dropIn=e=>{e.preventDefault();setDrag(0);const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length)setAtt(a=>[...a,...fs.slice(0,10).map(f=>({f,id:Math.random().toString(36).slice(2),url:isImg(f)?URL.createObjectURL(f):''}))].slice(0,10))};
-  const startRec=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);chunks.current=[];cancel.current=false;mr.ondataavailable=e=>{e.data&&e.data.size&&chunks.current.push(e.data)};mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tm.current);setRecOn(false);const dur=Math.round((Date.now()-t0.current)/1000);if(cancel.current||dur<1||!chunks.current.length)return;const mime=(mr.mimeType||'audio/webm').includes('mp4')?'video/mp4':'video/webm';deliver({kind:'voice',blob:new Blob(chunks.current,{type:mime}),dur,fn:'voice-message'})};mr.start();mrRef.current=mr;t0.current=Date.now();setSec(0);tm.current=setInterval(()=>setSec(Math.round((Date.now()-t0.current)/1000)),500);setRecOn(true)}catch(e){flash(tr('Microphone is not available. Allow microphone access for this page and try again.'))}};
+  const startRec=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:SETV.mic?{ideal:SETV.mic}:undefined,noiseSuppression:SETV.ns,echoCancellation:true}});const mr=new MediaRecorder(st);setWave([]);try{const C=window.AudioContext||window.webkitAudioContext,ac=new C(),an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.fftSize);let last=0,raf=0;const tick=ts=>{raf=requestAnimationFrame(tick);if(ts-last<70)return;last=ts;an.getByteTimeDomainData(buf);let sum=0;for(const x of buf){const d=(x-128)/128;sum+=d*d}const v=Math.min(1,Math.sqrt(sum/buf.length)*5);setWave(w=>[...w,v].slice(-40))};raf=requestAnimationFrame(tick);recA.current={stop:()=>{cancelAnimationFrame(raf);ac.close().catch(()=>{})}}}catch(e){}chunks.current=[];cancel.current=false;mr.ondataavailable=e=>{e.data&&e.data.size&&chunks.current.push(e.data)};mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());recA.current&&recA.current.stop();recA.current=null;clearInterval(tm.current);setRecOn(false);const dur=Math.round((Date.now()-t0.current)/1000);if(cancel.current||dur<1||!chunks.current.length)return;const mime=(mr.mimeType||'audio/webm').includes('mp4')?'video/mp4':'video/webm';deliver({kind:'voice',blob:new Blob(chunks.current,{type:mime}),dur,fn:'voice-message'})};mr.start();mrRef.current=mr;t0.current=Date.now();setSec(0);tm.current=setInterval(()=>setSec(Math.round((Date.now()-t0.current)/1000)),500);setRecOn(true)}catch(e){flash(tr('Microphone is not available. Allow microphone access for this page and try again.'))}};
   const stopRec=ok=>{cancel.current=!ok;try{mrRef.current&&mrRef.current.state!=='inactive'&&mrRef.current.stop()}catch(e){}};
   const bub=(x,i)=>{const mine=x.from===myId;
-    const body=x.kind==='image'?<img src={x.url} alt="" loading="lazy" onClick={()=>setView(x.url)} className="rounded-xl max-w-[220px] sm:max-w-[280px] max-h-80 object-cover cursor-zoom-in block"/>:x.kind==='voice'?<div className="flex items-center gap-2"><audio controls preload="none" src={x.url} className="h-10 w-48 max-w-full"/><span className="text-xs opacity-70">{fmt(x.dur)}</span></div>:x.kind==='file'?<button onClick={()=>dlFile(x.url,x.fn)} className="flex items-center gap-2 text-left"><I n="file" c="w-5 h-5 shrink-0"/><span className="text-sm underline break-all">{x.fn}</span></button>:null;
+    const body=x.kind==='image'?<img src={x.url} alt="" loading="lazy" onClick={()=>setView(x.url)} className="rounded-xl max-w-[220px] sm:max-w-[280px] max-h-80 object-cover cursor-zoom-in block"/>:x.kind==='voice'?<Voice url={x.url} dur={x.dur} mine={mine} id={x.id}/>:x.kind==='file'?<button onClick={()=>dlFile(x.url,x.fn)} className="flex items-center gap-2 text-left"><I n="file" c="w-5 h-5 shrink-0"/><span className="text-sm underline break-all">{x.fn}</span></button>:null;
     const act=<span className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition flex gap-1 text-slate-400 shrink-0">{isS?<button title={tr("Delete")} onClick={()=>delSaved(x.id)}><I n="trash" c="w-4 h-4"/></button>:<button title={tr("Save to Saved messages")} onClick={()=>saveItem(x.t||'',{kind:x.kind,url:x.url,fn:x.fn,dur:x.dur})}><I n="bookmark" c="w-4 h-4"/></button>}</span>;
     const tm_=x.ts?new Date(x.ts).toTimeString().slice(0,5):'';const day=x.ts?iso(new Date(x.ts)):'';const prev=m[i-1];const newDay=day&&(!prev||!prev.ts||iso(new Date(prev.ts))!==day);const im=x.kind==='image';
     return <React.Fragment key={x.id||i}>{newDay&&<div className="flex justify-center py-1"><span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500">{day===iso(new Date())?tr('Today'):fd(new Date(x.ts),{day:'numeric',month:'long'})}</span></div>}<div className={`group flex items-end gap-1.5 ${mine?'justify-end':''}`}>{mine&&act}<div className={`pop max-w-[78%] text-sm ${im?'p-1 rounded-2xl':'px-3.5 py-2 rounded-2xl'} ${mine?'bg-violet-600 text-white rounded-br-md':'bg-slate-100 dark:bg-white/10 rounded-bl-md'}`}>{body}{x.t&&<p className={`whitespace-pre-line break-words ${body?(im?'px-2.5 pt-1.5':'mt-1.5'):''}`}>{x.t}</p>}<span className={`block text-right text-[10px] mt-0.5 tabular-nums ${im?'px-2 pb-0.5':''} ${mine?'text-violet-100':'text-slate-400'}`}>{tm_}</span></div>{!mine&&act}</div></React.Fragment>};
@@ -777,9 +805,12 @@ function Messages({conn,active,setActive,msgs,send,myId,saved,saveItem,delSaved,
     <div className={cur?'hidden md:block':''}><Head t="Messages" s="Chat, send photos, files and voice messages, and keep notes in Saved messages."/></div>
     <div className={`${card} hover:translate-y-0 overflow-hidden grid md:grid-cols-[280px_1fr] h-[calc(100dvh-10rem)] md:h-[72vh] min-h-[420px] up`}>
       <div className={`border-r border-slate-200 dark:border-white/10 overflow-y-auto ${cur?'hidden md:block':''}`}><div className="p-3 border-b border-slate-200 dark:border-white/10"><div className="relative"><span className="absolute left-3 top-2.5 text-slate-400"><I n="search" c="w-4 h-4"/></span><input className={inp+' !py-2 pl-9'} placeholder={tr('Search chats')} value={q} onChange={e=>setQ(e.target.value)}/></div></div>{row('saved',sv(),tr('Saved messages'),lastS?label(lastS):tr('Keep notes, photos, files and voice'))}{list.map(p=>{const l=thread(p.id).slice(-1)[0];return row(p.id,<Av p={p} s="w-11 h-11"/>,p.name,l?(l.from===myId?tr('You')+': ':'')+label(l):tr('Say hello'),active===p.id?0:unreadOf(p.id))})}{!list.length&&<p className="p-4 text-xs text-slate-500">{tr("Connect with someone in Discover to start a chat.")}</p>}</div>
-      {cur?<div className="relative flex flex-col min-h-0" onDragEnter={e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();setDrag(d=>d+1)}}} onDragOver={e=>{if(drag)e.preventDefault()}} onDragLeave={()=>setDrag(d=>Math.max(0,d-1))} onDrop={dropIn}>{drag>0&&<div className="absolute inset-2 z-10 rounded-2xl border-2 border-dashed border-violet-500 bg-violet-50/90 dark:bg-violet-950/80 grid place-items-center text-violet-700 dark:text-violet-200 font-semibold pointer-events-none"><div className="text-center"><I n="image" c="w-10 h-10 mx-auto"/><p className="mt-2">{tr('Drop photos to send')}</p></div></div>}<div className="flex items-center gap-3 p-4 border-b border-slate-200 dark:border-white/10"><button className="md:hidden text-sm text-violet-600" onClick={()=>setActive(null)}>←</button>{cur.saved?sv('w-10 h-10'):<Av p={cur} s="w-10 h-10"/>}<div><p className="font-semibold text-sm">{cur.name}</p><p className="text-xs text-slate-500">{cur.saved?tr('Only you can see this'):mj(cur.major)}</p></div>{!cur.saved&&<div className="ml-auto flex gap-1"><button onClick={()=>startCall(cur.id,false)} className="w-10 h-10 rounded-full grid place-items-center bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 transition active:scale-95" title={tr('Voice call')}><I n="phone" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>startCall(cur.id,true)} className="w-10 h-10 rounded-full grid place-items-center bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 transition active:scale-95" title={tr('Video call')}><I n="video" c="w-5 h-5" sw={1.75}/></button></div>}</div>
+      {cur?<div className="relative flex flex-col min-h-0" onDragEnter={e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();setDrag(d=>d+1)}}} onDragOver={e=>{if(drag)e.preventDefault()}} onDragLeave={()=>setDrag(d=>Math.max(0,d-1))} onDrop={dropIn}>{drag>0&&<div className="absolute inset-2 z-10 rounded-2xl border-2 border-dashed border-violet-500 bg-violet-50/90 dark:bg-violet-950/80 grid place-items-center text-violet-700 dark:text-violet-200 font-semibold pointer-events-none"><div className="text-center"><I n="image" c="w-10 h-10 mx-auto"/><p className="mt-2">{tr('Drop photos to send')}</p></div></div>}<div className="flex items-center gap-3 p-4 border-b border-slate-200 dark:border-white/10"><button className="md:hidden -ml-2 w-9 h-9 rounded-xl grid place-items-center text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" onClick={()=>setActive(null)} aria-label={tr('Back')}><I n="back" c="w-5 h-5"/></button>{cur.saved?sv('w-10 h-10'):<Av p={cur} s="w-10 h-10"/>}<div><p className="font-semibold text-sm">{cur.name}</p><p className="text-xs text-slate-500">{cur.saved?tr('Only you can see this'):mj(cur.major)}</p></div>{!cur.saved&&<div className="ml-auto flex gap-1"><button onClick={()=>startCall(cur.id,false)} className="w-10 h-10 rounded-xl grid place-items-center text-slate-500 dark:text-slate-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:text-violet-300 dark:hover:bg-white/10 transition active:scale-95" title={tr('Voice call')} aria-label={tr('Voice call')}><I n="phone" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>startCall(cur.id,true)} className="w-10 h-10 rounded-xl grid place-items-center text-slate-500 dark:text-slate-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:text-violet-300 dark:hover:bg-white/10 transition active:scale-95" title={tr('Video call')} aria-label={tr('Video call')}><I n="video" c="w-5 h-5" sw={1.75}/></button></div>}</div>
         <div ref={box} className="flex-1 overflow-y-auto p-4 space-y-2">{!m.length&&<p className="text-center text-sm text-slate-500 pt-10">{isS?tr('Save anything you need here: notes, links, photos, files and voice messages.'):tr('No messages yet.')}</p>}{items}<div ref={end}/></div>
-        {recOn?<div className="p-3 border-t border-slate-200 dark:border-white/10 flex items-center gap-3"><span className="flex items-end gap-0.5 h-6">{[0,1,2,3,4,5].map(i=><i key={i} className="w-1 rounded-full bg-red-500 animate-pulse" style={{height:`${35+((i*41)%65)}%`,animationDelay:`${i*110}ms`}}/>)}</span><span className="text-sm font-semibold tabular-nums">{fmt(sec)}</span><span className="text-sm text-slate-500 flex-1">{tr("Recording…")}</span><button onClick={()=>stopRec(false)} className="w-10 h-10 rounded-full grid place-items-center bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20" title={tr("Cancel")}><I n="trash" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>stopRec(true)} className="w-10 h-10 rounded-full grid place-items-center bg-violet-600 text-white hover:bg-violet-700" title={tr("Send voice")}><I n="send" c="w-5 h-5" sw={1.75}/></button></div>
+        {recOn?<div className="p-2.5 sm:p-3 border-t border-slate-200 dark:border-white/10 flex items-center gap-2">
+          <button onClick={()=>stopRec(false)} className="w-11 h-11 rounded-full grid place-items-center shrink-0 text-slate-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition active:scale-90" title={tr("Cancel")} aria-label={tr("Cancel")}><I n="trash" c="w-5 h-5" sw={1.75}/></button>
+          <div className="flex-1 min-w-0 flex items-center gap-3 h-11 rounded-[22px] bg-red-50 dark:bg-red-500/10 px-4"><span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"/><span className="text-sm font-semibold tabular-nums text-red-600 dark:text-red-300 shrink-0">{fmt(sec)}</span><div className="flex-1 min-w-0 flex items-center justify-end gap-[3px] h-7 overflow-hidden">{(wave.length?wave:[0]).map((v,i)=><i key={i} className="w-[3px] shrink-0 rounded-full bg-red-400 dark:bg-red-300" style={{height:`${Math.max(12,v*100)}%`}}/>)}</div></div>
+          <button onClick={()=>stopRec(true)} className="pop w-11 h-11 rounded-full grid place-items-center shrink-0 text-white bg-violet-600 hover:bg-violet-700 shadow-lg shadow-violet-600/25 transition active:scale-90" title={tr("Send voice")} aria-label={tr("Send voice")}><I n="send" c="w-5 h-5 -ml-0.5" sw={1.9}/></button></div>
         :<Composer busy={busy} progress={progress} isS={isS} att={att} setAtt={setAtt} onSend={sendAll} onMic={startRec}/>}
       </div>:<div className="hidden md:grid place-items-center text-slate-500 text-sm">{tr("Select a conversation")}</div>}
     </div>
@@ -1021,6 +1052,182 @@ function Calendar({myId,friends,deadlines,sessions,addDeadline,toggleDeadline,de
 }
 
 // STUN finds a direct route; TURN (set VITE_TURN_URL, VITE_TURN_USER, VITE_TURN_PASS) relays calls on mobile networks that block direct ones.
+// ---- Settings, sounds and system notifications ----
+Object.assign(P,{back:'<path d="m15 18-6-6 6-6"/>',gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  volume:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  micOff:'<path d="m2 2 20 20M18.89 13.23A7 7 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.34V5a3 3 0 0 0-5.68-1.33M9 9v3a3 3 0 0 0 5.12 2.12M12 19v3"/>',
+  videoOff:'<path d="m2 2 20 20M10.66 6H14a2 2 0 0 1 2 2v2.34l1 1L22 8v8M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  phoneDown:'<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="m22 2-20 20"/>',
+  install:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'});
+
+const SET_DEF={ring:'classic',ping:'chime',vol:.7,sndCall:true,sndNote:true,vib:true,nMsg:true,nCall:true,nReq:true,nSess:true,nDue:true,nUp:true,dnd:false,quiet:false,qFrom:'22:00',qTo:'07:00',badge:true,enter:true,hq:false,mic:'',cam:'',ns:true,theme:'system',size:'md',motion:false};
+const setSubs=new Set();
+let SETV=(()=>{try{return {...SET_DEF,...JSON.parse(localStorage.getItem('sm-settings')||'{}')}}catch(e){return {...SET_DEF}}})();
+const putSet=p=>{SETV={...SETV,...p};try{localStorage.setItem('sm-settings',JSON.stringify(SETV))}catch(e){}setSubs.forEach(f=>f(SETV))};
+function useSettings(){const [v,setV]=useState(SETV);useEffect(()=>{setSubs.add(setV);return()=>{setSubs.delete(setV)}},[]);return [v,putSet]}
+// Do not disturb, or inside the quiet hours (which may cross midnight).
+const quietNow=()=>{if(SETV.dnd)return true;if(!SETV.quiet)return false;const n=new Date(),m=n.getHours()*60+n.getMinutes(),p=t=>{const [h,mm]=String(t||'0:0').split(':').map(Number);return (h||0)*60+(mm||0)},a=p(SETV.qFrom),b=p(SETV.qTo);return a===b?false:a<b?(m>=a&&m<b):(m>=a||m<b)};
+
+// Every sound is synthesised with Web Audio, so there are no files to load and they work offline.
+// A pattern is a list of [start, frequency (or chord), length, options]; rings repeat every `len` seconds.
+const SND=(()=>{let A=null;
+  const ctx=()=>{try{if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;A=new C()}if(A.state==='suspended')A.resume().catch(()=>{});return A}catch(e){return null}};
+  if(typeof window!=='undefined'){const u=()=>{ctx();removeEventListener('pointerdown',u,true);removeEventListener('keydown',u,true)};addEventListener('pointerdown',u,true);addEventListener('keydown',u,true)}
+  const tone=(a,t,f,d,o={})=>{const os=a.createOscillator(),g=a.createGain(),peak=Math.max(.0002,(o.g||.22)*SETV.vol);os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d*.9);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+(o.a||.012));g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g);g.connect(a.destination);os.start(t);os.stop(t+d+.05)};
+  const RINGS={
+    classic:{len:3,n:[[0,[440,480],.42],[.6,[440,480],.42]],o:{g:.12}},
+    marimba:{len:2.4,n:[[0,659,.32],[.16,784,.32],[.32,988,.32],[.48,1319,.5],[.9,988,.32],[1.06,1319,.6]],o:{type:'triangle',g:.3}},
+    soft:{len:3.2,n:[[0,523,.9],[.32,659,.9],[.64,784,1.1],[1.4,659,.9]],o:{g:.18,a:.06}},
+    digital:{len:1.9,n:[[0,1046,.09],[.14,1046,.09],[.28,1046,.09],[.42,1046,.09]],o:{type:'square',g:.05}},
+    bright:{len:2.2,n:[[0,698,.22],[.14,880,.22],[.28,1047,.22],[.42,1397,.45]],o:{g:.22}}};
+  const PINGS={
+    chime:{n:[[0,880,.22],[.12,1320,.4]],o:{g:.2}},
+    pop:{n:[[0,620,.11,{f2:300,g:.3}]]},
+    ding:{n:[[0,1568,.7]],o:{type:'triangle',g:.22}},
+    bubble:{n:[[0,380,.14,{f2:920,g:.22}],[.12,520,.12,{f2:1100,g:.14}]]},
+    soft:{n:[[0,1047,.45]],o:{g:.12,a:.03}},
+    none:{n:[]}};
+  const play=p=>{const a=ctx();if(!a||!p)return;const t=a.currentTime+.03;p.n.forEach(([d,f,du,o])=>(Array.isArray(f)?f:[f]).forEach(ff=>tone(a,t+d,ff,du,{...p.o,...o})))};
+  const loop=p=>{play(p);const id=setInterval(()=>play(p),p.len*1000);return()=>clearInterval(id)};
+  return {RINGS,PINGS,ctx,
+    ring:(name=SETV.ring)=>loop(RINGS[name]||RINGS.classic),
+    back:()=>loop({len:4,n:[[0,425,1.1]],o:{g:.08,a:.03}}),
+    ping:(name=SETV.ping)=>play(PINGS[name]||PINGS.chime),
+    preview:(kind,name)=>play(kind==='ring'?(RINGS[name]||RINGS.classic):(PINGS[name]||PINGS.chime)),
+    done:()=>play({n:[[0,660,.25],[.18,880,.25],[.36,990,.35]],o:{g:.2}})};
+})();
+const vibe=p=>{try{SETV.vib&&navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// System notifications. Through the service worker when there is one (needed on Android), otherwise the plain API.
+let SWR=null;
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').then(r=>{SWR=r}).catch(()=>{})}catch(e){}
+const canNotify=()=>typeof Notification!=='undefined';
+const notify=(title,body,{tag='',sticky=false,onClick}={})=>{try{if(!canNotify()||Notification.permission!=='granted')return false;
+  const o={body,tag:tag||undefined,renotify:!!tag,requireInteraction:sticky,icon:'./icon-192.png',badge:'./icon-192.png',data:{tag}};
+  if(SWR&&SWR.showNotification){SWR.showNotification(title,o).catch(()=>{});return true}
+  const n=new Notification(title,o);n.onclick=()=>{try{focus()}catch(e){}onClick&&onClick();n.close()};return true}catch(e){return false}};
+const unnotify=tag=>{try{SWR&&SWR.getNotifications&&SWR.getNotifications({tag}).then(a=>a.forEach(n=>n.close()))}catch(e){}};
+let INSTALL=null;const installSubs=new Set();
+if(typeof window!=='undefined')addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;installSubs.forEach(f=>f(e))});
+
+// ---- Settings page ----
+const Sw=({on,set,label})=><button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={()=>set(!on)} className={`relative w-11 h-6 rounded-full shrink-0 transition-colors focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${on?'bg-violet-600':'bg-slate-300 dark:bg-white/15'}`}><span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${on?'translate-x-5':''}`}/></button>;
+const Seg=({v,set,opts})=><div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-white/5 gap-1 flex-wrap">{opts.map(([k,l])=><button key={k} type="button" onClick={()=>set(k)} aria-pressed={v===k} className={`px-3 h-8 rounded-lg text-sm font-medium transition ${v===k?'bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white':'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>{tr(l)}</button>)}</div>;
+const SRow=({t,s,children,top})=><div className={`flex ${top?'flex-col sm:flex-row sm:items-start':'items-center'} justify-between gap-3 sm:gap-6 py-4 border-t border-slate-100 dark:border-white/5 first:border-0 first:pt-0 last:pb-0`}><div className="min-w-0"><p className="text-sm font-medium">{tr(t)}</p>{s&&<p className="text-xs text-slate-500 mt-0.5">{tr(s)}</p>}</div><div className="shrink-0">{children}</div></div>;
+const SCard=({id,ic,t,s,children})=><section id={'set-'+id} className={`${card} hover:translate-y-0 p-5 sm:p-6 scroll-mt-24`}><div className="flex items-start gap-3 mb-5"><span className="w-10 h-10 rounded-xl grid place-items-center bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 shrink-0"><I n={ic} c="w-5 h-5"/></span><div><h3 className="font-display text-lg leading-tight">{tr(t)}</h3>{s&&<p className="text-sm text-slate-500 mt-0.5">{tr(s)}</p>}</div></div>{children}</section>;
+
+function SoundPick({kind,list,v,set}){
+  return <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{list.map(([k,l])=><div key={k} className={`flex items-center gap-1 rounded-xl border p-1 pl-3 transition ${v===k?'border-violet-500 bg-violet-50/60 dark:bg-violet-500/10':'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'}`}>
+    <button type="button" onClick={()=>{set(k);SND.preview(kind,k)}} className="flex-1 text-left text-sm font-medium py-1.5 min-w-0 truncate" aria-pressed={v===k}>{tr(l)}</button>
+    {k!=='none'&&<button type="button" onClick={()=>SND.preview(kind,k)} className="w-8 h-8 rounded-lg grid place-items-center text-slate-500 hover:text-violet-600 hover:bg-white dark:hover:bg-white/10" aria-label={tr('Play')+' '+tr(l)} title={tr('Play')}><I n="play" c="w-4 h-4"/></button>}
+  </div>)}</div>;
+}
+
+function DeviceTest({s}){
+  const [on,setOn]=useState(false),[lvl,setLvl]=useState(0),[err,setErr]=useState(''),v=useRef(),st=useRef(),raf=useRef(),ac=useRef();
+  const stop=()=>{cancelAnimationFrame(raf.current);st.current&&st.current.getTracks().forEach(t=>t.stop());st.current=null;try{ac.current&&ac.current.close()}catch(e){}ac.current=null;setOn(false);setLvl(0)};
+  const start=async()=>{setErr('');try{const m=await navigator.mediaDevices.getUserMedia({audio:{deviceId:s.mic?{ideal:s.mic}:undefined,noiseSuppression:s.ns,echoCancellation:true},video:{deviceId:s.cam?{ideal:s.cam}:undefined,width:{ideal:640}}});st.current=m;setOn(true);
+    const C=window.AudioContext||window.webkitAudioContext;const a=new C();ac.current=a;const an=a.createAnalyser();an.fftSize=512;a.createMediaStreamSource(m).connect(an);const buf=new Uint8Array(an.fftSize);
+    const tick=()=>{an.getByteTimeDomainData(buf);let sum=0;for(const x of buf){const d=(x-128)/128;sum+=d*d}setLvl(Math.min(1,Math.sqrt(sum/buf.length)*4));raf.current=requestAnimationFrame(tick)};tick()}
+    catch(e){setErr(tr('Camera or microphone is not available.'));stop()}};
+  useEffect(()=>stop,[]);
+  useEffect(()=>{if(on&&v.current&&st.current)v.current.srcObject=st.current},[on]);
+  useEffect(()=>{if(on){stop();start()}},[s.mic,s.cam,s.ns]);
+  return <div className="rounded-2xl border border-slate-200 dark:border-white/10 p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+    <div className="w-full sm:w-48 aspect-video rounded-xl bg-slate-900 overflow-hidden grid place-items-center shrink-0">{on?<video ref={v} autoPlay playsInline muted className="w-full h-full object-cover -scale-x-100"/>:<I n="camera" c="w-7 h-7 text-white/40"/>}</div>
+    <div className="flex-1 w-full min-w-0">
+      <p className="text-sm font-medium">{tr('Test your microphone and camera')}</p><p className="text-xs text-slate-500 mt-0.5">{tr('Speak and watch the bar move. Nothing is recorded or sent.')}</p>
+      <div className="flex items-center gap-2 mt-3"><I n="mic" c="w-4 h-4 text-slate-400 shrink-0"/><div className="flex-1 flex gap-[3px] h-3">{Array.from({length:24}).map((_,i)=><span key={i} className={`flex-1 rounded-sm transition-colors duration-75 ${i/24<lvl?(i>19?'bg-amber-500':'bg-emerald-500'):'bg-slate-200 dark:bg-white/10'}`}/>)}</div></div>
+      {err&&<p className="text-xs text-red-600 mt-2">{err}</p>}
+      <button type="button" onClick={()=>on?stop():start()} className={(on?ghost:prim)+' !py-2 mt-3'}>{on?<><I n="stop" c="w-4 h-4"/>{tr('Stop test')}</>:<><I n="play" c="w-4 h-4"/>{tr('Start test')}</>}</button>
+    </div></div>;
+}
+
+function Settings({lang,setLang,setTheme,flash,myId}){
+  const [s,set]=useSettings();const up=k=>v=>set({[k]:v});
+  const [perm,setPerm]=useState(()=>canNotify()?Notification.permission:'unsupported');
+  const [devs,setDevs]=useState([]),[inst,setInst]=useState(INSTALL),[sec,setSec]=useState('notif');
+  const loadDevs=()=>{try{navigator.mediaDevices.enumerateDevices().then(d=>setDevs(d)).catch(()=>{})}catch(e){}};
+  useEffect(()=>{loadDevs();const f=e=>setInst(e);installSubs.add(f);try{navigator.mediaDevices.addEventListener('devicechange',loadDevs)}catch(e){}return()=>{installSubs.delete(f);try{navigator.mediaDevices.removeEventListener('devicechange',loadDevs)}catch(e){}}},[]);
+  const ask=async()=>{try{const r=await Notification.requestPermission();setPerm(r);if(r==='granted'){notify('Studymatch',tr('Notifications are on. You will hear from us when something happens.'),{tag:'test'});SND.ping()}}catch(e){}};
+  const test=()=>{SND.ping();vibe(120);if(!notify('Studymatch',tr('This is a test notification.'),{tag:'test'}))flash(tr('This is a test notification.'))};
+  const named=devs.some(d=>d.label);const mics=devs.filter(d=>d.kind==='audioinput'),cams=devs.filter(d=>d.kind==='videoinput');
+  const allow=async()=>{try{const m=await navigator.mediaDevices.getUserMedia({audio:true,video:true});m.getTracks().forEach(t=>t.stop());loadDevs()}catch(e){flash(tr('Camera or microphone is not available.'))}};
+  const exportData=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sm-'))o[k]=localStorage.getItem(k)}const b=new Blob([JSON.stringify({app:'Studymatch',exported:new Date().toISOString(),data:o},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`studymatch-${iso(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const secs=[['notif','bell','Notifications'],['sound','volume','Sounds'],['calls','phone','Calls & devices'],['look','palette','Appearance'],['chat','msg','Chat'],['app','shield','App & data']];
+  const go=k=>{setSec(k);const el=document.getElementById('set-'+k);el&&el.scrollIntoView({behavior:SETV.motion?'auto':'smooth',block:'start'})};
+  const sel=inp+' !py-2 sm:w-64';
+  const permBadge={granted:['bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300','On'],denied:['bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300','Blocked'],default:['bg-amber-50 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200','Off'],unsupported:['bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300','Not supported']}[perm]||['',''];
+  return <div>
+    <Head t="Settings" s="Notifications, sounds, devices and how Studymatch looks."/>
+    <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 items-start">
+      <nav className="lg:sticky lg:top-6 flex lg:flex-col gap-1 overflow-x-auto no-sb -mx-4 px-4 lg:mx-0 lg:px-0">{secs.map(([k,ic,l])=><button key={k} onClick={()=>go(k)} className={`flex items-center gap-2.5 h-10 px-3 rounded-xl text-sm whitespace-nowrap transition ${sec===k?'bg-white dark:bg-slate-900 shadow-sm font-semibold text-violet-700 dark:text-violet-200 border border-slate-200 dark:border-white/10':'text-slate-500 hover:text-slate-900 dark:hover:text-white border border-transparent'}`}><I n={ic} c="w-4 h-4"/>{tr(l)}</button>)}</nav>
+      <div className="space-y-6 min-w-0">
+        <SCard id="notif" ic="bell" t="Notifications" s="Get an alert on this phone or computer when something happens.">
+          <div className="rounded-2xl bg-slate-50 dark:bg-white/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+            <div className="flex-1 min-w-0"><div className="flex items-center gap-2"><p className="text-sm font-semibold">{tr('System notifications')}</p><span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${permBadge[0]}`}>{tr(permBadge[1])}</span></div>
+              <p className="text-xs text-slate-500 mt-1">{perm==='denied'?tr('Notifications are blocked for this site. Open the lock icon next to the address bar and allow them.'):perm==='unsupported'?(isIOS&&!standalone?tr('On iPhone, add Studymatch to your Home Screen first (Share → Add to Home Screen), then open it from there.'):tr('This browser cannot show notifications.')):tr('They arrive while Studymatch is open in a tab or installed as an app.')}</p></div>
+            <div className="flex gap-2 shrink-0">{perm==='default'&&<button onClick={ask} className={prim+' !py-2'}><I n="bell" c="w-4 h-4"/>{tr('Turn on')}</button>}<button onClick={test} className={ghost+' !py-2'}>{tr('Send a test')}</button></div>
+          </div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">{tr('Notify me about')}</p>
+          <SRow t="Messages" s="New chat messages, photos and voice messages"><Sw on={s.nMsg} set={up('nMsg')} label={tr('Messages')}/></SRow>
+          <SRow t="Calls" s="Incoming voice and video calls"><Sw on={s.nCall} set={up('nCall')} label={tr('Calls')}/></SRow>
+          <SRow t="Study partner requests" s="New requests and accepted requests"><Sw on={s.nReq} set={up('nReq')} label={tr('Study partner requests')}/></SRow>
+          <SRow t="Study sessions" s="Invitations and replies"><Sw on={s.nSess} set={up('nSess')} label={tr('Study sessions')}/></SRow>
+          <SRow t="Deadlines" s="Deadlines due in the next three days"><Sw on={s.nDue} set={up('nDue')} label={tr('Deadlines')}/></SRow>
+          <SRow t="Shared materials" s="New files and essays from the community"><Sw on={s.nUp} set={up('nUp')} label={tr('Shared materials')}/></SRow>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mt-6 mb-1">{tr('Quiet time')}</p>
+          <SRow t="Do not disturb" s="Mute all sounds and alerts until you turn it off. Calls still appear on screen."><Sw on={s.dnd} set={up('dnd')} label={tr('Do not disturb')}/></SRow>
+          <SRow t="Quiet hours" s="Mute sounds and alerts every day at these times" top><div className="flex flex-wrap items-center gap-2 sm:gap-3"><Sw on={s.quiet} set={up('quiet')} label={tr('Quiet hours')}/><input type="time" aria-label={tr('From')} value={s.qFrom} disabled={!s.quiet} onChange={e=>set({qFrom:e.target.value})} className={inp+' !py-1.5 !px-2.5 !w-[7.5rem] disabled:opacity-40'}/><span className="text-slate-400">–</span><input type="time" aria-label={tr('To')} value={s.qTo} disabled={!s.quiet} onChange={e=>set({qTo:e.target.value})} className={inp+' !py-1.5 !px-2.5 !w-[7.5rem] disabled:opacity-40'}/></div></SRow>
+          <SRow t="Unread count in the tab title" s="Shows (3) Studymatch when you have unread notifications"><Sw on={s.badge} set={up('badge')} label={tr('Unread count in the tab title')}/></SRow>
+        </SCard>
+
+        <SCard id="sound" ic="volume" t="Sounds" s="Pick how calls and notifications sound. Tap a sound to hear it.">
+          <div className="space-y-6">
+            <div><div className="flex items-center justify-between mb-2"><p className="text-sm font-medium">{tr('Ringtone')}</p><Sw on={s.sndCall} set={up('sndCall')} label={tr('Ringtone')}/></div><div className={s.sndCall?'':'opacity-40 pointer-events-none'}><SoundPick kind="ring" v={s.ring} set={up('ring')} list={[['classic','Classic'],['marimba','Marimba'],['soft','Soft'],['digital','Digital'],['bright','Bright']]}/></div></div>
+            <div><div className="flex items-center justify-between mb-2"><p className="text-sm font-medium">{tr('Notification sound')}</p><Sw on={s.sndNote} set={up('sndNote')} label={tr('Notification sound')}/></div><div className={s.sndNote?'':'opacity-40 pointer-events-none'}><SoundPick kind="ping" v={s.ping} set={up('ping')} list={[['chime','Chime'],['pop','Pop'],['ding','Ding'],['bubble','Bubble'],['soft','Soft'],['none','Silent']]}/></div></div>
+            <div><p className="text-sm font-medium mb-2">{tr('Volume')}</p><div className="flex items-center gap-3"><I n="volume" c="w-4 h-4 text-slate-400"/><input type="range" min="0" max="1" step="0.05" value={s.vol} onChange={e=>set({vol:+e.target.value})} onPointerUp={()=>SND.ping()} onKeyUp={()=>SND.ping()} aria-label={tr('Volume')} className="flex-1 accent-violet-600"/><span className="w-10 text-right text-sm tabular-nums text-slate-500">{Math.round(s.vol*100)}%</span></div></div>
+            {'vibrate' in navigator&&<SRow t="Vibration" s="Vibrate the phone for calls and messages"><Sw on={s.vib} set={up('vib')} label={tr('Vibration')}/></SRow>}
+          </div>
+        </SCard>
+
+        <SCard id="calls" ic="phone" t="Calls & devices" s="Choose the microphone and camera used in calls.">
+          {!named&&<div className="rounded-xl bg-slate-50 dark:bg-white/5 p-3 mb-4 flex flex-col sm:flex-row sm:items-center gap-3 text-sm"><p className="flex-1 text-slate-600 dark:text-slate-300">{tr('Allow camera and microphone access once to see your device names.')}</p><button onClick={allow} className={ghost+' !py-2'}>{tr('Allow access')}</button></div>}
+          <SRow t="Microphone" top><select aria-label={tr('Microphone')} className={sel} value={s.mic} onChange={e=>set({mic:e.target.value})}><option value="">{tr('System default')}</option>{mics.filter(d=>d.deviceId&&d.deviceId!=='default').map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||`${tr('Microphone')} ${i+1}`}</option>)}</select></SRow>
+          <SRow t="Camera" top><select aria-label={tr('Camera')} className={sel} value={s.cam} onChange={e=>set({cam:e.target.value})}><option value="">{tr('System default')}</option>{cams.filter(d=>d.deviceId).map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||`${tr('Camera')} ${i+1}`}</option>)}</select></SRow>
+          <SRow t="Noise suppression" s="Reduce background noise like fans and typing"><Sw on={s.ns} set={up('ns')} label={tr('Noise suppression')}/></SRow>
+          <div className="mt-4"><DeviceTest s={s}/></div>
+        </SCard>
+
+        <SCard id="look" ic="palette" t="Appearance" s="Theme, language and text size.">
+          <SRow t="Theme" top><Seg v={s.theme} set={t=>setTheme(t)} opts={[['system','System'],['light','Light'],['dark','Dark']]}/></SRow>
+          <SRow t="Language" top><Seg v={lang} set={setLang} opts={[['en','English'],['ru','Русский'],['uz','Oʻzbekcha']]}/></SRow>
+          <SRow t="Text size" top><Seg v={s.size} set={up('size')} opts={[['sm','Small'],['md','Default'],['lg','Large']]}/></SRow>
+          <SRow t="Reduce motion" s="Turn off animations and moving effects"><Sw on={s.motion} set={up('motion')} label={tr('Reduce motion')}/></SRow>
+        </SCard>
+
+        <SCard id="chat" ic="msg" t="Chat" s="How sending messages and photos works.">
+          <SRow t="Press Enter to send" s="Off: Enter adds a new line and Ctrl+Enter sends"><Sw on={s.enter} set={up('enter')} label={tr('Press Enter to send')}/></SRow>
+          <SRow t="Send photos in high quality" s="Larger files, sharper photos. Off saves data."><Sw on={s.hq} set={up('hq')} label={tr('Send photos in high quality')}/></SRow>
+        </SCard>
+
+        <SCard id="app" ic="shield" t="App & data" s="Install Studymatch, shortcuts and your data.">
+          <SRow t="Install the app" s={standalone?'Studymatch is installed on this device.':isIOS?'On iPhone: Share → Add to Home Screen.':'Open Studymatch in its own window, like a normal app.'}>{!standalone&&inst?<button onClick={async()=>{try{inst.prompt();await inst.userChoice}catch(e){}INSTALL=null;setInst(null)}} className={prim+' !py-2'}><I n="install" c="w-4 h-4"/>{tr('Install')}</button>:standalone?<I n="check" c="w-5 h-5 text-emerald-600"/>:null}</SRow>
+          <SRow t="Keyboard shortcuts" top><div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">{[['Ctrl K','Search everything'],['Enter','Send a message'],['Shift Enter','New line'],['Ctrl V','Paste a photo into the chat'],['Esc','Close a window']].map(([k,l])=><React.Fragment key={k}><span className="flex gap-1">{k.split(' ').map(x=><kbd key={x} className="font-sans text-[11px] font-semibold border border-slate-200 dark:border-white/15 border-b-2 rounded-md px-1.5 py-0.5 text-slate-600 dark:text-slate-300">{x}</kbd>)}</span><span className="text-slate-500">{tr(l)}</span></React.Fragment>)}</div></SRow>
+          <SRow t="Download my data" s="A JSON file with everything saved on this device"><button onClick={exportData} className={ghost+' !py-2'}><I n="dl" c="w-4 h-4"/>{tr('Download')}</button></SRow>
+          <SRow t="Reset settings" s="Put every setting on this page back to default"><button onClick={()=>{set({...SET_DEF});setTheme('system');flash(tr('Settings reset'))}} className={ghost+' !py-2'}>{tr('Reset')}</button></SRow>
+        </SCard>
+      </div>
+    </div>
+  </div>;
+}
+
 const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
   ...(import.meta.env.VITE_TURN_URL?[{urls:String(import.meta.env.VITE_TURN_URL).split(',').map(x=>x.trim()),username:import.meta.env.VITE_TURN_USER||'',credential:import.meta.env.VITE_TURN_PASS||''}]:[])];
 const canShare=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
@@ -1030,7 +1237,8 @@ function CallLayer({rt,myId,meName,cmd,flash}){
   stRef.current=st;
   const sig=(peer,m)=>rt&&rt.send('u:'+peer,{...m,from:myId,name:meName}).catch(()=>{});
   const cleanup=()=>{clearInterval(tm.current);clearTimeout(to.current);try{pc.current&&pc.current.close()}catch(e){}pc.current=null;if(local.current){local.current.getTracks().forEach(t=>t.stop());local.current=null}if(scr.current){scr.current.getTracks().forEach(t=>t.stop());scr.current=null}setShare(false);setPeerShare(false);pend.current=[];rs.current=null;if(ra.current)ra.current.srcObject=null;setBlocked(false);setSt(null);setSec(0);setMic(true);setCam(true)};
-  const media=async v=>{local.current=await navigator.mediaDevices.getUserMedia({audio:true,video:v});return local.current};
+  const media=async v=>{const au={deviceId:SETV.mic?{ideal:SETV.mic}:undefined,echoCancellation:true,noiseSuppression:SETV.ns,autoGainControl:true};local.current=await navigator.mediaDevices.getUserMedia({audio:au,video:v?{deviceId:SETV.cam?{ideal:SETV.cam}:undefined,width:{ideal:1280},height:{ideal:720}}:false});return local.current};
+  const missed=s=>{const t=tr('Missed call')+' · '+s.name;flash(t);if(SETV.nCall&&!quietNow()&&(document.hidden||!document.hasFocus()))notify('Studymatch',t,{tag:'missed'})};
   const mkpc=(peer,caller)=>{const p=new RTCPeerConnection({iceServers:ICE});local.current.getTracks().forEach(t=>p.addTrack(t,local.current));
     // A video slot even in voice calls, so either side can share the screen later without renegotiating.
     if(caller&&!local.current.getVideoTracks().length)p.addTransceiver('video',{direction:'sendrecv'});
@@ -1055,7 +1263,7 @@ function CallLayer({rt,myId,meName,cmd,flash}){
     try{tr_.contentHint='detail'}catch(e){}await snd.replaceTrack(tr_);scr.current=st_;setShare(true);if(lv.current)lv.current.srcObject=st_;sig(s.peer,{t:'screen',on:true});tr_.onended=()=>stopShare()};
   const hang=()=>{const s=stRef.current;if(s)sig(s.peer,{t:s.status==='ringing'?'decline':'end'});cleanup()};
   h.current=async m=>{const s=stRef.current;
-    if(m.t==='invite'){if(s){sig(m.from,{t:'busy'});return}setSt({status:'ringing',peer:m.from,name:pname(m.from)!==tr('Someone')?pname(m.from):(m.name||tr('Someone')),video:!!m.video});to.current=setTimeout(cleanup,45000);return}
+    if(m.t==='invite'){if(s){sig(m.from,{t:'busy'});return}setSt({status:'ringing',peer:m.from,name:pname(m.from)!==tr('Someone')?pname(m.from):(m.name||tr('Someone')),video:!!m.video});to.current=setTimeout(()=>{const s2=stRef.current;if(s2&&s2.status==='ringing')missed(s2);cleanup()},45000);return}
     if(!s||m.from!==s.peer)return;
     try{
       if(m.t==='accept'){clearTimeout(to.current);const p=mkpc(s.peer,true);const o=await p.createOffer();await p.setLocalDescription(o);sig(s.peer,{t:'offer',sdp:o});setSt({...s,status:'connecting'})}
@@ -1063,25 +1271,49 @@ function CallLayer({rt,myId,meName,cmd,flash}){
       else if(m.t==='answer'&&pc.current){await pc.current.setRemoteDescription(m.sdp);for(const c of pend.current)await pc.current.addIceCandidate(c);pend.current=[]}
       else if(m.t==='ice'){if(pc.current&&pc.current.remoteDescription)await pc.current.addIceCandidate(m.c);else pend.current.push(m.c)}
       else if(m.t==='screen'){setPeerShare(!!m.on)}
-      else if(['decline','busy','end'].includes(m.t)){flash(m.t==='busy'?tr('Line is busy'):m.t==='decline'?tr('Call declined'):tr('Call ended'));cleanup()}
+      else if(['decline','busy','end'].includes(m.t)){if(m.t==='end'&&s.status==='ringing'){missed(s);return cleanup()}flash(m.t==='busy'?tr('Line is busy'):m.t==='decline'?tr('Call declined'):tr('Call ended'));cleanup()}
     }catch(e){cleanup()}};
   useEffect(()=>{if(!rt||!myId||myId==='local')return;return rt.subscribe('u:'+myId,m=>h.current(m))},[rt,myId]);
   useEffect(()=>{if(cmd)start(cmd.peer,cmd.video)},[cmd]);
+  // Ringtone, vibration and a system notification while a call is ringing; a soft ringback tone while calling out.
+  useEffect(()=>{const ss=st&&st.status;
+    if(ss==='ringing'){const q=quietNow();let off=()=>{},vi=0;if(SETV.sndCall&&!q)off=SND.ring();if(!q){vibe([500,300,500]);vi=setInterval(()=>vibe([500,300,500]),2600)}
+      if(SETV.nCall&&!q&&(document.hidden||!document.hasFocus()))notify(st.name,st.video?tr('Incoming video call'):tr('Incoming voice call'),{tag:'call',sticky:true});
+      return()=>{off();clearInterval(vi);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}unnotify('call')}}
+    if(ss==='calling'&&SETV.sndCall)return SND.back()},[st&&st.status]);
   useEffect(()=>()=>cleanup(),[]);
   useEffect(()=>{if(lv.current&&local.current)lv.current.srcObject=local.current},[st&&st.status]);
   if(!st)return null;
   const fmt=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
   const label=st.status==='ringing'?tr('Incoming call'):st.status==='calling'?tr('Calling…'):st.status==='connecting'?tr('Connecting…'):fmt(sec);
   const showV=(st.video||peerShare)&&st.status==='active';
-  return <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col">
-    <audio ref={ra} autoPlay playsInline/><video ref={rv} autoPlay playsInline muted className={showV?`absolute inset-0 w-full h-full ${peerShare?'object-contain bg-black':'object-cover'}`:'hidden'}/>{peerShare&&st.status==='active'&&<div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/60 text-xs font-medium flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"/>{st.name} · {tr('is sharing the screen')}</div>}
-    <div className={`relative flex-1 grid place-items-center text-center p-6 ${showV?'opacity-0 pointer-events-none':''}`}><div><div className="w-24 h-24 mx-auto rounded-2xl grid place-items-center text-3xl font-semibold bg-violet-600">{ini(st.name)}</div><h3 className="font-display text-2xl mt-4">{st.name}</h3><p className="text-white/70 mt-1">{label}</p>{st.video&&<p className="text-xs text-white/50 mt-1">{tr('Video call')}</p>}</div></div>
-    {(st.video||share)&&<video ref={lv} autoPlay playsInline muted className={`absolute right-4 top-4 z-10 w-28 sm:w-48 rounded-xl border border-white/20 bg-slate-900 ${share?'':'-scale-x-100'}`}/>}{share&&<div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full bg-red-600 text-xs font-semibold flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>{tr('You are sharing your screen')}</div>}
-    <div className="relative p-6 flex justify-center items-center gap-5" style={{paddingBottom:'calc(1.5rem + env(safe-area-inset-bottom,0px))'}}>
-      {st.status==='ringing'?<><button onClick={hang} className="w-16 h-16 rounded-full grid place-items-center bg-red-600 hover:bg-red-700 text-white transition active:scale-95" title={tr('Decline')}><I n="phone" c="w-7 h-7 rotate-[135deg]" sw={1.75}/></button><button onClick={accept} className="w-16 h-16 rounded-full grid place-items-center bg-emerald-500 hover:bg-emerald-600 text-white animate-pulse transition active:scale-95" title={tr('Accept')}><I n="phone" c="w-7 h-7" sw={1.75}/></button></>
-      :<>{st.status!=='calling'&&<><button onClick={()=>{local.current&&local.current.getAudioTracks().forEach(t=>t.enabled=!mic);setMic(!mic)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${mic?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={mic?tr('Mute'):tr('Unmute')}><I n="mic" c="w-6 h-6" sw={1.75}/></button>{st.video&&<button onClick={()=>{local.current&&local.current.getVideoTracks().forEach(t=>t.enabled=!cam);setCam(!cam)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${cam?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={cam?tr('Camera off'):tr('Camera on')}><I n="video" c="w-6 h-6" sw={1.75}/></button>}{st.status==='active'&&canShare()&&<button onClick={()=>share?stopShare():startShare()} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${share?'bg-white text-slate-900':'bg-white/15 hover:bg-white/25'}`} title={share?tr('Stop sharing'):tr('Share screen')} aria-label={share?tr('Stop sharing'):tr('Share screen')}><I n="screen" c="w-6 h-6" sw={1.75}/></button>}</>}
-        <button onClick={hang} className="w-16 h-16 rounded-full grid place-items-center bg-red-600 hover:bg-red-700 text-white transition active:scale-95" title={st.status==='calling'?tr('Cancel'):tr('End call')}><I n="phone" c="w-7 h-7 rotate-[135deg]" sw={1.75}/></button></>}
-      {blocked&&<button onClick={()=>{const pl=ra.current&&ra.current.play();if(pl&&pl.then)pl.then(()=>setBlocked(false)).catch(()=>{})}} className={`${btn} bg-white text-slate-900 absolute -top-4`}>{tr('Tap to enable sound')}</button>}
+  const peerP=PEOPLE.find(p=>p.id===st.peer),waiting=st.status==='ringing'||st.status==='calling';
+  const toggleMic=()=>{local.current&&local.current.getAudioTracks().forEach(t=>t.enabled=!mic);setMic(!mic)};
+  const toggleCam=()=>{local.current&&local.current.getVideoTracks().forEach(t=>t.enabled=!cam);setCam(!cam)};
+  const ctl=(on,ic,icOff,label,onClick)=><div className="flex flex-col items-center gap-1.5 w-16"><button onClick={onClick} aria-label={label} title={label} aria-pressed={!on} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-90 ${on?'bg-white/10 hover:bg-white/20 text-white':'bg-white text-slate-900 hover:bg-white/90'}`}><I n={on?ic:icOff} c="w-6 h-6" sw={1.75}/></button><span className="text-[11px] text-white/70 text-center leading-tight">{label}</span></div>;
+  const big=(cls,ic,label,onClick,anim)=><div className="flex flex-col items-center gap-2"><button onClick={onClick} aria-label={label} title={label} className={`relative w-16 h-16 rounded-full grid place-items-center text-white transition active:scale-90 shadow-lg ${cls}`}>{anim&&<span className="absolute inset-0 rounded-full bg-emerald-400/60 animate-ping"/>}<I n={ic} c="relative w-7 h-7" sw={1.75}/></button><span className="text-xs text-white/80">{label}</span></div>;
+  return <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col overflow-hidden">
+    <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,.38),transparent_60%),radial-gradient(ellipse_at_bottom,rgba(42,67,232,.22),transparent_55%)]"/>
+    <audio ref={ra} autoPlay playsInline/><video ref={rv} autoPlay playsInline muted className={showV?`absolute inset-0 w-full h-full ${peerShare?'object-contain bg-black':'object-cover'}`:'hidden'}/>
+    {peerShare&&st.status==='active'&&<div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur text-xs font-medium flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"/>{st.name} · {tr('is sharing the screen')}</div>}
+    <div className={`relative flex-1 grid place-items-center text-center p-6 ${showV?'opacity-0 pointer-events-none':''}`}><div>
+      <div className="relative w-32 h-32 mx-auto grid place-items-center">{waiting&&<><span className="absolute inset-0 rounded-full bg-violet-500/25 animate-ping"/><span className="absolute -inset-4 rounded-full border border-white/10"/><span className="absolute -inset-9 rounded-full border border-white/5"/></>}
+        <div className="relative w-28 h-28 rounded-full overflow-hidden ring-4 ring-white/10 bg-violet-600 grid place-items-center text-4xl font-semibold">{peerP&&peerP.photo?<img src={peerP.photo} alt="" className="w-full h-full object-cover"/>:ini(st.name)}</div></div>
+      <h3 className="font-display text-3xl mt-8">{st.name}</h3><p className="text-white/70 mt-2 tabular-nums">{label}</p>
+      {st.video&&st.status!=='active'&&<p className="text-xs text-white/50 mt-1">{tr('Video call')}</p>}
+      {st.status==='active'&&!mic&&<p className="inline-flex items-center gap-1.5 text-xs text-amber-200 bg-amber-400/10 rounded-full px-3 py-1 mt-3"><I n="micOff" c="w-3.5 h-3.5"/>{tr('Your microphone is off')}</p>}
+    </div></div>
+    {(st.video||share)&&<video ref={lv} autoPlay playsInline muted className={`absolute right-4 top-4 z-10 w-28 sm:w-48 rounded-2xl border border-white/20 bg-slate-900 shadow-2xl ${share?'':'-scale-x-100'}`}/>}
+    {share&&<div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full bg-red-600 text-xs font-semibold flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>{tr('You are sharing your screen')}</div>}
+    <div className="relative px-4 pt-4 flex justify-center" style={{paddingBottom:'calc(2rem + env(safe-area-inset-bottom,0px))'}}>
+      {st.status==='ringing'?<div className="flex justify-center gap-20">{big('bg-red-600 hover:bg-red-500','phoneDown',tr('Decline'),hang)}{big('bg-emerald-500 hover:bg-emerald-400',st.video?'video':'phone',tr('Accept'),accept,true)}</div>
+      :<div className="flex items-start gap-2 sm:gap-3 rounded-[28px] bg-white/[.06] border border-white/10 backdrop-blur-xl px-3 sm:px-5 pt-3 pb-2">
+        {st.status!=='calling'&&ctl(mic,'mic','micOff',mic?tr('Mute'):tr('Unmute'),toggleMic)}
+        {st.status!=='calling'&&st.video&&ctl(cam,'video','videoOff',cam?tr('Camera off'):tr('Camera on'),toggleCam)}
+        {st.status==='active'&&canShare()&&ctl(!share,'screen','screen',share?tr('Stop sharing'):tr('Share screen'),()=>share?stopShare():startShare())}
+        <div className="flex flex-col items-center gap-1.5 w-16"><button onClick={hang} className="w-14 h-14 rounded-full grid place-items-center bg-red-600 hover:bg-red-500 text-white transition active:scale-90 shadow-lg shadow-red-900/40" title={st.status==='calling'?tr('Cancel'):tr('End call')} aria-label={st.status==='calling'?tr('Cancel'):tr('End call')}><I n="phoneDown" c="w-6 h-6" sw={1.75}/></button><span className="text-[11px] text-white/70 text-center leading-tight">{st.status==='calling'?tr('Cancel'):tr('End call')}</span></div>
+      </div>}
+      {blocked&&<button onClick={()=>{const pl=ra.current&&ra.current.play();if(pl&&pl.then)pl.then(()=>setBlocked(false)).catch(()=>{})}} className={`${btn} bg-white text-slate-900 absolute -top-6`}>{tr('Tap to enable sound')}</button>}
     </div></div>;
 }
 
@@ -1548,7 +1780,7 @@ function Sidebar({nav,tab,setTab,c,setC,me,joined,tok,badges,dark,setDark,lang,s
       <div className="relative" onClick={e=>e.stopPropagation()}><button onClick={togglePanel} className={row(nOpen)} title={tr('Notifications')} aria-label={tr('Notifications')}><I n="bell" c="w-5 h-5 shrink-0"/>{!c&&<span>{tr('Notifications')}</span>}<Badge n={unread}/></button>{nOpen&&panel}</div>
     </div>
     <div className="mx-5 my-3 border-t border-slate-200 dark:border-white/10 shrink-0"/>
-    <nav className="flex-1 min-h-0 overflow-y-auto px-3 space-y-1">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={row(tab===k)} title={c?tr(l):undefined} aria-label={tr(l)} aria-current={tab===k?'page':undefined}><I n={ic} c="w-5 h-5 shrink-0"/>{!c&&<span className="truncate">{tr(l)}</span>}<Badge n={badges[k]||0}/></button>)}</nav>
+    <nav className="flex-1 min-h-0 overflow-y-auto no-sb px-3 space-y-1">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={row(tab===k)} title={c?tr(l):undefined} aria-label={tr(l)} aria-current={tab===k?'page':undefined}><I n={ic} c="w-5 h-5 shrink-0"/>{!c&&<span className="truncate">{tr(l)}</span>}<Badge n={badges[k]||0}/></button>)}</nav>
     <div className="shrink-0 p-3 space-y-2 border-t border-slate-200 dark:border-white/10">
       {!c?<div className="flex items-center gap-2"><button onClick={onTokens} className="flex-1 flex items-center gap-2 h-10 px-3 rounded-xl bg-amber-50 dark:bg-amber-400/10 text-amber-800 dark:text-amber-200 text-sm font-bold tabular-nums hover:bg-amber-100 dark:hover:bg-amber-400/20" title={tr('Tokens')}><Coin c="w-[18px] h-[18px]"/>{tok.bal}<span className="font-medium text-xs opacity-70">{tr('Tokens')}</span></button><select aria-label={tr('Language')} value={lang} onChange={e=>setLang(e.target.value)} className="h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-transparent dark:bg-slate-900 px-2 text-xs font-semibold"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select></div>
         :<button onClick={onTokens} className="w-full h-10 rounded-xl grid place-items-center bg-amber-50 dark:bg-amber-400/10" title={`${tr('Tokens')}: ${tok.bal}`}><Coin c="w-5 h-5"/></button>}
@@ -1563,7 +1795,7 @@ function Sidebar({nav,tab,setTab,c,setC,me,joined,tok,badges,dark,setDark,lang,s
 
 function App(){
   const LINK=location.href.split('#')[0]+'#join';
-  const [lang,setLangS]=useState(LANG),[dark,setDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches),[tab,setTab]=useState(()=>location.hash==='#join'?'profile':'dashboard');
+  const [lang,setLangS]=useState(LANG),[dark,setDark0]=useState(()=>SETV.theme==='dark'||(SETV.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)),[tab,setTab]=useState(()=>location.hash==='#join'?'profile':'dashboard');
   const [timerOpen,setTimerOpen]=useState(false),[palOpen,setPalOpen]=useState(false),[profTab,setProfTab]=useState('info'),[srvTok,setSrvTok]=useState(null),[side,setSide0]=useState(()=>lsGet('sm-side',false));
   const setSide=v=>{setSide0(v);lsSet('sm-side',v)};
   SRV.set=setSrvTok;
@@ -1573,6 +1805,12 @@ function App(){
   PEOPLE=people;
   const setLang=l=>{setLang0(l);setLangS(l)};
   useEffect(()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.lang=lang},[dark,lang]);
+  const setDark=v=>{setDark0(v);putSet({theme:v?'dark':'light'})};
+  const sysDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+  const setTheme=t=>{putSet({theme:t});setDark0(t==='dark'||(t==='system'&&sysDark()))};
+  const [cfg]=useSettings();
+  useEffect(()=>{if(cfg.theme!=='system')return;const mq=matchMedia('(prefers-color-scheme: dark)'),f=()=>setDark0(mq.matches);try{mq.addEventListener('change',f)}catch(e){}return()=>{try{mq.removeEventListener('change',f)}catch(e){}}},[cfg.theme]);
+  useEffect(()=>{const r=document.documentElement;r.style.fontSize=({sm:'15px',lg:'17.5px'})[cfg.size]||'';r.classList.toggle('reduce-motion',!!cfg.motion)},[cfg.size,cfg.motion]);
   useEffect(()=>{let off=[];(async()=>{try{if(!window.smApi)return;const u=await smApi.use('user'),d=await smApi.use('db');const id=u?await u.id():'local';setMyId(id);if(!d)return;setDb(d);try{setRt(await smApi.use('rt'))}catch(e){}
     try{const tk=await smApi.use('tokens');if(tk){setSrvTok(await tk.balance());SRV.api=tk}}catch(e){console.warn('Server tokens are off (sign in, and run supabase-tokens.sql if missing):',e&&e.message)}
     try{const a=await smApi.use('auth');if(a){setAuthApi(a);setAuth(await a.user())}else setAuth(false)}catch(e){setAuth(false)}
@@ -1621,7 +1859,15 @@ function App(){
   const known=useRef(null),ready=useRef(false),Nref=useRef(N);Nref.current=N;
   useEffect(()=>{if(!db)return;const t=setTimeout(()=>{ready.current=true;known.current=new Set(Nref.current.map(n=>n.k))},3000);return()=>clearTimeout(t)},[db]);
   const sig=N.map(n=>n.k).join('|');
-  useEffect(()=>{if(!ready.current||!known.current)return;N.forEach(n=>{if(known.current.has(n.k))return;known.current.add(n.k);if(!n.unread)return;flash(n.text);try{if(document.hidden&&Notification.permission==='granted')new Notification('Studymatch',{body:n.text})}catch(e){}})},[sig]);
+  useEffect(()=>{if(!ready.current||!known.current)return;N.forEach(n=>{if(known.current.has(n.k))return;known.current.add(n.k);if(!n.unread)return;const cat=({msg:'nMsg',session:'nSess',sessionReply:'nSess',deadline:'nDue',upload:'nUp'})[n.type]||'nReq';if(!SETV[cat])return;
+      const away=document.hidden||!document.hasFocus();if(n.type==='msg'&&!away&&tab==='messages'&&active===n.from)return;
+      flash(n.text);if(quietNow())return;if(SETV.sndNote)SND.ping();vibe(n.type==='msg'?[60,50,60]:90);
+      if(away){let title='Studymatch',body=n.text;if(n.type==='msg'){const lm=all.filter(x=>x.from===n.from&&x.to===myId).sort((a,b)=>b.ts-a.ts)[0];title=nm(n.from);body=lm?(lm.kind==='image'?'📷 '+tr('Photo'):lm.kind==='voice'?'🎤 '+tr('Voice message'):lm.kind==='file'?'📎 '+(lm.fn||tr('File')):lm.t||n.text):n.text}notify(title,body,{tag:n.type==='msg'?'msg:'+n.from:n.k})}})},[sig]);
+  useEffect(()=>{document.title=cfg.badge&&unread>0?`(${unread>99?'99+':unread}) Studymatch`:'Studymatch'},[unread,cfg.badge]);
+  const openRef=useRef();openRef.current=t=>{if(t.startsWith('msg:'))openChat(t.slice(4));else if(t&&!['call','test','missed'].includes(t))setNOpen(true)};
+  useEffect(()=>{const f=e=>{const d=e.data;if(d&&d.sm==='open')openRef.current(d.tag||'')};try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',f)}catch(e){}
+    const mh=location.hash.match(/^#n=(.+)/);if(mh){const t=decodeURIComponent(mh[1]);history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openRef.current(t),1200)}
+    return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',f)}catch(e){}}},[]);
   const markSeen=()=>{const t=Date.now();setSeen(t);try{localStorage.setItem('sm-seen-'+myId,String(t))}catch(e){}};
   const togglePanel=()=>{if(nOpen)markSeen();setNOpen(!nOpen)};
   const goN=n=>{setNOpen(false);markSeen();if(n.type==='msg'||n.type==='accepted')openChat(n.from);else if(n.type==='upload')setTab('materials');else setTab('calendar')};
@@ -1629,7 +1875,7 @@ function App(){
   const copy=()=>{try{navigator.clipboard.writeText(LINK).then(()=>flash(tr('Link copied')),()=>flash(tr('Select the link and copy it')))}catch(e){flash(tr('Select the link and copy it'))}};
   const uinfo=Object.fromEntries(uinfoArr.map(x=>[x.id,x]));
   const goAdmin=()=>{location.hash='admin';setAdmin(true)};
-  const nav=[['dashboard','Dashboard','grid'],['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['profile','Profile','user']];
+  const nav=[['dashboard','Dashboard','grid'],['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['profile','Profile','user'],['settings','Settings','gear']];
   useEffect(()=>{const k=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalOpen(o=>!o)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
   const palItems=[...nav.map(([k,l,ic])=>({id:'t'+k,ic,label:tr(l),hint:tr('Page'),run:()=>{setLanding(false);setTab(k)}})),
     {id:'focus',ic:'clock',label:tr('Start focus'),kw:'pomodoro timer',run:()=>{setLanding(false);setTimerOpen(true)}},
@@ -1645,13 +1891,14 @@ function App(){
     <div className={side?'lg:pl-[100px]':'lg:pl-[17.5rem]'}>
     <header style={{top:'env(safe-area-inset-top,0px)'}} className="lg:hidden sticky z-40 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-white/10"><div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div onClick={()=>setLanding(true)} className="cursor-pointer" title={tr('About Studymatch')}><Mark/></div>
-      <nav className="hidden lg:flex gap-0.5 min-w-0">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} title={tr(l)} aria-label={tr(l)} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${tab===k?'bg-slate-200/70 dark:bg-white/10 text-slate-900 dark:text-white':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'}`}><I n={ic} c="w-4 h-4"/><span className={tab===k?'':'hidden 2xl:inline'}>{tr(l)}</span></button>)}</nav>
+      
       <div className="flex items-center gap-1.5 sm:gap-2"><button onClick={()=>setPalOpen(true)} className="hidden xl:flex items-center gap-2 pl-3 pr-2 py-2 rounded-lg whitespace-nowrap border border-slate-200 dark:border-white/15 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Search')}><I n="search" c="w-3.5 h-3.5"/><kbd className="font-sans text-[10px] border border-slate-200 dark:border-white/15 rounded px-1">Ctrl K</kbd></button><div className="hidden sm:block"><LangSwitch lang={lang} set={setLang}/></div><select aria-label={tr('Language')} value={lang} onChange={e=>setLang(e.target.value)} className="sm:hidden h-[38px] rounded-lg border border-slate-200 dark:border-white/15 bg-transparent dark:bg-slate-950 px-1.5 text-xs font-semibold"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select>
         <TokenPill bal={tok.bal} onClick={()=>{setProfTab('tokens');setTab('profile')}}/>
+          <button onClick={()=>setTab('settings')} className={`p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10 ${tab==='settings'?'text-violet-600':''}`} aria-label={tr('Settings')} title={tr('Settings')}><I n="gear" c="w-4 h-4"/></button>
         <div className="relative" onClick={e=>e.stopPropagation()}><button onClick={togglePanel} className="relative p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Notifications')}><I n="bell" c="w-4 h-4"/>{unread>0&&<span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-600 text-white text-[10px] font-semibold grid place-items-center">{unread}</span>}</button>
           {nOpen&&<div className="lg:hidden"><NotifPanel items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/></div>}</div>
         <button onClick={()=>setInv(true)} className={ghost+' !py-2 hidden sm:inline-flex whitespace-nowrap'}><I n="plus" c="w-4 h-4"/>{tr('Invite')}</button>
-        <button onClick={()=>setDark(!dark)} className="p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-4 h-4"/></button></div></div></header>
+        <button onClick={()=>setDark(!dark)} className="hidden sm:inline-flex p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-4 h-4"/></button></div></div></header>
     <main className="max-w-6xl mx-auto px-4 lg:px-8 py-8 pb-28 lg:pb-12" key={tab}>
       {window.__SM_DEMO&&tab==='dashboard'&&<div className="mb-4 text-xs text-slate-500 flex items-center gap-2"><span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 font-bold">DEMO</span>{tr('Sample students, and your data stays in this browser.')}</div>}
       {!joined&&tab!=='profile'&&<div className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-violet-100 dark:bg-violet-500/15 text-violet-900 dark:text-violet-200 text-sm up"><span>{tr('Create your profile to appear in Discover and start chatting.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>}
@@ -1661,6 +1908,7 @@ function App(){
       {tab==='institutions'&&<Institutions uinfo={uinfo}/>}
       {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests}/>}
       {tab==='calendar'&&<Calendar myId={myId} friends={friends} deadlines={deadlines} sessions={sess} addDeadline={addDeadline} toggleDeadline={toggleDeadline} delDeadline={delDeadline} book={book} answer={answerSess} cancel={cancelSess} call={startCall}/>}
+      {tab==='settings'&&<Settings lang={lang} setLang={setLang} setTheme={setTheme} flash={flash} myId={myId}/>}
       {tab==='messages'&&<Messages conn={friends} active={active} setActive={setActive} msgs={all} send={send} myId={myId} saved={saved} saveItem={saveItem} delSaved={delSaved} flash={flash} startCall={startCall}/>}
       {tab==='profile'&&(authApi&&auth===undefined?<p className="text-slate-500 py-10 text-center">…</p>:authApi&&(!auth||auth.anon)?<AuthCard api={authApi}/>:<><Head t={joined?'Your profile':'Join Studymatch'} s="Keep it fresh so the right people find you."/>{authApi&&auth&&<div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-500"><span>{tr('Signed in as')} {auth.email||auth.name}</span><button className="underline" onClick={async()=>{try{await authApi.signOut()}catch(e){}location.hash='';location.reload()}}>{tr('Sign out')}</button></div>}<Profile me={me} setMe={saveMe} pr={prA} tok={tok} flash={flash} tab={profTab} setTab={setProfTab} friends={friends.size}/></>)}
     </main>
@@ -1671,7 +1919,7 @@ function App(){
     <FocusTimer open={timerOpen} setOpen={setTimerOpen} flash={flash} hide={tab==='messages'}/>
     <Palette open={palOpen} setOpen={setPalOpen} items={palItems}/>
     <CallLayer rt={rt} myId={myId} meName={me.name||'Student'} cmd={cmd} flash={flash}/>
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-white/10 grid grid-cols-8" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium min-w-0 ${tab===k?'text-violet-600 dark:text-violet-300':'text-slate-500'}`}><I n={ic} c="w-5 h-5"/><span className="truncate max-w-full px-0.5">{tr(({dashboard:'Home',majors:'Fields',institutions:'Unis',materials:'Study',messages:'Chats'})[k]||l)}</span></button>)}</nav>
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-white/10 grid grid-cols-8" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{nav.filter(([k])=>k!=='settings').map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium min-w-0 ${tab===k?'text-violet-600 dark:text-violet-300':'text-slate-500'}`}><I n={ic} c="w-5 h-5"/><span className="truncate max-w-full px-0.5">{tr(({dashboard:'Home',majors:'Fields',institutions:'Unis',materials:'Study',messages:'Chats'})[k]||l)}</span></button>)}</nav>
   </div>;
 }
 
