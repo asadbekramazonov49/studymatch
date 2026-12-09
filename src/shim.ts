@@ -11,7 +11,9 @@ function installSupabase() {
     const { data: { session } } = await sb.auth.getSession();
     if (session) return session.user.id;
     const { data, error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
+    // Anonymous sign-ins may be turned off in Supabase (Authentication -> Sign In / Providers).
+    // Then visitors browse signed out until they sign in with email; the app must not crash.
+    if (error) { console.warn('Anonymous sign-in is off:', error.message); return null; }
     return data.user.id;
   })();
   const check = (r) => { if (r.error) throw r.error; return r; };
@@ -99,8 +101,21 @@ function installSupabase() {
     async bans() { const r = check(await sb.rpc('list_bans')); return r.data || []; },
   };
 
-  window.claude = {
+  // Tokens are counted and checked by the database (see supabase-tokens.sql).
+  const rpc = async (fn, args) => { await ready; return check(await sb.rpc(fn, args)).data; };
+  const tokens = {
+    balance: () => rpc('token_balance'),
+    start: (kind, ref) => rpc('token_start', { p_kind: kind, p_ref: ref || '' }),
+    word: (w) => rpc('token_earn_word', { p_word: w }),
+    quiz: (id, answers, note) => rpc('token_finish_quiz', { p_id: id, p_answers: answers, p_note: note || '' }),
+    mock: (id, note) => rpc('token_finish_mock', { p_id: id, p_note: note || '' }),
+    focus: (min) => rpc('token_finish_focus', { p_minutes: min }),
+    buy: (item) => rpc('token_buy', { p_item: item }),
+  };
+
+  window.smApi = {
     use: async (n) => {
+      if (n === 'tokens') return tokens;
       if (n === 'auth') return auth;
       if (n === 'admin') return admin;
       if (n === 'rt') return rt;
@@ -128,17 +143,25 @@ function installSupabase() {
 }
 
 // ---- Fallback demo mode (no Supabase keys): data stays in this browser ----
-function installLocal(){if((window as any).claude)return;
+function installLocal(force?){if((window as any).smApi&&!force)return;
 var K='sm:',subs={};
 function load(p){try{return JSON.parse(localStorage.getItem(K+p)||'{}')}catch(e){return{}}}
-function save(p,d){try{localStorage.setItem(K+p,JSON.stringify(d))}catch(e){alert('Browser storage is full. Try smaller images.');return}(subs[p]||[]).forEach(function(f){f()})}
+function save(p,d){try{localStorage.setItem(K+p,JSON.stringify(d))}catch(e){throw new Error('browser storage is full')}(subs[p]||[]).forEach(function(f){f()})}
 function col(p){return{
  onSnapshot:function(cb){var f=function(){var d=load(p);cb({docs:Object.keys(d).map(function(id){return{id:id,data:function(){return d[id]}}})})};(subs[p]=subs[p]||[]).push(f);f();return function(){subs[p]=subs[p].filter(function(x){return x!==f})}},
- add:async function(v){var d=load(p),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);d[id]=v;save(p,d);return{id:id}},
- doc:function(id){return{set:async function(v){var d=load(p);d[id]=v;save(p,d)},delete:async function(){var d=load(p);delete d[id];save(p,d)}}}}}
+ add:async function(v){var d=load(p),id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);d[id]=v;save(p,d);demoReact(p,id,v);return{id:id}},
+ doc:function(id){return{set:async function(v){var d=load(p);d[id]=v;save(p,d)},update:async function(v){var d=load(p);if(!d[id])throw new Error('not updated');d[id]=v;save(p,d)},delete:async function(){var d=load(p);delete d[id];save(p,d)}}}}}
+
+// Demo build only: a few sample students who accept requests and answer messages, so every feature can be tried alone.
+if(force){(window as any).__SM_DEMO=true;try{if(!localStorage.getItem(K+'members')){var S=[['Malika','Computer Science',18,'School','KAIST',['Python','IELTS','Math'],'SAT math partner, and an edtech idea','both',20],['Jasur','Economics',19,'University','',['Excel','Finance','Pitching'],'Looking for a co-founder for a fintech app','cofounder',140],['Dilnoza','Medicine',17,'School','Seoul National University',['Biology','Chemistry','IELTS'],'IELTS 7.5 study partner for spring','partner',300],['Bekzod','Computer Science',20,'University','',['JavaScript','React','Design'],'Build a student startup this year','both',200],['Sevara','International Relations',18,'School','University of Toronto',['Debate','Writing','SAT'],'Essay feedback swaps and SAT reading practice','partner',330],['Timur','Mathematics',17,'School','ETH Zurich',['Olympiad math','Physics','Python'],'Practise for olympiads and the SAT together','partner',90]];
+ var d={};S.forEach(function(x,i){d['demo-'+i]={name:x[0]+' (demo)',major:x[1],age:x[2],type:x[3],target:x[4],inst:x[3]==='University'?(['WIUT','Inha University in Tashkent','Westminster','TUIT'][i%4]):'—',skills:x[5],goal:x[6],mode:x[7],hue:x[8],photo:'',look:[{banner:'b-aurora',frame:'f-neon',name:'n-grad',emoji:'🚀',status:'IELTS 7.5 — maqsad',accent:'#7c3aed'},{banner:'b-sunset',frame:'f-gold',emoji:'📚',status:'SAT 1500+ ga tayyorlanyapman',accent:'#ea580c'},{banner:'b-galaxy',frame:'f-rainbow',name:'n-gold',fx:'e-spark',emoji:'🎯',status:'MIT 2027',accent:'#db2777'},null][i%4]||undefined}});localStorage.setItem(K+'members',JSON.stringify(d))}}catch(e){}}
+function demoReact(p,id,v){if(!force||!v||typeof v.to!=='string'||v.to.indexOf('demo-')!==0)return;
+ if(p==='requests')setTimeout(function(){var d=load(p);if(d[id]){d[id].status='accepted';d[id].ats=Date.now();save(p,d)}},1800);
+ if(p==='msgs')setTimeout(function(){var d=load(p),r=['Hi! Nice to meet you 👋','Sounds good. When are you free this week?','Great idea, let us practise together!','I can do Saturday afternoon.'];var nid=Date.now().toString(36);d[nid]={from:v.to,to:v.from,t:r[Object.keys(d).length%r.length],ts:Date.now()};save(p,d)},2200);
+ if(p==='sessions')setTimeout(function(){var d=load(p);if(d[id]){d[id].status='accepted';d[id].ats=Date.now();save(p,d)}},2000);}
 window.addEventListener('storage',function(e){if(e.key&&e.key.indexOf(K)===0){var p=e.key.slice(K.length);(subs[p]||[]).forEach(function(f){f()})}});
-var uid=localStorage.getItem('sm-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('sm-uid',uid)}
-window.claude={use:async function(n){
+var uid;try{uid=localStorage.getItem('sm-uid');if(!uid){uid='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('sm-uid',uid)}}catch(e){uid='u'+Math.random().toString(36).slice(2,10)}
+window.smApi={use:async function(n){
  if(n==='user')return{id:async function(){return uid}};
  if(n==='db')return{collection:col};
  if(n==='assets')return{upload:function(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res({url:r.result})};r.onerror=rej;r.readAsDataURL(b)})}};
@@ -146,4 +169,6 @@ window.claude={use:async function(n){
  return null}};
 }
 
-if (URL_ && KEY) installSupabase(); else installLocal();
+// VITE_DEMO=1 builds a self-contained demo (data stays in the browser), even where window.smApi already exists.
+if (import.meta.env.VITE_DEMO === '1') installLocal(true);
+else if (URL_ && KEY) installSupabase(); else installLocal();

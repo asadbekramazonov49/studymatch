@@ -3,6 +3,9 @@ import React,{useState,useMemo,useEffect,useRef} from 'react';
 import ReactDOM from 'react-dom/client';
 import { tr, LANG, setLang as setLang0 } from './i18n';
 import { MAJORS, MAJOR_CATS, GUIDES, SCHOOLS, SAMPLE_TESTS, VISA, TYPICAL } from './data';
+import { SAT_MOCK, SAT_MOCK_MINS, IELTS_MOCK, IELTS_MOCK2, SAT_TESTS, WRITING_PROMPTS, BAND_CRITERIA, SAT_DRILLS, FORMULAS, WORDS, STRATEGIES, SAT_LINKS } from './prep';
+import { SCHOL, SCHOL_ALL, VISA_INFO, UNI_NOTES, NOTES_CHECKED } from './abroad';
+import {qhash,TOKEN_ITEMS} from './tokens';
 const L3=(o)=>o[LANG]||o.en;
 
 
@@ -320,8 +323,9 @@ const INST=UNI;
 
 
 const grad=h=>`hsl(${h} 34% 40%)`;
-const ini=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
-const Av=({p,s='w-12 h-12',x=''})=>p.photo?<img src={p.photo} alt="" className={`${s} ${x} rounded-2xl object-cover shrink-0 shadow-lg`}/>:<div className={`${s} ${x} rounded-2xl grid place-items-center text-white font-bold shrink-0 shadow-lg`} style={{background:grad(p.hue)}}>{ini(p.name)}</div>;
+const ini=n=>String(n||'?').split(/\s+/).filter(w=>/^\p{L}/u.test(w)).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';
+const Av0=({p,s='w-12 h-12',x=''})=>p.photo?<img src={p.photo} alt="" className={`${s} ${x} rounded-2xl object-cover shrink-0 shadow-lg`}/>:<div className={`${s} ${x} rounded-2xl grid place-items-center text-white font-bold shrink-0 shadow-lg`} style={{background:grad(p.hue)}}>{ini(p.name)}</div>;
+const Av=({p,s,x=''})=>{const f=p&&p.look&&p.look.frame;if(!f||f==='f-none')return <Av0 p={p} s={s} x={x}/>;return <span className={`${x} relative inline-grid shrink-0 rounded-[1.2rem] p-[3px] fr ${f}`} style={{'--acc':p.look.accent||'#4f46e5'}}><Av0 p={p} s={s} x="!shadow-none"/></span>};
 const Chip=({children,c=''})=><span className={`px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 ${c}`}>{children}</span>;
 const card='rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 transition-colors hover:border-slate-300 dark:hover:border-white/25';
 const inp='w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500/60 transition';
@@ -334,32 +338,32 @@ const Head=({t,s})=><div className="mb-6 up"><h2 className="text-2xl sm:text-3xl
 const Tabs=({v,set,opts})=><div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-white/10 max-w-full overflow-x-auto">{opts.map(([k,l,ic])=><button key={k} onClick={()=>set(k)} className={`flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${v===k?'bg-white dark:bg-slate-800 shadow text-violet-600 dark:text-violet-300':'text-slate-500 dark:text-slate-400'}`}>{ic&&<I n={ic} c="w-4 h-4"/>}{tr(l)}</button>)}</div>;
 
 const mj=en=>{const m=MAJORS.find(x=>x.en===en);return m?L3(m.name):en};
-function Discover({myId,friends,sent,received,connect,accept,openChat,invite,initMajor}){
-  const [mode,setMode]=useState('partner'),[q,setQ]=useState(''),[maxAge,setMaxAge]=useState(30),[major,setMajor]=useState(initMajor||''),[type,setType]=useState('All'),[sel,setSel]=useState(null);
+function Discover({me,joined,myId,friends,sent,received,connect,accept,openChat,invite,initMajor}){
+  const [sort,setSort]=useState('match'),[mode,setMode]=useState('partner'),[q,setQ]=useState(''),[maxAge,setMaxAge]=useState(30),[major,setMajor]=useState(initMajor||''),[type,setType]=useState('All'),[sel,setSel]=useState(null);
   const extra=[...new Set(PEOPLE.map(p=>p.major))].filter(x=>x&&!MAJORS.some(m=>m.en===x));
-  const list=useMemo(()=>PEOPLE.filter(p=>p.id!==myId&&(p.mode===mode||p.mode==='both')&&p.age<=maxAge&&(!major||p.major===major)&&(type==='All'||p.type===type)&&(`${p.name} ${p.inst} ${p.target||''} ${p.major} ${(p.skills||[]).join(' ')} ${p.goal}`).toLowerCase().includes(q.toLowerCase())),[mode,q,maxAge,major,type,PEOPLE]);
+  const list=useMemo(()=>PEOPLE.filter(p=>p.id!==myId&&(p.mode===mode||p.mode==='both')&&p.age<=maxAge&&(!major||p.major===major)&&(type==='All'||p.type===type)&&(`${p.name} ${p.inst} ${p.target||''} ${p.major} ${(p.skills||[]).join(' ')} ${p.goal}`).toLowerCase().includes(q.toLowerCase())).map(p=>({...p,_s:matchScore(me,p)})).sort((a,b)=>sort==='match'&&joined?b._s-a._s:sort==='young'?a.age-b.age:0),[mode,q,maxAge,major,type,PEOPLE,sort,me,joined]);
   const act=(p,cls='')=>friends.has(p.id)?<button onClick={e=>{e.stopPropagation();openChat(p.id);setSel(null)}} className={`${ghost} ${cls}`}><I n="msg" c="w-4 h-4"/>{tr('Message')}</button>
     :received.has(p.id)?<button onClick={e=>{e.stopPropagation();accept(received.get(p.id),'accepted')}} className={`${prim} ${cls}`}><I n="check" c="w-4 h-4"/>{tr('Accept request')}</button>
     :sent.has(p.id)?<button disabled className={`${ghost} ${cls} opacity-60`}>{tr('Request sent')}</button>
     :<button onClick={e=>{e.stopPropagation();connect(p.id)}} className={`${prim} ${cls}`}><I n="plus" c="w-4 h-4"/>{tr('Connect')}</button>;
   return <div>
     <Head t={mode==='partner'?'Find a study partner':'Find a co-founder'} s="Match with students who share your goals and skills."/>
-    <div className="flex flex-wrap gap-3 mb-4 up"><Tabs v={mode} set={setMode} opts={[['partner','Study Partners','book'],['cofounder','Startup Co-founders','rocket']]}/><Tabs v={type} set={setType} opts={[['All','All'],['University','Universities'],['School','Schools']]}/></div>
+    <div className="flex flex-wrap gap-3 mb-4 up"><Tabs v={mode} set={setMode} opts={[['partner','Study Partners','book'],['cofounder','Startup Co-founders','rocket']]}/><Tabs v={type} set={setType} opts={[['All','All'],['University','Universities'],['School','Schools']]}/>{joined&&<select aria-label={tr('Sort')} className={inp+' !w-auto'} value={sort} onChange={e=>setSort(e.target.value)}><option value="match">{tr('Best match first')}</option><option value="new">{tr('Newest')}</option><option value="young">{tr('Youngest first')}</option></select>}</div>
     <div className={`${card} p-4 mb-6 grid gap-3 md:grid-cols-4 up`}>
       <div className="relative md:col-span-2"><span className="absolute left-3 top-3 text-slate-400"><I n="search" c="w-4 h-4"/></span><input className={inp+' pl-9'} placeholder={tr('Search name, skills, interests, institution…')} value={q} onChange={e=>setQ(e.target.value)}/></div>
       <select className={inp} value={major} onChange={e=>setMajor(e.target.value)}><option value="">{tr('All majors')}</option>{MAJORS.map(m=><option key={m.en} value={m.en}>{L3(m.name)}</option>)}{extra.map(x=><option key={x} value={x}>{x}</option>)}</select>
       <label className="text-xs text-slate-500 flex flex-col gap-1">{tr('Max age')}: <b className="text-slate-900 dark:text-white">{maxAge}</b><input type="range" min="16" max="30" value={maxAge} onChange={e=>setMaxAge(+e.target.value)} className="accent-violet-600"/></label>
     </div>
     {!list.length&&(PEOPLE.length?<div className="text-center py-16 text-slate-500">{tr('No matches yet. Try loosening your filters.')}</div>:<div className={`${card} p-10 text-center up`}><h3 className="font-display text-xl">{tr('No students here yet')}</h3><p className="text-slate-500 mt-2 max-w-md mx-auto">{tr('Students appear here once they join through your invite link and create a profile.')}</p><button className={prim+' mt-5'} onClick={invite}><I n="plus" c="w-4 h-4"/>{tr('Get invite link')}</button></div>)}
-    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">{list.map((p,i)=><div key={p.id} className={`${card} p-5 up cursor-pointer`} style={{animationDelay:`${i*40}ms`}} onClick={()=>setSel(p)}>
-      <div className="flex gap-3 items-center"><Av p={p}/><div className="min-w-0"><h3 className="font-semibold truncate">{p.name}</h3><p className="text-xs text-slate-500 truncate">{mj(p.major)} · {p.age}</p></div></div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">{list.map((p,i)=><div key={p.id} className={`${card} p-5 up cursor-pointer`} style={{animationDelay:`${i*40}ms`}} onClick={()=>setSel(p)}>
+      <div className="flex gap-3 items-center"><Av p={p}/><div className="min-w-0 flex-1" style={{'--acc':lookOf(p).accent}}><h3 className={`font-semibold truncate ${nameCls(lookOf(p))}`}>{p.name}</h3><p className="text-xs text-slate-500 truncate">{p.look&&p.look.status?`${p.look.emoji||''} ${p.look.status}`:`${mj(p.major)} · ${p.age}`}</p></div>{joined&&<MatchPill v={p._s}/>}</div>
       <p className="text-sm mt-4 text-slate-600 dark:text-slate-300 line-clamp-2">{p.goal}</p>
       <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-3"><I n={p.type==='School'?'book':'cap'} c="w-3.5 h-3.5"/>{p.type==='School'?`${tr('Target university')}: ${p.target||'—'}`:p.inst}</div>
       <div className="flex flex-wrap gap-1.5 mt-3">{(p.skills||[]).map(s=><Chip key={s}>{s}</Chip>)}</div>
       {act(p,'w-full mt-4')}
     </div>)}</div>
-    {sel&&<Modal onClose={()=>setSel(null)}><div className="flex gap-4 items-center"><Av p={sel} s="w-16 h-16"/><div><h3 className="font-display text-xl">{sel.name}</h3><p className="text-sm text-slate-500">{mj(sel.major)} · {sel.age}</p></div></div>
-      <div className="mt-5 space-y-4 text-sm"><div><b>{sel.type==='School'?tr('Target university'):tr('Institution')}</b><p className="text-slate-500">{sel.type==='School'?(sel.target||'—'):sel.inst} ({tr(sel.type)})</p></div><div><b>{tr('Goal')}</b><p className="text-slate-500">{sel.goal}</p></div><div><b>{tr('Looking for')}</b><p className="text-slate-500">{sel.mode==='both'?tr('Study partner')+' & '+tr('Startup co-founder'):sel.mode==='partner'?tr('Study partner'):tr('Startup co-founder')}</p></div><div className="flex flex-wrap gap-1.5">{(sel.skills||[]).map(s=><Chip key={s}>{s}</Chip>)}</div></div>
+    {sel&&<Modal onClose={()=>setSel(null)}>{sel.look&&<div className="relative -mx-6 -mt-6 mb-4 h-24 overflow-hidden" style={{background:bannerBg(lookOf(sel))}}><FxLayer fx={lookOf(sel).fx}/></div>}<div className="flex gap-4 items-center" style={{'--acc':lookOf(sel).accent}}><Av p={sel} s="w-16 h-16"/><div className="flex-1 min-w-0"><h3 className={`font-display text-xl ${nameCls(lookOf(sel))}`}>{sel.name}</h3><p className="text-sm text-slate-500">{mj(sel.major)} · {sel.age}</p></div>{joined&&<MatchPill v={matchScore(me,sel)}/>}</div>
+      {sel.look&&sel.look.status&&<div className="mt-4 inline-flex max-w-full gap-2 rounded-2xl rounded-tl-md px-3 py-2 text-sm bg-slate-100 dark:bg-white/10"><span>{sel.look.emoji}</span><span className="break-words min-w-0">{sel.look.status}</span></div>}{sel.look&&sel.look.about&&<p className="mt-3 text-sm whitespace-pre-line">{sel.look.about}</p>}<div className="mt-5 space-y-4 text-sm"><div><b>{sel.type==='School'?tr('Target university'):tr('Institution')}</b><p className="text-slate-500">{sel.type==='School'?(sel.target||'—'):sel.inst} ({tr(sel.type)})</p></div><div><b>{tr('Goal')}</b><p className="text-slate-500">{sel.goal}</p></div><div><b>{tr('Looking for')}</b><p className="text-slate-500">{sel.mode==='both'?tr('Study partner')+' & '+tr('Startup co-founder'):sel.mode==='partner'?tr('Study partner'):tr('Startup co-founder')}</p></div><div className="flex flex-wrap gap-1.5">{(sel.skills||[]).map(s=><Chip key={s}>{s}</Chip>)}</div></div>
       <div className="mt-6">{act(sel,'w-full')}</div></Modal>}
   </div>;
 }
@@ -400,8 +404,9 @@ function Institutions({uinfo}){
     <div className="grid md:grid-cols-2 gap-5">
       {sl.map((s,k)=><div key={s.n} onClick={()=>setSel({...s,school:true})} className={`${card} p-5 up cursor-pointer`} style={{animationDelay:`${k*40}ms`}}><Chip c={s.tier!=='check'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{s.tier==='uzbek'?tr('Confirmed for Uzbek students'):s.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip><h3 className="font-semibold mt-3">{s.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{s.city}, {tr(s.co)}</p><p className="text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-3">{L3(s.scholar)}</p></div>)}
       {ul.map((i,k)=><div key={i.n} onClick={()=>setSel(i)} className={`${card} p-5 flex gap-4 up cursor-pointer`} style={{animationDelay:`${k*20}ms`}}>
-        <div className="w-14 h-14 rounded-xl grid place-items-center text-white font-semibold text-sm shrink-0 bg-slate-800 dark:bg-slate-700">#{i.r}</div>
-        <div className="min-w-0"><h3 className="font-semibold">{i.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{i.city?i.city+', ':''}{tr(i.co)}</p></div></div>)}
+        <div className="w-14 h-14 rounded-xl grid place-items-center font-display text-sm shrink-0 bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">#{i.r}</div>
+        <div className="min-w-0"><h3 className="font-semibold">{i.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{i.city?i.city+', ':''}{tr(i.co)}</p>
+          <div className="flex flex-wrap gap-1.5 mt-2"><span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${VCOL[VISA[i.co]||'medium']}`}>{tr('Visa')}: {tr(VLAB[VISA[i.co]||'medium'])}</span>{(SCHOL[i.co]||[]).length>0&&<span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">{(SCHOL[i.co]||[]).length+SCHOL_ALL.length} {tr('scholarships')}</span>}{UNI_NOTES[i.n]&&/blind/i.test(UNI_NOTES[i.n].aid.en)&&<span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{tr('Need-blind aid')}</span>}</div></div></div>)}
     </div>
     {!ul.length&&!sl.length&&<div className="text-center py-16 text-slate-500">{tr('No institutions found.')}</div>}
     {sel&&sel.school&&<Modal onClose={()=>setSel(null)}><div className="flex flex-wrap gap-2"><Chip>{tr('School')}</Chip><Chip c={sel.tier!=='check'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{sel.tier==='uzbek'?tr('Confirmed for Uzbek students'):sel.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip></div><h3 className="font-display text-2xl mt-2">{sel.n}</h3><p className="text-sm text-slate-500 flex items-center gap-1"><I n="pin" c="w-3.5 h-3.5"/>{sel.city?sel.city+', ':''}{tr(sel.co)}</p>
@@ -414,6 +419,15 @@ function Institutions({uinfo}){
         <ul className="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300"><li><b>{tr('English test')}:</b> {ty.e}</li><li><b>SAT / ACT:</b> {tr(SATTXT[ty.s])}</li><li><b>{tr('Grades')}:</b> {tr(GRADES)}</li></ul>
         <p className="mt-3 flex items-center gap-2"><b>{tr('Visa for Uzbek citizens')}:</b><span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${VCOL[vi]}`}>{tr(VLAB[vi])}</span></p>
         <p className="text-xs text-slate-500 mt-3">{tr('Our rough guide, not official. These are general ranges for the country, not this university’s own requirements. Rules change and differ by programme, so check the university and the embassy.')}</p></div>})()}
+      {(()=>{const note=UNI_NOTES[sel.n],sch=[...(SCHOL[sel.co]||[]),...SCHOL_ALL],vz=VISA_INFO[sel.co];return <>
+        {note&&<div className="mt-5 rounded-xl border border-violet-200 dark:border-violet-500/30 bg-violet-50/60 dark:bg-violet-500/10 p-4 text-sm"><h4 className="font-semibold flex items-center gap-2"><I n="cap" c="w-4 h-4 text-violet-600"/>{tr('About this university')}</h4>
+          <ul className="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300"><li><b>SAT / ACT:</b> {L3(note.sat)}</li><li><b>{tr('Financial aid')}:</b> {L3(note.aid)}</li></ul>
+          <p className="text-xs text-slate-500 mt-2">{tr('Testing and aid policies change often. Checked')}: {NOTES_CHECKED}. {tr('Confirm on the university’s admissions page.')}</p></div>}
+        <div className="mt-5"><h4 className="font-semibold flex items-center gap-2"><I n="star" c="w-4 h-4 text-amber-500"/>{tr('Scholarships for Uzbek students')}</h4>
+          <div className="mt-2 space-y-2">{sch.map(x=><a key={x.n} href={x.u} target="_blank" rel="noopener noreferrer" className="block rounded-xl border border-slate-200 dark:border-white/10 p-3 hover:border-violet-400 transition"><div className="flex items-center justify-between gap-2"><b className="text-sm">{x.n}</b><I n="ext" c="w-3.5 h-3.5 text-slate-400 shrink-0"/></div><p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{L3(x.d)}</p></a>)}</div>
+          {!SCHOL[sel.co]&&<p className="text-xs text-slate-500 mt-2">{tr('We have not listed country scholarships here yet. Check the university’s international scholarships page.')}</p>}</div>
+        {vz&&<div className="mt-5 rounded-xl bg-slate-100 dark:bg-white/5 p-4 text-sm"><h4 className="font-semibold flex items-center gap-2"><I n="file" c="w-4 h-4 text-violet-600"/>{tr('How to get the visa')}: <span className="font-normal">{vz.n}</span></h4><p className="text-slate-600 dark:text-slate-300 mt-2">{L3(vz.d)}</p></div>}
+      </>})()}
       {(()=>{const u=(uinfo&&uinfo[sel.slug])||{};const has=u.ielts||u.toefl||u.sat||u.gpa||u.deadline||u.scholarship||u.how;return <div className="mt-5"><h4 className="font-semibold">{tr('Admission requirements')}</h4>
         {has?<><div className="grid grid-cols-2 gap-3 mt-2">{[['IELTS',u.ielts],['TOEFL',u.toefl],['SAT / ACT',u.sat],['GPA',u.gpa],['Application deadline',u.deadline]].map(([l,v])=><Stat key={l} l={l} v={v||'—'}/>)}</div>
           {u.scholarship&&<><h4 className="font-semibold mt-4">{tr('Scholarships')}</h4><p className="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line">{u.scholarship}</p></>}
@@ -443,8 +457,8 @@ function Files({db,myId,me,flash}){
   useEffect(()=>{if(!db)return;const off=db.collection('materials').onSnapshot(s=>setItems(s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.ts-a.ts)));return()=>typeof off==='function'&&off()},[db]);
   const list=items.filter(m=>(cat==='All'||m.k===cat)&&(m.t+m.s).toLowerCase().includes(q.toLowerCase()));
   const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
-  const publish=async()=>{if(!file||!f.t)return;setErr('');setBusy(true);try{const as=await claude.use('assets');if(!as)throw 0;const r=await as.upload(file);await db.collection('materials').add({t:f.t,k:f.k,s:f.s||'General',a:me.name||'Member',by:myId,url:r.url,fn:file.name,sz:file.size,ts:Date.now()});setUp(false);setF({t:'',k:'Guide',s:''});setFile(null)}catch(e){setErr(tr('Upload failed')+': '+((e&&(e.message||e.code))||'unknown error')+'. '+tr('Allowed: PDF, images, text, CSV, Markdown, JSON (max 20 MB).'))}setBusy(false)};
-  const dl=async m=>{try{const d=await claude.use('downloads');if(!d)throw 0;const b=await (await fetch(m.url)).blob();await d.save({filename:m.fn,data:b})}catch(e){flash(tr('Download is not available right now.'))}};
+  const publish=async()=>{if(!file||!f.t)return;setErr('');setBusy(true);try{const as=await smApi.use('assets');if(!as)throw 0;const r=await as.upload(file);await db.collection('materials').add({t:f.t,k:f.k,s:f.s||'General',a:me.name||'Member',by:myId,url:r.url,fn:file.name,sz:file.size,ts:Date.now()});setUp(false);setF({t:'',k:'Guide',s:''});setFile(null)}catch(e){setErr(tr('Upload failed')+': '+((e&&(e.message||e.code))||'unknown error')+'. '+tr('Allowed: PDF, images, text, CSV, Markdown, JSON (max 20 MB).'))}setBusy(false)};
+  const dl=async m=>{try{const d=await smApi.use('downloads');if(!d)throw 0;const b=await (await fetch(m.url)).blob();await d.save({filename:m.fn,data:b})}catch(e){flash(tr('Download is not available right now.'))}};
   const del=async m=>{try{await db.collection('materials').doc(m.id).delete()}catch(e){flash(tr('Could not delete.'))}};
   return <div>
     <div className="flex flex-wrap items-end justify-between gap-3"><Head t="Useful materials" s="Files shared by the community. Download anything with one tap."/><button className={prim+' mb-6'} onClick={()=>db?setUp(true):flash(tr('Open the shared link while signed in to share files.'))}><I n="plus" c="w-4 h-4"/>{tr("Share material")}</button></div>
@@ -468,8 +482,8 @@ function Essays({db,myId,me,flash,send}){
   const [items,setItems]=useState([]),[sec,setSec]=useState('Identity'),[open,setOpen]=useState(null),[add,setAdd]=useState(false),[f,setF]=useState({t:'',sec:'Identity',body:'',rev:'',ok:false}),[to,setTo]=useState(''),[files,setFiles]=useState([]),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
   useEffect(()=>{if(!db)return;const off=db.collection('essays').onSnapshot(s=>setItems(s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.ts-a.ts)));return()=>typeof off==='function'&&off()},[db]);
   const list=items.filter(e=>e.sec===sec);
-  const save=async()=>{setErr('');setBusy(true);try{const imgs=[];if(files.length){const as=await claude.use('assets');if(!as)throw 0;for(const fl of files){const r=await as.upload(fl);imgs.push(r.url)}}await db.collection('essays').add({t:f.t,sec:f.sec,body:f.body,rev:f.rev,imgs,a:me.name||'Member',by:myId,ts:Date.now()});setAdd(false);setSec(f.sec);setF({t:'',sec:'Identity',body:'',rev:'',ok:false});setFiles([])}catch(e){setErr(tr('Could not publish')+': '+((e&&(e.message||e.code))||'upload failed')+'. '+tr('Use PNG, JPG or WebP images.'))}setBusy(false)};
-  const dl=async e=>{try{const d=await claude.use('downloads');if(!d)throw 0;const base=e.t.replace(/[^\w]+/g,'-').toLowerCase();if(e.imgs&&e.imgs.length){for(let i=0;i<e.imgs.length;i++){const b=await (await fetch(e.imgs[i])).blob();await d.save({filename:`${base}-${i+1}.${(b.type.split('/')[1]||'png').replace('jpeg','jpg')}`,data:b})}}else await d.save({filename:base+'.txt',data:`${e.t}\nby ${e.a}\n\n${e.body}\n\n${e.rev?'REVIEW\n'+e.rev:''}`})}catch(x){flash(tr('Download is not available right now.'))}};
+  const save=async()=>{setErr('');setBusy(true);try{const imgs=[];if(files.length){const as=await smApi.use('assets');if(!as)throw 0;for(const fl of files){const r=await as.upload(fl);imgs.push(r.url)}}await db.collection('essays').add({t:f.t,sec:f.sec,body:f.body,rev:f.rev,imgs,a:me.name||'Member',by:myId,ts:Date.now()});setAdd(false);setSec(f.sec);setF({t:'',sec:'Identity',body:'',rev:'',ok:false});setFiles([])}catch(e){setErr(tr('Could not publish')+': '+((e&&(e.message||e.code))||'upload failed')+'. '+tr('Use PNG, JPG or WebP images.'))}setBusy(false)};
+  const dl=async e=>{try{const d=await smApi.use('downloads');if(!d)throw 0;const base=e.t.replace(/[^\w]+/g,'-').toLowerCase();if(e.imgs&&e.imgs.length){for(let i=0;i<e.imgs.length;i++){const b=await (await fetch(e.imgs[i])).blob();await d.save({filename:`${base}-${i+1}.${(b.type.split('/')[1]||'png').replace('jpeg','jpg')}`,data:b})}}else await d.save({filename:base+'.txt',data:`${e.t}\nby ${e.a}\n\n${e.body}\n\n${e.rev?'REVIEW\n'+e.rev:''}`})}catch(x){flash(tr('Download is not available right now.'))}};
   const share=e=>{if(!to)return flash(tr('Choose a friend first.'));send(to,`${tr('I shared an essay with you')}: “${e.t}” (${tr('Materials')} › ${tr('Essays')} › ${tr(e.sec)})`);flash(tr('Sent in chat'));setTo('')};
   const del=async e=>{try{await db.collection('essays').doc(e.id).delete();setOpen(null)}catch(x){flash(tr('Could not delete.'))}};
   return <div>
@@ -491,77 +505,470 @@ function Essays({db,myId,me,flash,send}){
       {(()=>{const h=!f.t?tr('Add a title.'):(!f.body&&!files.length)?tr('Upload an image or write the essay text.'):!f.ok?tr('Tick the checkbox above to confirm you have the rights.'):'';return h&&<p className="text-xs text-amber-600 dark:text-amber-400">{h}</p>})()}{err&&<p className="text-xs text-red-500">{err}</p>}<button className={prim+' w-full'} disabled={!f.t||(!f.body&&!files.length)||!f.ok||busy} onClick={save}>{busy?tr('Publishing…'):tr('Publish')}</button></div></Modal>}
   </div>;
 }
-function Materials(p){const [m,setM]=useState('guides');return <div><div className="mb-6"><Tabs v={m} set={setM} opts={[['guides','Guides','cap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='guides'?<Guides/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
+// ================= Studymatch+: mock tests and SAT prep =================
+const fmtT=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
+const r10=x=>Math.round(x/10)*10;
+// rough score estimate for one SAT section (200–800): a harder module 2 opens the top of the scale
+const secScore=(c,n,hard)=>Math.max(200,Math.min(800,r10(200+(c/n)*(hard?600:420))));
+const getMocks=()=>{const a=lsGet('sm-mock-results',[]);return Array.isArray(a)?a:[]};
+const addMock=r=>{const a=getMocks();a.push({...r,ts:Date.now()});lsSet('sm-mock-results',a.slice(-50));const note=r&&(r.title||r.name)||'';logEarn('mock',25,note);const id=CUR_MOCK;if(id)srvCall(x=>x.mock(id,note))};
+
+// One timed set of questions. In review mode it shows answers and explanations.
+function QuizRun({title,sub,qs,mins,passage,review,init,onFinish,onBack,finishLabel}){
+  const [ans,setAns]=useState(init||{}),[left,setLeft]=useState((mins||0)*60),[flag,setFlag]=useState({}),[ask,setAsk]=useState(false);
+  const done=!!review;const ref=useRef(ans);ref.current=ans;const qid=useMemo(()=>qhash(qs),[qs]);useEffect(()=>{if(!done)srvCall(x=>x.start('quiz',qid))},[qid]);
+  const finish=a=>{if(!done){logEarn('quiz',qs.filter((q,i)=>a[i]===q.ans).length,title);srvCall(x=>x.quiz(qid,a,title))}onFinish(a)};const fin=useRef(finish);fin.current=finish;
+  useEffect(()=>{if(done||!mins)return;const id=setInterval(()=>setLeft(x=>{if(x<=1){clearInterval(id);setTimeout(()=>fin.current(ref.current),0);return 0}return x-1}),1000);return()=>clearInterval(id)},[done]);
+  useEffect(()=>{window.scrollTo(0,0)},[title]);
+  const answered=Object.keys(ans).length,score=qs.filter((q,i)=>ans[i]===q.ans).length;
+  return <div className="max-w-3xl">
+    <div className={`sticky z-30 -mx-4 px-4 py-3 mb-5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-white/10 flex items-center justify-between gap-3`} style={{top:'calc(env(safe-area-inset-top,0px) + 64px)'}}>
+      <button className={ghost+' !py-2'} onClick={()=>done||!Object.keys(ans).length?onBack():setAsk(true)}>← {tr('Back')}</button>
+      {!done&&<div className="flex items-center gap-3 text-sm"><span className="text-slate-500 tabular-nums">{answered}/{qs.length}</span>{mins>0&&<span className={`font-semibold tabular-nums px-2.5 py-1 rounded-lg ${left<60?'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300':'bg-slate-200/70 dark:bg-white/10'}`}><I n="clock" c="w-3.5 h-3.5 inline -mt-0.5 mr-1"/>{fmtT(left)}</span>}</div>}
+      {done&&<span className="font-semibold">{score}/{qs.length}</span>}
+    </div>
+    {sub&&<p className="text-sm font-semibold text-violet-600 dark:text-violet-300">{sub}</p>}
+    <h2 className="text-2xl mb-4">{title}</h2>
+    {passage&&<div className={`${card} p-5 mb-6 whitespace-pre-line text-sm leading-relaxed`}>{passage}</div>}
+    <div className="space-y-4">{qs.map((q,i)=><div key={i} className={`${card} p-5`}>
+      <div className="flex gap-2 justify-between"><p className="font-medium mb-3">{i+1}. {q.q}</p>{!done&&<button onClick={()=>setFlag({...flag,[i]:!flag[i]})} title={tr('Mark for review')} className={`shrink-0 h-8 w-8 grid place-items-center rounded-lg ${flag[i]?'text-amber-500 bg-amber-50 dark:bg-amber-500/10':'text-slate-300 hover:text-slate-500'}`}><I n="bookmark" c="w-4 h-4"/></button>}</div>
+      <div className="space-y-2">{q.opts.map((o,j)=>{const picked=ans[i]===j,right=q.ans===j;
+        const cls=done?(right?'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10':picked?'border-red-400 bg-red-50 dark:bg-red-500/10':'border-slate-200 dark:border-white/10'):(picked?'border-violet-600 bg-violet-50 dark:bg-violet-500/10':'border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5');
+        return <label key={j} className={`flex gap-3 items-start rounded-xl border p-3 text-sm cursor-pointer ${cls}`}><input type="radio" className="mt-1 accent-violet-600" name={title+'q'+i} checked={picked} disabled={done} onChange={()=>setAns({...ans,[i]:j})}/><span><b className="mr-1">{'ABCD'[j]}.</b>{o}</span></label>})}</div>
+      {done&&<div className={`text-xs mt-3 rounded-lg p-3 ${ans[i]===q.ans?'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200':'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300'}`}>{ans[i]!==q.ans&&<b>{tr('Correct answer')}: {'ABCD'[q.ans]}. </b>}{q.ex}</div>}
+    </div>)}</div>
+    {!done&&<div className="mt-6 flex flex-wrap items-center gap-3"><button className={prim} onClick={()=>finish(ans)}>{finishLabel||tr('Finish and see score')}</button>{answered<qs.length&&<span className="text-xs text-amber-600 dark:text-amber-400">{qs.length-answered} {tr('questions without an answer')}</span>}</div>}
+    {done&&<button className={ghost+' mt-6'} onClick={onBack}>← {tr('Back')}</button>}
+    {ask&&<Modal onClose={()=>setAsk(false)}><h3 className="font-display text-xl">{tr('Leave the test?')}</h3><p className="text-sm text-slate-500 mt-2">{tr('Your answers in this test will not be saved.')}</p><div className="flex gap-2 mt-5"><button className={ghost+' flex-1'} onClick={()=>setAsk(false)}>{tr('Keep going')}</button><button className={btn+' flex-1 text-white bg-red-600 hover:bg-red-700'} onClick={onBack}>{tr('Leave test')}</button></div></Modal>}
+  </div>;
+}
+
+const countRight=(qs,a)=>qs.filter((q,i)=>a[i]===q.ans).length;
+
+// The SAT mock: R&W module 1 → easier/harder module 2 → break → Math module 1 → module 2 → score
+function SatMock({cfg,onExit}){
+  const NR=cfg.rw.m1.length,NM=cfg.math.m1.length,full=cfg.id!=='mini';
+  const [st,setSt]=useState({stage:'intro',a:{}});
+  const mod=(sec,k)=>cfg[sec][k];
+  const route=(sec,a)=>countRight(mod(sec,'m1'),a[sec+'1']||{})/mod(sec,'m1').length>=0.6?'hard':'easy';
+  const steps={rw1:['rw','m1','Reading and Writing','Module 1'],rw2:['rw',null,'Reading and Writing','Module 2'],m1:['math','m1','Math','Module 1'],m2:['math',null,'Math','Module 2']};
+  const next={rw1:'rw2',rw2:'break',m1:'m2',m2:'result'};
+  if(st.stage==='intro')return <div className="max-w-2xl"><button className={ghost+' !py-2 mb-5'} onClick={onExit}>← {tr('Back')}</button>
+    <Chip>SAT</Chip><h2 className="text-3xl mt-3">{tr(cfg.title)}</h2><p className="text-slate-600 dark:text-slate-300 mt-2">{full?tr('The same length and timing as the real digital SAT: 98 questions in 2 hours 14 minutes. Your first module decides whether the second one is easier or harder, just as in Bluebook.'):tr('Built like the real test, at about half the length. Your first module decides whether the second one is easier or harder, just as in Bluebook.')}</p>
+    <ol className={`${card} p-5 mt-5 space-y-3 text-sm`}>{[['Reading and Writing','Module 1',NR,cfg.mins.rw],['Reading and Writing','Module 2',NR,cfg.mins.rw],['Break','',0,0],['Math','Module 1',NM,cfg.mins.math],['Math','Module 2',NM,cfg.mins.math]].map(([a,b,n,m],i)=><li key={i} className="flex items-center gap-3"><span className="w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 grid place-items-center text-xs font-bold">{i+1}</span><span className="flex-1"><b>{tr(a)}</b>{b&&` · ${tr(b)}`}</span>{n>0&&<span className="text-slate-500 tabular-nums">{n} {tr('questions')} · {m} {tr('min')}</span>}</li>)}</ol>
+    <p className="text-xs text-slate-500 mt-3">{tr('The score at the end is a rough estimate, not an official SAT score. A calculator is allowed in Math.')}</p>
+    <button className={prim+' mt-5 !px-6 !py-3'} onClick={()=>setSt({stage:'rw1',a:{}})}><I n="play" c="w-4 h-4"/>{tr('Start mock test')}</button></div>;
+  if(st.stage==='break')return <div className="max-w-xl text-center mx-auto py-10"><span className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 grid place-items-center"><I n="check" c="w-8 h-8"/></span><h2 className="text-3xl mt-5">{tr('Reading and Writing is done')}</h2><p className="text-slate-500 mt-2">{tr('In the real test you get a 10-minute break here. Stretch, drink some water, then start Math.')}</p><button className={prim+' mt-6 !px-6 !py-3'} onClick={()=>setSt({...st,stage:'m1'})}>{tr('Start Math')}</button></div>;
+  if(st.stage==='result'||st.stage.startsWith('review')){
+    const rr=route('rw',st.a),mr=route('math',st.a);
+    const rc=countRight(mod('rw','m1'),st.a.rw1||{})+countRight(mod('rw',rr),st.a.rw2||{}),mc=countRight(mod('math','m1'),st.a.math1||{})+countRight(mod('math',mr),st.a.math2||{});
+    const rs=secScore(rc,NR*2,rr==='hard'),ms=secScore(mc,NM*2,mr==='hard'),tot=rs+ms;
+    if(st.stage.startsWith('review')){const k=st.stage.slice(7),[sec,m]=[k.startsWith('rw')?'rw':'math',k.endsWith('1')?'m1':(k.startsWith('rw')?rr:mr)];
+      return <QuizRun review title={`${tr(sec==='rw'?'Reading and Writing':'Math')} · ${tr(k.endsWith('1')?'Module 1':'Module 2')}`} qs={mod(sec,m)} init={st.a[k]||{}} onBack={()=>setSt({...st,stage:'result'})}/>}
+    const Row=({l,c,n,k})=><button onClick={()=>setSt({...st,stage:'review'+k})} className="w-full flex items-center justify-between py-3 border-b border-slate-100 dark:border-white/5 text-sm hover:text-violet-600"><span>{l}</span><span className="flex items-center gap-3"><b className="tabular-nums">{c}/{n}</b><span className="text-xs underline">{tr('Review')}</span></span></button>;
+    return <div className="max-w-3xl"><button className={ghost+' !py-2 mb-5'} onClick={onExit}>← {tr('Back to mock tests')}</button>
+      <div className="rounded-2xl bg-violet-600 text-white p-6 sm:p-8 relative overflow-hidden"><p className="text-violet-100 text-sm">{tr('Estimated score')}</p><div className="flex items-end gap-3 mt-1"><span className="font-display text-7xl leading-none tabular-nums">{tot}</span><span className="pb-2 text-violet-100">/ 1600</span></div>
+        <div className="grid grid-cols-2 gap-3 mt-6 max-w-sm">{[['Reading and Writing',rs],['Math',ms]].map(([l,v])=><div key={l} className="rounded-xl bg-white/10 p-3"><p className="text-xs text-violet-100">{tr(l)}</p><b className="font-display text-2xl tabular-nums">{v}</b></div>)}</div>
+        <p className="text-xs text-violet-100 mt-4">{full?tr('A rough estimate from our practice questions, not an official score. Compare it with an official Bluebook practice test.'):tr('A rough estimate from a short practice test. Take a full Bluebook practice test for a reliable score.')}</p></div>
+      <div className={`${card} p-5 mt-5`}><h3 className="font-semibold mb-1">{tr('Your modules')}</h3><p className="text-xs text-slate-500 mb-2">{tr('Second module')}: {tr('Reading and Writing')} — {tr(rr==='hard'?'harder':'easier')}, {tr('Math')} — {tr(mr==='hard'?'harder':'easier')}</p>
+        <Row l={`${tr('Reading and Writing')} · ${tr('Module 1')}`} c={countRight(mod('rw','m1'),st.a.rw1||{})} n={NR} k="rw1"/><Row l={`${tr('Reading and Writing')} · ${tr('Module 2')}`} c={countRight(mod('rw',rr),st.a.rw2||{})} n={NR} k="rw2"/>
+        <Row l={`${tr('Math')} · ${tr('Module 1')}`} c={countRight(mod('math','m1'),st.a.math1||{})} n={NM} k="math1"/><Row l={`${tr('Math')} · ${tr('Module 2')}`} c={countRight(mod('math',mr),st.a.math2||{})} n={NM} k="math2"/></div>
+      <div className="flex flex-wrap gap-2 mt-5"><button className={prim} onClick={()=>setSt({stage:'rw1',a:{}})}><I n="reset" c="w-4 h-4"/>{tr('Try again')}</button><button className={ghost} onClick={onExit}>{tr('Back to mock tests')}</button></div></div>;
+  }
+  const [sec,m0,secName,modName]=steps[st.stage];const m=m0||route(sec,st.a);const key=sec+(st.stage.endsWith('1')?'1':'2');
+  return <QuizRun key={st.stage} title={`${tr(secName)} · ${tr(modName)}`} sub={`SAT · ${tr(cfg.title)}`} qs={mod(sec,m)} mins={cfg.mins[sec]} finishLabel={tr(next[st.stage]==='result'?'Finish and see score':'Next module')}
+    onBack={()=>{setSt({stage:'intro',a:{}})}}
+    onFinish={a=>{const A={...st.a,[key]:a};const nx=next[st.stage];
+      if(nx==='result'){const rr=route('rw',A),mr=route('math',A);const rs=secScore(countRight(mod('rw','m1'),A.rw1||{})+countRight(mod('rw',rr),A.rw2||{}),NR*2,rr==='hard'),ms=secScore(countRight(mod('math','m1'),A.math1||{})+countRight(mod('math',mr),A.math2||{}),NM*2,mr==='hard');addMock({kind:'SAT',title:cfg.title,score:rs+ms,detail:`R&W ${rs} · Math ${ms}`});confetti()}
+      setSt({stage:nx,a:A})}}/>;
+}
+
+function WritingMock({onExit}){
+  const [st,setSt]=useState(()=>lsGet('sm-writing',{p:0,text:'',started:0,done:false,marks:{}}));
+  const save=v=>{setSt(v);lsSet('sm-writing',v)};
+  const [now,setNow]=useState(Date.now());
+  useEffect(()=>{if(!st.started||st.done)return;const id=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(id)},[st.started,st.done]);
+  const left=st.started?Math.max(0,40*60-Math.floor((now-st.started)/1000)):40*60;
+  const words=(st.text.trim().match(/\S+/g)||[]).length;
+  useEffect(()=>{if(st.started&&!st.done&&left<=0)save({...st,done:true})},[left]);
+  const crit=BAND_CRITERIA.map(([c,qs],ci)=>{const yes=qs.filter((_,qi)=>st.marks[ci+'-'+qi]).length;return {c,qs,ci,band:5+yes}});
+  let band=crit.reduce((a,x)=>a+x.band,0)/4;if(words<250)band=Math.min(band,5.5);band=Math.round(band*2)/2;
+  const copy=()=>{try{navigator.clipboard.writeText(WRITING_PROMPTS[st.p]+'\n\n'+st.text)}catch(e){}};
+  return <div className="max-w-3xl"><button className={ghost+' !py-2 mb-5'} onClick={onExit}>← {tr('Back to mock tests')}</button>
+    <Chip>IELTS</Chip><h2 className="text-3xl mt-3">{tr('Writing Task 2 mock')}</h2>
+    <div className={`${card} p-5 mt-4`}><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold text-violet-600 dark:text-violet-300">{tr('Task')} {st.p+1}/{WRITING_PROMPTS.length}</p>{!st.started&&<button className="text-xs underline text-slate-500" onClick={()=>save({...st,p:(st.p+1)%WRITING_PROMPTS.length})}>{tr('Another question')}</button>}</div>
+      <p className="font-medium mt-2">{WRITING_PROMPTS[st.p]}</p><p className="text-xs text-slate-500 mt-2">{tr('Write at least 250 words. You have 40 minutes.')}</p></div>
+    {!st.started?<button className={prim+' mt-5 !px-6 !py-3'} onClick={()=>save({...st,started:Date.now(),done:false,text:'',marks:{}})}><I n="play" c="w-4 h-4"/>{tr('Start writing')}</button>:<>
+      <div className="flex items-center justify-between mt-5 mb-2 text-sm"><span className={`tabular-nums font-semibold ${words>=250?'text-emerald-600':'text-slate-500'}`}>{words} {tr('words')}</span>{!st.done&&<span className={`font-semibold tabular-nums px-2.5 py-1 rounded-lg ${left<300?'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300':'bg-slate-200/70 dark:bg-white/10'}`}>{fmtT(left)}</span>}</div>
+      <textarea rows="16" className={inp+' leading-relaxed !text-base'} value={st.text} readOnly={st.done} onChange={e=>save({...st,text:e.target.value})} placeholder={tr('Start your essay here…')}/>
+      {!st.done?<button className={prim+' mt-4'} onClick={()=>save({...st,done:true})}>{tr('Finish and check')}</button>:<>
+        <div className={`${card} p-5 mt-5`}><h3 className="font-semibold">{tr('Check your essay')}</h3><p className="text-sm text-slate-500 mt-1">{tr('Read your essay again and tick what is true. This gives a rough band, not an official one.')}</p>
+          <div className="mt-4 space-y-5">{crit.map(x=><div key={x.c}><div className="flex justify-between text-sm"><b>{tr(x.c)}</b><span className="tabular-nums text-violet-600 dark:text-violet-300 font-semibold">≈ {x.band}</span></div>
+            {x.qs.map((qq,qi)=><label key={qi} className="flex gap-2 items-start text-sm mt-2 cursor-pointer"><input type="checkbox" className="mt-1 accent-violet-600" checked={!!st.marks[x.ci+'-'+qi]} onChange={()=>save({...st,marks:{...st.marks,[x.ci+'-'+qi]:!st.marks[x.ci+'-'+qi]}})}/><span className="text-slate-600 dark:text-slate-300">{tr(qq)}</span></label>)}</div>)}</div>
+          <div className="mt-5 rounded-xl bg-violet-600 text-white p-4 flex items-center justify-between"><span>{tr('Estimated band')}</span><b className="font-display text-3xl">{band.toFixed(1)}</b></div>
+          {words<250&&<p className="text-xs text-amber-600 dark:text-amber-400 mt-2">{tr('Essays under 250 words lose marks for task response.')}</p>}</div>
+        <div className="flex flex-wrap gap-2 mt-4"><button className={ghost} onClick={copy}>{tr('Copy essay')}</button><button className={ghost} onClick={()=>{addMock({kind:'IELTS',title:'Writing Task 2 mock',score:band.toFixed(1),detail:`${words} ${tr('words')}`});save({p:(st.p+1)%WRITING_PROMPTS.length,text:'',started:0,done:false,marks:{}});onExit()}}><I n="check" c="w-4 h-4"/>{tr('Save result')}</button></div></>}
+    </>}
+  </div>;
+}
+
+function MockTests(){
+  const [run,setRun]=useState(null),[ielts,setIelts]=useState(null),[hist,setHist]=useState(getMocks);
+  const refresh=()=>setHist(getMocks());
+  useEffect(()=>{if(run){CUR_MOCK=run;srvCall(x=>x.start('mock',run))}},[run]);
+  const exit=()=>{setRun(null);setIelts(null);refresh()};
+  const sat=SAT_TESTS.find(x=>x.id===run);
+  if(sat)return <SatMock key={sat.id} cfg={sat} onExit={exit}/>;
+  if(run==='writing')return <WritingMock onExit={exit}/>;
+  const IM={ielts:IELTS_MOCK,ielts2:IELTS_MOCK2}[run];
+  if(IM){const Q=IM.questions;
+    return <QuizRun key={run+(ielts?'r':'q')} review={!!ielts} init={ielts||{}} title={IM.title} sub={`IELTS · ${tr('Academic Reading mock')}`} passage={IM.passage} qs={Q} mins={IM.mins}
+      onBack={exit} onFinish={a=>{const c=countRight(Q,a);addMock({kind:'IELTS',title:'Academic Reading mock',score:`${c}/${Q.length}`,detail:IM.title});setIelts(a);if(c>=8)confetti()}}/>}
+  const best=hist.filter(h=>h.kind==='SAT').reduce((m,h)=>Math.max(m,+h.score||0),0);
+  const C=({tag,badge,title,meta,desc,id})=><div className={`${card} p-6 flex flex-col up`}><div className="flex items-center justify-between gap-2"><Chip>{tag}</Chip>{badge&&<span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-600 text-white">{tr(badge)}</span>}</div><h3 className="font-display text-xl mt-3">{tr(title)}</h3><p className="text-sm text-slate-500 mt-1">{meta}</p><p className="text-sm text-slate-600 dark:text-slate-300 mt-3">{tr(desc)}</p><button className={prim+' mt-auto w-full mt-5'} onClick={()=>setRun(id)}><I n="play" c="w-4 h-4"/>{tr('Start mock test')}</button></div>;
+  const sm=t=>`${t.rw.m1.length*2+t.math.m1.length*2} ${tr('questions')} · ${(t.mins.rw+t.mins.math)*2} ${tr('min')}`;
+  return <div>
+    <Head t="Mock tests" s="Timed tests built like the real exams, with explanations for every answer."/>
+    <div className="grid lg:grid-cols-[1fr_320px] gap-5">
+      <div className="grid sm:grid-cols-2 gap-5 h-fit">
+        <C tag="SAT" badge="Full length" title="Full-length Digital SAT practice test" id="full1" meta={sm(SAT_TESTS[1])} desc="98 questions in four adaptive modules, timed like the real test. Set aside about two and a half hours."/>
+        <C tag="SAT" badge="Adaptive" title="Digital SAT mini mock" id="mini" meta={sm(SAT_TESTS[0])} desc="Reading and Writing, then Math. Do well on module 1 to unlock the harder module 2 and a higher score."/>
+        <C tag="IELTS" title="Academic Reading mock" id="ielts" meta={`${IELTS_MOCK.title} · ${IELTS_MOCK.questions.length} ${tr('questions')} · ${IELTS_MOCK.mins} ${tr('min')}`} desc="True / False / Not given and multiple choice, timed like one part of the real Reading test."/>
+        <C tag="IELTS" title="Academic Reading mock" id="ielts2" meta={`${IELTS_MOCK2.title} · ${IELTS_MOCK2.questions.length} ${tr('questions')} · ${IELTS_MOCK2.mins} ${tr('min')}`} desc="A second passage with new questions, for more practice."/>
+        <C tag="IELTS" badge="New" title="Writing Task 2 mock" id="writing" meta={`250+ ${tr('words')} · 40 ${tr('min')}`} desc="Write a real Task 2 essay against the clock, then check it against the four official criteria for a rough band."/>
+      </div>
+      <div className={`${card} p-5 h-fit up`}><h3 className="font-semibold flex items-center gap-2"><I n="trophy" c="w-4 h-4 text-amber-500"/>{tr('Your results')}</h3>
+        {best>0&&<p className="text-sm text-slate-500 mt-1">{tr('Best SAT estimate')}: <b className="text-slate-900 dark:text-white">{best}</b></p>}
+        {!hist.length?<p className="text-sm text-slate-500 mt-3">{tr('Finish a mock test and your results appear here.')}</p>:<ul className="mt-3 divide-y divide-slate-100 dark:divide-white/5">{hist.slice().reverse().slice(0,8).map((h,i)=><li key={i} className="py-2.5 flex items-center justify-between gap-2 text-sm"><div className="min-w-0"><p className="font-medium truncate">{h.kind} · {tr(h.title)}</p><p className="text-xs text-slate-500">{fd(new Date(h.ts),{day:'numeric',month:'long'})}{h.detail&&` · ${h.detail}`}</p></div><b className="tabular-nums">{h.score}</b></li>)}</ul>}
+        <p className="text-[11px] text-slate-500 mt-3">{tr('Results are saved in this browser.')}</p></div>
+    </div>
+  </div>;
+}
+
+function StudyPlan(){
+  const [f,setF]=useState(()=>lsGet('sm-satplan',{cur:1100,goal:1400,date:''}));
+  const set=k=>e=>{const v={...f,[k]:k==='date'?e.target.value:+e.target.value};setF(v);lsSet('sm-satplan',v)};
+  const weeks=f.date?Math.max(1,Math.floor((new Date(f.date+'T09:00')-Date.now())/(7*864e5))):12;
+  const gap=Math.max(0,f.goal-f.cur);const hrs=Math.min(20,Math.max(3,Math.ceil(gap/weeks/10)+3));
+  const ph=[['Diagnose','Take a full Bluebook practice test. Note your weakest domains.',1],['Build skills','Work through your two weakest domains on Khan Academy and the drills here. Learn the formula sheet.',Math.max(1,Math.round(weeks*.45))],['Timed practice','Do timed modules and one full practice test every two weeks. Keep an error log.',Math.max(1,Math.round(weeks*.35))],['Final review','Two full practice tests, review your error log, and rest the day before the test.',Math.max(1,weeks-1-Math.max(1,Math.round(weeks*.45))-Math.max(1,Math.round(weeks*.35)))]];
+  let w=1;
+  return <div className={`${card} p-5 up`}><h3 className="font-semibold flex items-center gap-2"><I n="target" c="w-4 h-4 text-violet-600"/>{tr('Your SAT study plan')}</h3>
+    <div className="grid sm:grid-cols-3 gap-3 mt-4"><L l="Current score"><input type="number" min="400" max="1600" step="10" className={inp} value={f.cur} onChange={set('cur')}/></L><L l="Target score"><input type="number" min="400" max="1600" step="10" className={inp} value={f.goal} onChange={set('goal')}/></L><L l="Test date"><input type="date" className={inp} value={f.date} onChange={set('date')}/></L></div>
+    <div className="grid grid-cols-3 gap-3 mt-4 text-center">{[[weeks,'weeks'],[gap,'points to gain'],[hrs,'hours a week']].map(([v,l])=><div key={l} className="rounded-xl bg-slate-50 dark:bg-white/5 p-3"><b className="font-display text-2xl tabular-nums">{v}</b><p className="text-xs text-slate-500">{tr(l)}</p></div>)}</div>
+    <ol className="mt-5 space-y-3">{ph.map(([t,d,n])=>{const a=w,b=w+n-1;w+=n;return <li key={t} className="flex gap-3"><span className="shrink-0 w-20 text-xs font-semibold text-violet-600 dark:text-violet-300 pt-0.5 tabular-nums">{tr('Week')} {a}{b>a?`–${b}`:''}</span><div className="text-sm"><b>{tr(t)}</b><p className="text-slate-500">{tr(d)}</p></div></li>})}</ol>
+    {!f.date&&<p className="text-xs text-slate-500 mt-3">{tr('Add your test date for an exact plan. Without it the plan assumes 12 weeks.')}</p>}</div>;
+}
+
+function Flashcards(){
+  const [i,setI]=useState(0),[flip,setFlip]=useState(false),[known,setKnown]=useState(()=>lsGet('sm-words',[]));
+  const left=WORDS.filter(x=>!known.includes(x[0]));const deck=left.length?left:WORDS;const w=deck[i%deck.length];
+  const tl=LANG==='ru'?w[2]:LANG==='uz'?w[3]:'';
+  const go=k=>{if(k){if(!known.includes(w[0])){logEarn('word',3,w[0]);srvCall(x=>x.word(w[0]))}const v=[...new Set([...known,w[0]])];setKnown(v);lsSet('sm-words',v)}setFlip(false);setI(x=>k?x:x+1)};
+  return <div className={`${card} p-5 up`}><div className="flex items-center justify-between"><h3 className="font-semibold flex items-center gap-2"><I n="book" c="w-4 h-4 text-violet-600"/>{tr('SAT words')}</h3><span className="text-xs text-slate-500 tabular-nums">{known.length}/{WORDS.length} {tr('learned')}</span></div>
+    <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 mt-3 overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{width:known.length/WORDS.length*100+'%'}}/></div>
+    <button onClick={()=>setFlip(!flip)} className="w-full mt-4 h-44 rounded-2xl border-2 border-dashed border-violet-200 dark:border-violet-500/30 bg-violet-50/50 dark:bg-violet-500/5 grid place-items-center text-center p-4 transition hover:border-violet-400">
+      {!flip?<div><p className="font-display text-3xl">{w[0]}</p><p className="text-xs text-slate-500 mt-2">{tr('Tap to see the meaning')}</p></div>:<div className="pop"><p className="font-medium">{w[1]}</p>{tl&&<p className="text-violet-600 dark:text-violet-300 mt-2 font-semibold">{tl}</p>}</div>}</button>
+    <div className="grid grid-cols-2 gap-2 mt-3"><button className={ghost} onClick={()=>go(false)}>{tr('Again')}</button><button className={prim} onClick={()=>go(true)}><I n="check" c="w-4 h-4"/>{tr('I know it')}</button></div>
+    {!left.length&&<button className="text-xs text-violet-600 underline mt-3" onClick={()=>{setKnown([]);lsSet('sm-words',[])}}>{tr('All learned! Start over')}</button>}</div>;
+}
+
+function SatPrep(){
+  const [drill,setDrill]=useState(null),[rev,setRev]=useState(null),[stats,setStats]=useState(()=>lsGet('sm-drills',{})),[sec,setSec]=useState('Math');
+  if(drill){const d=SAT_DRILLS.find(x=>x.id===drill);
+    return <QuizRun key={drill+(rev?'r':'')} review={!!rev} init={rev||{}} title={d.name} sub={`SAT · ${tr(d.sec)} · ${tr('Drill')}`} qs={d.qs} mins={d.sec==='Math'?8:6}
+      onBack={()=>{setDrill(null);setRev(null)}} onFinish={a=>{const c=countRight(d.qs,a);const v={...stats,[d.id]:Math.max(stats[d.id]||0,c)};setStats(v);lsSet('sm-drills',v);setRev(a);if(c===d.qs.length)confetti()}}/>}
+  return <div>
+    <Head t="SAT prep" s="A study plan, drills for every skill on the test, the formulas to know, and words to learn."/>
+    <div className="grid lg:grid-cols-[1fr_340px] gap-5">
+      <StudyPlan/>
+      <Flashcards/>
+    </div>
+    <section className="mt-8"><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><h3 className="font-display text-xl">{tr('Skill drills')}</h3><p className="text-sm text-slate-500">{tr('Five questions per skill, grouped like the official SAT domains, with explanations.')}</p></div><Tabs v={sec} set={setSec} opts={[['Math','Math'],['Reading and Writing','Reading and Writing']]}/></div>
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">{SAT_DRILLS.filter(d=>d.sec===sec).map((d,i)=>{const b=stats[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col up`} style={{animationDelay:`${i*40}ms`}}>
+        <div className="flex items-center justify-between"><span className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 grid place-items-center"><I n={sec==='Math'?'target':'book'} c="w-4 h-4"/></span>{b!=null&&<span className={`text-xs font-bold tabular-nums ${b===d.qs.length?'text-emerald-600':'text-slate-500'}`}>{tr('Best')}: {b}/{d.qs.length}</span>}</div>
+        <h4 className="font-semibold mt-3 leading-snug">{tr(d.name)}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')} · {sec==='Math'?8:6} {tr('min')}</p>
+        <button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setDrill(d.id)}>{b!=null?tr('Try again'):tr('Start drill')}</button></div>})}</div></section>
+    <div className="grid lg:grid-cols-[1fr_340px] gap-5 mt-8">
+      <section className={`${card} p-5 up`}><h3 className="font-semibold">{tr('Math formula sheet')}</h3>
+        <div className="grid md:grid-cols-2 gap-6 mt-4">{FORMULAS.map(g=><div key={g.t}><p className="text-xs font-semibold text-violet-600 dark:text-violet-300 mb-2">{tr(g.t)}</p><dl className="divide-y divide-slate-100 dark:divide-white/5">{g.items.map(([k,v])=><div key={k} className="py-2 text-sm"><dt className="text-slate-500 text-xs">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>)}</dl></div>)}</div></section>
+      <section className={`${card} p-5 up h-fit`}><h3 className="font-semibold flex items-center gap-2"><I n="bulb" c="w-4 h-4 text-amber-500"/>{tr('Test-day strategies')}</h3>
+        <ol className="mt-3 space-y-3 text-sm">{STRATEGIES.map((s,i)=><li key={i} className="flex gap-3"><span className="shrink-0 w-6 h-6 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 grid place-items-center text-xs font-bold">{i+1}</span><span className="text-slate-600 dark:text-slate-300">{L3(s)}</span></li>)}</ol>
+        <p className="text-xs font-semibold mt-5 mb-2">{tr('Official free resources')}</p><div className="flex flex-wrap gap-2">{SAT_LINKS.map(k=><a key={k.u} href={k.u} target="_blank" rel="noopener noreferrer" className={ghost+' !py-1.5 !px-2.5 text-xs'}>{k.l}<I n="ext" c="w-3 h-3"/></a>)}</div></section>
+    </div>
+  </div>;
+}
+
+function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
 
 
-function Composer({busy,isS,onText,onFiles,onMic}){
-  const [txt,setTxt]=useState('');
-  const go=()=>{const t=txt.trim();if(!t||busy)return;onText(t);setTxt('')};
+// Shrink photos before sending: faster uploads and far less storage. GIFs and small files are kept as they are.
+async function shrinkImage(f,max=1280){
+  if(!f.type.startsWith('image/')||f.type==='image/gif'||f.size<300*1024)return f;
+  try{const url=URL.createObjectURL(f);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));if(!blob||blob.size>=f.size)return f;
+    return new File([blob],(f.name||'photo').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){return f}}
+const isImg=f=>f&&f.type&&f.type.startsWith('image/');
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+
+function Composer({busy,progress,isS,att,setAtt,onSend,onMic}){
+  const [txt,setTxt]=useState(''),ta=useRef(null);
+  const add=files=>{const ok=[...files].filter(Boolean).slice(0,10);if(ok.length)setAtt(a=>[...a,...ok.map(f=>({f,id:Math.random().toString(36).slice(2),url:isImg(f)?URL.createObjectURL(f):''}))].slice(0,10))};
+  const go=()=>{const t=txt.trim();if(busy||(!t&&!att.length))return;onSend(t);setTxt('');if(ta.current)ta.current.style.height=''};
+  const grow=e=>{const el=e.target;el.style.height='auto';el.style.height=Math.min(140,el.scrollHeight)+'px'};
   const rb='w-10 h-10 rounded-full grid place-items-center shrink-0 transition active:scale-95';
   const soft=`${rb} bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20 cursor-pointer`;
-  return <div className="p-3 border-t border-slate-200 dark:border-white/10 flex items-center gap-2">
-    <label className={soft} title={tr("Send photo")}><I n="image" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept="image/*" className="hidden" onChange={e=>{onFiles('image',[...e.target.files]);e.target.value=''}}/></label>
-    <label className={soft} title={tr("Send file")}><I n="clip" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept=".pdf,.txt,.md,.csv,.json" className="hidden" onChange={e=>{onFiles('file',[...e.target.files]);e.target.value=''}}/></label>
-    <input className={inp+' !rounded-full !px-4'} placeholder={busy?tr('Sending…'):isS?tr('Save a note…'):tr('Write a message…')} value={txt} onChange={e=>setTxt(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()}/>
-    {txt.trim()?<button onClick={go} disabled={busy} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`}><I n="send" c="w-5 h-5" sw={1.75}/></button>
-    :<button onClick={onMic} disabled={busy} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`} title={tr("Record voice message")}><I n="mic" c="w-5 h-5" sw={1.75}/></button>}
+  const can=txt.trim()||att.length;
+  return <div className="border-t border-slate-200 dark:border-white/10">
+    {att.length>0&&<div className="px-3 pt-3 flex gap-2 overflow-x-auto">{att.map(x=><div key={x.id} className="relative shrink-0">
+      {x.url?<img src={x.url} alt="" className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-white/10"/>:<div className="w-36 h-20 rounded-xl border border-slate-200 dark:border-white/10 p-2 text-xs flex flex-col justify-between"><I n="file" c="w-5 h-5 text-violet-600"/><span className="truncate">{x.f.name}</span><span className="text-slate-400">{kb(x.f.size)}</span></div>}
+      {!busy&&<button onClick={()=>{x.url&&URL.revokeObjectURL(x.url);setAtt(a=>a.filter(y=>y.id!==x.id))}} aria-label={tr('Remove')} className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 grid place-items-center shadow"><I n="x" c="w-3.5 h-3.5"/></button>}</div>)}
+      {!busy&&att.length<10&&<label className="w-20 h-20 shrink-0 rounded-xl border-2 border-dashed border-slate-300 dark:border-white/20 grid place-items-center text-slate-400 hover:text-violet-600 hover:border-violet-400 cursor-pointer" title={tr('Add more')}><I n="plus"/><input type="file" multiple accept="image/*" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>}</div>}
+    {busy&&progress&&<div className="px-3 pt-2"><div className="h-1 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div className="h-full bg-violet-600 transition-all" style={{width:`${progress[0]/progress[1]*100}%`}}/></div><p className="text-[11px] text-slate-500 mt-1">{tr('Sending…')} {progress[0]}/{progress[1]}</p></div>}
+    <div className="p-3 flex items-end gap-2">
+      <label className={soft} title={tr("Send photo")}><I n="image" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept="image/*" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>
+      <label className={soft+' hidden sm:grid'} title={tr("Send file")}><I n="clip" c="w-5 h-5" sw={1.75}/><input type="file" multiple accept=".pdf,.txt,.md,.csv,.json,.doc,.docx" className="hidden" onChange={e=>{add(e.target.files);e.target.value=''}}/></label>
+      <textarea ref={ta} rows="1" className={inp+' !rounded-2xl !px-4 resize-none !py-2.5 max-h-36 !text-base sm:!text-sm'} placeholder={busy?tr('Sending…'):att.length?tr('Add a caption…'):isS?tr('Save a note…'):tr('Write a message…')} value={txt}
+        onChange={e=>{setTxt(e.target.value);grow(e)}} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}}}
+        onPaste={e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();add(fs)}}}/>
+      {can?<button onClick={go} disabled={busy} aria-label={tr('Send')} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`}><I n="send" c="w-5 h-5" sw={1.75}/></button>
+      :<button onClick={onMic} disabled={busy} className={`${rb} bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50`} title={tr("Record voice message")}><I n="mic" c="w-5 h-5" sw={1.75}/></button>}
+    </div>
+    <p className="hidden sm:block px-4 pb-2 -mt-1 text-[11px] text-slate-400">{tr('Tip: drag photos into the chat or paste them with Ctrl+V. Shift+Enter for a new line.')}</p>
   </div>;
 }
 
 function Messages({conn,active,setActive,msgs,send,myId,saved,saveItem,delSaved,flash,startCall}){
-  const [busy,setBusy]=useState(false),[view,setView]=useState(null),[recOn,setRecOn]=useState(false),[sec,setSec]=useState(0),end=useRef(),mrRef=useRef(),chunks=useRef([]),cancel=useRef(false),t0=useRef(0),tm=useRef();
+  const [busy,setBusy]=useState(false),[progress,setProgress]=useState(null),[att,setAtt]=useState([]),[drag,setDrag]=useState(0),[q,setQ]=useState(''),[read,setRead]=useState(()=>lsGet('sm-read-'+myId,{})),box=useRef(),[view,setView]=useState(null),[recOn,setRecOn]=useState(false),[sec,setSec]=useState(0),end=useRef(),mrRef=useRef(),chunks=useRef([]),cancel=useRef(false),t0=useRef(0),tm=useRef();
   const isS=active==='saved';
-  const list=PEOPLE.filter(p=>conn.has(p.id)||msgs.some(x=>x.from===p.id&&x.to===myId)),cur=isS?{name:tr('Saved messages'),saved:true}:PEOPLE.find(p=>p.id===active);
+  const lastTs=id=>{const t=msgs.filter(x=>(x.from===myId&&x.to===id)||(x.from===id&&x.to===myId));return t.length?Math.max(...t.map(x=>x.ts||0)):0};
+  const unreadOf=id=>msgs.filter(x=>x.from===id&&x.to===myId&&(x.ts||0)>(read[id]||0)).length;
+  const list=PEOPLE.filter(p=>conn.has(p.id)||msgs.some(x=>x.from===p.id&&x.to===myId)).filter(p=>!q||p.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>lastTs(b.id)-lastTs(a.id)),cur=isS?{name:tr('Saved messages'),saved:true}:PEOPLE.find(p=>p.id===active);
   const thread=id=>msgs.filter(x=>(x.from===myId&&x.to===id)||(x.from===id&&x.to===myId)).sort((a,b)=>a.ts-b.ts);
   const m=useMemo(()=>isS?saved.map(x=>({...x,from:myId})).sort((a,b)=>a.ts-b.ts):active?thread(active):[],[msgs,saved,active,myId]);
-  useEffect(()=>{end.current&&end.current.scrollIntoView({behavior:'smooth'})},[m.length,active]);
+  useEffect(()=>{const el=box.current;if(el)el.scrollTo({top:el.scrollHeight,behavior:m.length>40?'auto':'smooth'})},[m.length,active]);
+  useEffect(()=>{if(!active||isS)return;const t=Date.now();setRead(r=>{const v={...r,[active]:t};lsSet('sm-read-'+myId,v);return v})},[active,m.length]);
+  useEffect(()=>{setAtt([])},[active]);
   useEffect(()=>()=>{cancel.current=true;clearInterval(tm.current);try{mrRef.current&&mrRef.current.state!=='inactive'&&mrRef.current.stop()}catch(e){}},[]);
   const fmt=n=>`${Math.floor((n||0)/60)}:${String((n||0)%60).padStart(2,'0')}`;
   const label=x=>x.kind==='image'?tr('Photo'):x.kind==='voice'?tr('Voice message'):x.kind==='file'?(x.fn||tr('File')):x.t;
-  const upload=async b=>{const as=await claude.use('assets');if(!as)throw new Error('uploads are not available for your account');return (await as.upload(b)).url};
-  const dlFile=async(url,fn)=>{try{const d=await claude.use('downloads');if(!d)throw 0;const b=await (await fetch(url)).blob();await d.save({filename:fn||'file',data:b})}catch(e){flash(tr('Download is not available right now.'))}};
-  const deliver=async o=>{setBusy(true);try{let extra={};if(o.blob){const url=await upload(o.blob);extra={kind:o.kind,url,fn:o.fn||'',dur:o.dur||0}}if(isS)await saveItem(o.t||'',extra);else await send(active,o.t||'',extra)}catch(e){flash(tr('Could not send')+': '+((e&&e.message)||'upload failed'))}setBusy(false)};
-  const sendText=t=>{if(!busy)deliver({t})};
-  const sendFiles=(kind,files)=>files.forEach(f=>deliver({kind,blob:f,fn:f.name}));
+  const upload=async b=>{const as=await smApi.use('assets');if(!as)throw new Error('uploads are not available for your account');return (await as.upload(b)).url};
+  const dlFile=async(url,fn)=>{try{const d=await smApi.use('downloads');if(!d)throw 0;const b=await (await fetch(url)).blob();await d.save({filename:fn||'file',data:b})}catch(e){flash(tr('Download is not available right now.'))}};
+  const deliver1=async o=>{let extra={};if(o.blob){const url=await upload(o.blob);extra={kind:o.kind,url,fn:o.fn||'',dur:o.dur||0}}if(isS)await saveItem(o.t||'',extra);else await send(active,o.t||'',extra)};
+  const deliver=async o=>{setBusy(true);try{await deliver1(o)}catch(e){flash(tr('Could not send')+': '+((e&&e.message)||'upload failed'))}setBusy(false)};
+  const sendAll=async t=>{if(busy)return;const files=att;if(!files.length){deliver({t});return}
+    setBusy(true);setProgress([0,files.length]);let failed=0;
+    for(let i=0;i<files.length;i++){const x=files[i];try{const img=isImg(x.f);const blob=img?await shrinkImage(x.f):x.f;await deliver1({kind:img?'image':'file',blob,fn:x.f.name,t:i===files.length-1?t:''})}catch(e){failed++}setProgress([i+1,files.length])}
+    files.forEach(x=>x.url&&URL.revokeObjectURL(x.url));setAtt([]);setBusy(false);setProgress(null);if(failed)flash(`${tr('Could not send')}: ${failed}`)};
+  const dropIn=e=>{e.preventDefault();setDrag(0);const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length)setAtt(a=>[...a,...fs.slice(0,10).map(f=>({f,id:Math.random().toString(36).slice(2),url:isImg(f)?URL.createObjectURL(f):''}))].slice(0,10))};
   const startRec=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);chunks.current=[];cancel.current=false;mr.ondataavailable=e=>{e.data&&e.data.size&&chunks.current.push(e.data)};mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(tm.current);setRecOn(false);const dur=Math.round((Date.now()-t0.current)/1000);if(cancel.current||dur<1||!chunks.current.length)return;const mime=(mr.mimeType||'audio/webm').includes('mp4')?'video/mp4':'video/webm';deliver({kind:'voice',blob:new Blob(chunks.current,{type:mime}),dur,fn:'voice-message'})};mr.start();mrRef.current=mr;t0.current=Date.now();setSec(0);tm.current=setInterval(()=>setSec(Math.round((Date.now()-t0.current)/1000)),500);setRecOn(true)}catch(e){flash(tr('Microphone is not available. Allow microphone access for this page and try again.'))}};
   const stopRec=ok=>{cancel.current=!ok;try{mrRef.current&&mrRef.current.state!=='inactive'&&mrRef.current.stop()}catch(e){}};
   const bub=(x,i)=>{const mine=x.from===myId;
-    const body=x.kind==='image'?<img src={x.url} alt="" loading="lazy" onClick={()=>setView(x.url)} className="rounded-xl max-w-[220px] sm:max-w-[280px] cursor-zoom-in"/>:x.kind==='voice'?<div className="flex items-center gap-2"><audio controls preload="none" src={x.url} className="h-10 w-48 max-w-full"/><span className="text-xs opacity-70">{fmt(x.dur)}</span></div>:x.kind==='file'?<button onClick={()=>dlFile(x.url,x.fn)} className="flex items-center gap-2 text-left"><I n="file" c="w-5 h-5 shrink-0"/><span className="text-sm underline break-all">{x.fn}</span></button>:null;
+    const body=x.kind==='image'?<img src={x.url} alt="" loading="lazy" onClick={()=>setView(x.url)} className="rounded-xl max-w-[220px] sm:max-w-[280px] max-h-80 object-cover cursor-zoom-in block"/>:x.kind==='voice'?<div className="flex items-center gap-2"><audio controls preload="none" src={x.url} className="h-10 w-48 max-w-full"/><span className="text-xs opacity-70">{fmt(x.dur)}</span></div>:x.kind==='file'?<button onClick={()=>dlFile(x.url,x.fn)} className="flex items-center gap-2 text-left"><I n="file" c="w-5 h-5 shrink-0"/><span className="text-sm underline break-all">{x.fn}</span></button>:null;
     const act=<span className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 transition flex gap-1 text-slate-400 shrink-0">{isS?<button title={tr("Delete")} onClick={()=>delSaved(x.id)}><I n="trash" c="w-4 h-4"/></button>:<button title={tr("Save to Saved messages")} onClick={()=>saveItem(x.t||'',{kind:x.kind,url:x.url,fn:x.fn,dur:x.dur})}><I n="bookmark" c="w-4 h-4"/></button>}</span>;
-    return <div key={x.id||i} className={`group flex items-end gap-1.5 ${mine?'justify-end':''}`}>{mine&&act}<div className={`pop max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm ${mine?'bg-violet-600 text-white rounded-br-md':'bg-slate-100 dark:bg-white/10 rounded-bl-md'}`}>{body}{x.t&&<p className={`whitespace-pre-line break-words ${body?'mt-1.5':''}`}>{x.t}</p>}</div>{!mine&&act}</div>};
-  const items=useMemo(()=>m.map(bub),[m,myId,isS]);
-  const row=(id,av,name,sub)=><button key={id} onClick={()=>setActive(id)} className={`w-full flex gap-3 p-4 text-left hover:bg-slate-100 dark:hover:bg-white/5 transition ${active===id?'bg-violet-50 dark:bg-violet-500/10':''}`}>{av}<div className="min-w-0"><p className="font-semibold text-sm">{name}</p><p className="text-xs text-slate-500 truncate">{sub}</p></div></button>;
+    const tm_=x.ts?new Date(x.ts).toTimeString().slice(0,5):'';const day=x.ts?iso(new Date(x.ts)):'';const prev=m[i-1];const newDay=day&&(!prev||!prev.ts||iso(new Date(prev.ts))!==day);const im=x.kind==='image';
+    return <React.Fragment key={x.id||i}>{newDay&&<div className="flex justify-center py-1"><span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-slate-500">{day===iso(new Date())?tr('Today'):fd(new Date(x.ts),{day:'numeric',month:'long'})}</span></div>}<div className={`group flex items-end gap-1.5 ${mine?'justify-end':''}`}>{mine&&act}<div className={`pop max-w-[78%] text-sm ${im?'p-1 rounded-2xl':'px-3.5 py-2 rounded-2xl'} ${mine?'bg-violet-600 text-white rounded-br-md':'bg-slate-100 dark:bg-white/10 rounded-bl-md'}`}>{body}{x.t&&<p className={`whitespace-pre-line break-words ${body?(im?'px-2.5 pt-1.5':'mt-1.5'):''}`}>{x.t}</p>}<span className={`block text-right text-[10px] mt-0.5 tabular-nums ${im?'px-2 pb-0.5':''} ${mine?'text-violet-100':'text-slate-400'}`}>{tm_}</span></div>{!mine&&act}</div></React.Fragment>};
+  const items=useMemo(()=>m.map(bub),[m,myId,isS,LANG]);
+  const row=(id,av,name,sub,un=0)=><button key={id} onClick={()=>setActive(id)} className={`w-full flex items-center gap-3 p-4 text-left hover:bg-slate-100 dark:hover:bg-white/5 transition ${active===id?'bg-violet-50 dark:bg-violet-500/10':''}`}>{av}<div className="min-w-0 flex-1"><p className={`text-sm truncate ${un?'font-bold':'font-semibold'}`}>{name}</p><p className={`text-xs truncate ${un?'text-slate-900 dark:text-white font-medium':'text-slate-500'}`}>{sub}</p></div>{un>0&&<span className="min-w-[20px] h-5 px-1.5 rounded-full bg-violet-600 text-white text-[11px] font-bold grid place-items-center">{un}</span>}</button>;
   const sv=(c='w-11 h-11')=><div className={`${c} rounded-2xl grid place-items-center text-white shrink-0 bg-violet-600 shadow-lg`}><I n="bookmark" c="w-5 h-5"/></div>;
   const lastS=saved.slice().sort((a,b)=>b.ts-a.ts)[0];
   return <div>
-    <Head t="Messages" s="Chat, send photos, files and voice messages, and keep notes in Saved messages."/>
-    <div className={`${card} hover:translate-y-0 overflow-hidden grid md:grid-cols-[280px_1fr] h-[68vh] up`}>
-      <div className={`border-r border-slate-200 dark:border-white/10 overflow-y-auto ${cur?'hidden md:block':''}`}>{row('saved',sv(),tr('Saved messages'),lastS?label(lastS):tr('Keep notes, photos, files and voice'))}{list.map(p=>{const l=thread(p.id).slice(-1)[0];return row(p.id,<Av p={p} s="w-11 h-11"/>,p.name,l?label(l):tr('Say hello'))})}{!list.length&&<p className="p-4 text-xs text-slate-500">{tr("Connect with someone in Discover to start a chat.")}</p>}</div>
-      {cur?<div className="flex flex-col min-h-0"><div className="flex items-center gap-3 p-4 border-b border-slate-200 dark:border-white/10"><button className="md:hidden text-sm text-violet-600" onClick={()=>setActive(null)}>←</button>{cur.saved?sv('w-10 h-10'):<Av p={cur} s="w-10 h-10"/>}<div><p className="font-semibold text-sm">{cur.name}</p><p className="text-xs text-slate-500">{cur.saved?tr('Only you can see this'):mj(cur.major)}</p></div>{!cur.saved&&<div className="ml-auto flex gap-1"><button onClick={()=>startCall(cur.id,false)} className="w-10 h-10 rounded-full grid place-items-center bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 transition active:scale-95" title={tr('Voice call')}><I n="phone" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>startCall(cur.id,true)} className="w-10 h-10 rounded-full grid place-items-center bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 transition active:scale-95" title={tr('Video call')}><I n="video" c="w-5 h-5" sw={1.75}/></button></div>}</div>
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">{!m.length&&<p className="text-center text-sm text-slate-500 pt-10">{isS?tr('Save anything you need here: notes, links, photos, files and voice messages.'):tr('No messages yet.')}</p>}{items}<div ref={end}/></div>
+    <div className={cur?'hidden md:block':''}><Head t="Messages" s="Chat, send photos, files and voice messages, and keep notes in Saved messages."/></div>
+    <div className={`${card} hover:translate-y-0 overflow-hidden grid md:grid-cols-[280px_1fr] h-[calc(100dvh-10rem)] md:h-[72vh] min-h-[420px] up`}>
+      <div className={`border-r border-slate-200 dark:border-white/10 overflow-y-auto ${cur?'hidden md:block':''}`}><div className="p-3 border-b border-slate-200 dark:border-white/10"><div className="relative"><span className="absolute left-3 top-2.5 text-slate-400"><I n="search" c="w-4 h-4"/></span><input className={inp+' !py-2 pl-9'} placeholder={tr('Search chats')} value={q} onChange={e=>setQ(e.target.value)}/></div></div>{row('saved',sv(),tr('Saved messages'),lastS?label(lastS):tr('Keep notes, photos, files and voice'))}{list.map(p=>{const l=thread(p.id).slice(-1)[0];return row(p.id,<Av p={p} s="w-11 h-11"/>,p.name,l?(l.from===myId?tr('You')+': ':'')+label(l):tr('Say hello'),active===p.id?0:unreadOf(p.id))})}{!list.length&&<p className="p-4 text-xs text-slate-500">{tr("Connect with someone in Discover to start a chat.")}</p>}</div>
+      {cur?<div className="relative flex flex-col min-h-0" onDragEnter={e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();setDrag(d=>d+1)}}} onDragOver={e=>{if(drag)e.preventDefault()}} onDragLeave={()=>setDrag(d=>Math.max(0,d-1))} onDrop={dropIn}>{drag>0&&<div className="absolute inset-2 z-10 rounded-2xl border-2 border-dashed border-violet-500 bg-violet-50/90 dark:bg-violet-950/80 grid place-items-center text-violet-700 dark:text-violet-200 font-semibold pointer-events-none"><div className="text-center"><I n="image" c="w-10 h-10 mx-auto"/><p className="mt-2">{tr('Drop photos to send')}</p></div></div>}<div className="flex items-center gap-3 p-4 border-b border-slate-200 dark:border-white/10"><button className="md:hidden text-sm text-violet-600" onClick={()=>setActive(null)}>←</button>{cur.saved?sv('w-10 h-10'):<Av p={cur} s="w-10 h-10"/>}<div><p className="font-semibold text-sm">{cur.name}</p><p className="text-xs text-slate-500">{cur.saved?tr('Only you can see this'):mj(cur.major)}</p></div>{!cur.saved&&<div className="ml-auto flex gap-1"><button onClick={()=>startCall(cur.id,false)} className="w-10 h-10 rounded-full grid place-items-center bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 transition active:scale-95" title={tr('Voice call')}><I n="phone" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>startCall(cur.id,true)} className="w-10 h-10 rounded-full grid place-items-center bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 transition active:scale-95" title={tr('Video call')}><I n="video" c="w-5 h-5" sw={1.75}/></button></div>}</div>
+        <div ref={box} className="flex-1 overflow-y-auto p-4 space-y-2">{!m.length&&<p className="text-center text-sm text-slate-500 pt-10">{isS?tr('Save anything you need here: notes, links, photos, files and voice messages.'):tr('No messages yet.')}</p>}{items}<div ref={end}/></div>
         {recOn?<div className="p-3 border-t border-slate-200 dark:border-white/10 flex items-center gap-3"><span className="flex items-end gap-0.5 h-6">{[0,1,2,3,4,5].map(i=><i key={i} className="w-1 rounded-full bg-red-500 animate-pulse" style={{height:`${35+((i*41)%65)}%`,animationDelay:`${i*110}ms`}}/>)}</span><span className="text-sm font-semibold tabular-nums">{fmt(sec)}</span><span className="text-sm text-slate-500 flex-1">{tr("Recording…")}</span><button onClick={()=>stopRec(false)} className="w-10 h-10 rounded-full grid place-items-center bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/20" title={tr("Cancel")}><I n="trash" c="w-5 h-5" sw={1.75}/></button><button onClick={()=>stopRec(true)} className="w-10 h-10 rounded-full grid place-items-center bg-violet-600 text-white hover:bg-violet-700" title={tr("Send voice")}><I n="send" c="w-5 h-5" sw={1.75}/></button></div>
-        :<Composer busy={busy} isS={isS} onText={sendText} onFiles={sendFiles} onMic={startRec}/>}
+        :<Composer busy={busy} progress={progress} isS={isS} att={att} setAtt={setAtt} onSend={sendAll} onMic={startRec}/>}
       </div>:<div className="hidden md:grid place-items-center text-slate-500 text-sm">{tr("Select a conversation")}</div>}
     </div>
-    {view&&<Modal onClose={()=>setView(null)}><img src={view} alt="" className="w-full rounded-xl mt-4"/></Modal>}
+    {view&&<div className="fixed inset-0 z-[60] bg-slate-950/90 grid place-items-center p-4" onClick={()=>setView(null)}><img src={view} alt="" className="max-w-full max-h-[85vh] rounded-xl shadow-2xl"/><button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white grid place-items-center hover:bg-white/20" aria-label={tr('Close')}><I n="x"/></button></div>}
+  </div>;
+}
+
+// ---- Tokens & Discord-style profile looks ----
+Object.assign(P,{screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/>',brush:'<path d="M9.06 11.9 17.5 3.5a2.12 2.12 0 0 1 3 3l-8.4 8.44"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'});
+const Coin=({c='w-4 h-4'})=><svg viewBox="0 0 24 24" className={c+' shrink-0'} aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#d97706"/><circle cx="12" cy="12" r="8.5" fill="#fbbf24"/><path d="M12 6.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.8l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fffbeb"/></svg>;
+const earnSubs=new Set();
+const getEarn=()=>{const v=lsGet('sm-earn',null);return v&&v.tot?{days:[],log:[],...v}:{tot:{},log:[],days:[]}};
+const logEarn=(k,n,note='')=>{n=Math.round(n);if(!(n>0))return;const v=getEarn(),d=iso(new Date());v.tot[k]=(v.tot[k]||0)+n;v.log=[{k,n,ts:Date.now(),note},...v.log].slice(0,40);if(!v.days.includes(d))v.days=[...v.days,d].slice(-500);lsSet('sm-earn',v);earnSubs.forEach(f=>f())};
+// Server tokens (Supabase): SRV.api is set once token_balance() answers; SRV.set pushes fresh totals into App.
+const SRV={api:null,set:null};let CUR_MOCK='';
+const srvCall=fn=>{if(!SRV.api)return;Promise.resolve(fn(SRV.api)).then(d=>{if(d&&typeof d==='object'&&'balance' in d&&SRV.set)SRV.set(d)}).catch(()=>{})};
+function useEarn(){const [v,setV]=useState(getEarn);useEffect(()=>{const f=()=>setV(getEarn());earnSubs.add(f);const st=e=>{if(e.key==='sm-earn')f()};addEventListener('storage',st);return()=>{earnSubs.delete(f);removeEventListener('storage',st)}},[]);return v}
+
+const BANNERS=[
+ ['b-violet','Indigo',0,'linear-gradient(135deg,#6d28d9,#4f46e5)'],
+ ['b-ocean','Ocean',0,'linear-gradient(135deg,#0284c7,#1e3a8a)'],
+ ['b-mint','Mint',0,'linear-gradient(135deg,#059669,#0f766e)'],
+ ['b-sunset','Sunset',0,'linear-gradient(135deg,#ea580c,#be185d)'],
+ ['b-sakura','Sakura',60,'linear-gradient(135deg,#fbcfe8,#f472b6 55%,#a78bfa)'],
+ ['b-aurora','Aurora',90,'radial-gradient(at 15% 30%,#22d3ee 0,transparent 50%),radial-gradient(at 80% 15%,#a855f7 0,transparent 50%),radial-gradient(at 55% 95%,#10b981 0,transparent 55%),#0f172a'],
+ ['b-galaxy','Galaxy',120,'radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),radial-gradient(1px 1px at 33% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 22%,#fff,transparent),radial-gradient(1px 1px at 72% 64%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 35%,#fff,transparent),radial-gradient(ellipse at 30% 45%,#7c3aed99,transparent 60%),radial-gradient(ellipse at 78% 70%,#db277788,transparent 55%),#0b1020'],
+ ['b-gold','Gold',150,'linear-gradient(120deg,#78350f,#d97706 30%,#fde68a 50%,#d97706 70%,#78350f)'],
+ ['b-photo','Your own picture',200,''],
+];
+const FRAMES=[['f-none','None',0],['f-ring','Accent ring',0],['f-ice','Ice',60],['f-gold','Gold',90],['f-neon','Neon',120],['f-fire','Fire',150],['f-rainbow','Rainbow',220]];
+const NAMEFX=[['n-none','Plain',0],['n-glow','Glow',60],['n-grad','Gradient',100],['n-gold','Golden',140]];
+const EFFECTS=[['e-none','None',0],['e-snow','Snowfall',80],['e-spark','Sparkles',120]];
+const ACCENTS=['#4f46e5','#7c3aed','#db2777','#e11d48','#ea580c','#ca8a04','#059669','#0891b2','#475569'];
+const STATUS_EMO=['📚','🎯','🔥','☕','🚀','🧠','🎧','🌙','✈️','💡','😴','🏆'];
+const ITEM={};[BANNERS,FRAMES,NAMEFX,EFFECTS].forEach(a=>a.forEach(x=>{if(x[0] in TOKEN_ITEMS)x[2]=TOKEN_ITEMS[x[0]];ITEM[x[0]]={n:x[1],cost:x[2]}}));
+const defLook={banner:'b-violet',accent:'#4f46e5',frame:'f-none',name:'n-none',fx:'e-none',emoji:'📚',status:'',about:'',bannerImg:''};
+const lookOf=p=>({...defLook,...((p&&p.look)||{})});
+const bannerBg=lk=>lk.banner==='b-photo'&&lk.bannerImg?`center/cover no-repeat url("${lk.bannerImg}")`:((BANNERS.find(x=>x[0]===lk.banner)||BANNERS[0])[3]||BANNERS[0][3]);
+const nameCls=lk=>lk.name&&lk.name!=='n-none'?'nm-'+lk.name.slice(2):'';
+
+function useTokens({joined,friends,all,myId,focus,srv}){
+  const ev=useEarn();const [owned,setOwned]=useState(()=>lsGet('sm-owned-'+myId,[]));
+  useEffect(()=>{const f=()=>setOwned(lsGet('sm-owned-'+myId,[]));f();earnSubs.add(f);return()=>{earnSubs.delete(f)}},[myId]);
+  const perDay={};all.forEach(m=>{if(m.from===myId&&m.ts){const d=dayKey(m.ts);perDay[d]=(perDay[d]||0)+1}});
+  const chat=Object.values(perDay).reduce((a,n)=>a+Math.min(n,20),0);
+  const focusMin=focus.reduce((a,x)=>a+(+x.min||0),0);
+  const days=new Set([...Object.keys(perDay),...focus.map(x=>dayKey(x.ts)),...ev.days]).size;
+  const src=[
+    ['chat','msg','Chatting','1 per message, up to 20 a day',chat],
+    ['friends','users','Connections','10 per connection',friends.size*10],
+    ['word','book','Vocabulary','3 per word you learn',ev.tot.word||0],
+    ['quiz','target','Practice and drills','1 per correct answer',ev.tot.quiz||0],
+    ['mock','trophy','Mock tests','25 per finished mock test',ev.tot.mock||0],
+    ['focus','clock','Focus timer','1 per 5 focus minutes',Math.floor(focusMin/5)],
+    ['days','flame','Active days','5 per active day',days*5],
+    ['profile','user','Profile','50 for creating your profile',joined?50:0],
+  ];
+  const earned=src.reduce((a,x)=>a+x[4],0),spent=owned.reduce((a,id)=>a+((ITEM[id]&&ITEM[id].cost)||0),0);
+  if(srv){const own=srv.owned||[];return {server:true,bal:srv.balance,earned:srv.earned,spent:srv.spent,src:src.map(([k,ic,t,rule])=>[k,ic,t,rule,(srv.src&&srv.src[k])||0]),owned:own,log:srv.log||[],has:id=>!ITEM[id]||!ITEM[id].cost||own.includes(id),
+    buy:async id=>{try{const d=await SRV.api.buy(id);SRV.set(d);return true}catch(e){return false}}}}
+  const buy=id=>{const it=ITEM[id];if(!it||owned.includes(id)||earned-spent<it.cost)return false;const v=[...owned,id];lsSet('sm-owned-'+myId,v);setOwned(v);return true};
+  return {bal:earned-spent,earned,spent,src,owned,buy,has:id=>!ITEM[id]||!ITEM[id].cost||owned.includes(id),log:ev.log};
+}
+
+function TokenPill({bal,onClick}){
+  const prev=useRef(bal),born=useRef(Date.now()),[d,setD]=useState(null);
+  useEffect(()=>{const diff=bal-prev.current;prev.current=bal;if(diff>0&&Date.now()-born.current>2500){const k=Date.now();setD({n:diff,k});const t=setTimeout(()=>setD(x=>x&&x.k===k?null:x),1100);return()=>clearTimeout(t)}},[bal]);
+  return <button onClick={onClick} title={tr('Tokens')} aria-label={`${tr('Tokens')}: ${bal}`} className="relative inline-flex items-center gap-1.5 h-[38px] px-2.5 rounded-lg border border-amber-300/70 dark:border-amber-400/30 bg-amber-50 dark:bg-amber-400/10 text-amber-800 dark:text-amber-200 font-bold text-sm tabular-nums hover:bg-amber-100 dark:hover:bg-amber-400/20 transition">
+    <Coin c="w-[18px] h-[18px]"/>{bal}{d&&<span key={d.k} className="tok-pop absolute -top-2 right-0 text-xs font-extrabold text-emerald-600 dark:text-emerald-400">+{d.n}</span>}</button>;
+}
+
+const FxLayer=({fx})=>fx==='e-snow'?<div className="fx-layer fx-snow" aria-hidden="true">{Array.from({length:22},(_,i)=><i key={i} style={{left:`${(i*47)%100}%`,animationDuration:`${5+(i%5)}s`,animationDelay:`${-(i*0.8)}s`,width:3+(i%3)*2,height:3+(i%3)*2}}/>)}</div>
+  :fx==='e-spark'?<div className="fx-layer fx-spark" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i} style={{left:`${(i*37)%94}%`,top:`${(i*61)%92}%`,animationDelay:`${(i*0.31)%2.4}s`,fontSize:9+(i%3)*4}}>✦</i>)}</div>:null;
+
+// Framed avatar used on profile cards and pickers (radius matches the frame)
+function BigAv({p,lk,size='w-24 h-24',txt='text-3xl'}){
+  const inner=p.photo?<img src={p.photo} alt="" className={`${size} rounded-[1.4rem] object-cover`}/>:<div className={`${size} ${txt} rounded-[1.4rem] grid place-items-center text-white font-bold`} style={{background:grad(p.hue||265)}}>{ini(p.name)}</div>;
+  const f=lk.frame;return <span className={`inline-grid rounded-[1.75rem] p-[4px] ${f&&f!=='f-none'?'fr '+f:'bg-white dark:bg-slate-900'}`} style={{'--acc':lk.accent}}><span className="rounded-[1.55rem] p-[2px] bg-white dark:bg-slate-900 inline-grid">{inner}</span></span>;
+}
+
+function ProfileCard({p,pr,tok,stats}){
+  const lk=lookOf(p);
+  const skills=(Array.isArray(p.skills)?p.skills:String(p.skills||'').split(',')).map(s=>s.trim()).filter(Boolean);
+  const won=pr?pr.badges.filter(b=>b.ok):[];
+  const where=p.type==='School'?(p.target?`${tr('Target university')}: ${p.target}`:''):(p.inst||'');
+  return <div className="relative rounded-3xl overflow-hidden bg-white dark:bg-slate-900 shadow-xl border border-slate-200 dark:border-white/10" style={{'--acc':lk.accent}}>
+    <div className="h-28 sm:h-32" style={{background:bannerBg(lk)}}/>
+    <div className="absolute inset-x-0 top-0 h-1" style={{background:lk.accent}}/>
+    <FxLayer fx={lk.fx}/>
+    <div className="relative px-5 pb-5">
+      <div className="flex items-end justify-between gap-3 -mt-12">
+        <div className="relative"><BigAv p={p} lk={lk}/>{lk.emoji&&<span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white dark:bg-slate-900 grid place-items-center text-base shadow ring-2 ring-white dark:ring-slate-900">{lk.emoji}</span>}</div>
+        {pr&&<div className="flex gap-1.5 mb-1"><span className="px-2.5 py-1 rounded-full text-xs font-bold text-white" style={{background:lk.accent}}>{tr('Level')} {pr.level}</span>{tok&&<span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-200 inline-flex items-center gap-1"><Coin c="w-3.5 h-3.5"/>{tok.bal}</span>}</div>}
+      </div>
+      <h3 className={`font-display text-2xl mt-3 break-words ${nameCls(lk)}`}>{p.name||tr('Your name')}</h3>
+      <p className="text-sm text-slate-500">{[p.major&&mj(p.major.trim()),p.age&&`${p.age}`].filter(Boolean).join(' · ')}</p>
+      {lk.status&&<div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-2xl rounded-tl-md px-3 py-2 text-sm bg-slate-100 dark:bg-white/10"><span>{lk.emoji}</span><span className="break-words min-w-0">{lk.status}</span></div>}
+      {won.length>0&&<div className="mt-3 flex flex-wrap gap-1.5">{won.map(b=><span key={b.id} title={`${tr(b.t)}: ${tr(b.dsc)}`} className="w-7 h-7 rounded-lg grid place-items-center bg-slate-100 dark:bg-white/10" style={{color:lk.accent}}><I n={b.ic} c="w-4 h-4"/></span>)}</div>}
+      <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/10 space-y-3 text-sm">
+        {(lk.about||p.goal)&&<div><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{tr('About me')}</p><p className="mt-1 whitespace-pre-line break-words">{lk.about||p.goal}</p></div>}
+        {where&&<div><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{tr('Studying')}</p><p className="mt-1">{where}</p></div>}
+        {skills.length>0&&<div className="flex flex-wrap gap-1.5">{skills.map(s=><Chip key={s}>{s}</Chip>)}</div>}
+      </div>
+      {stats&&<div className="mt-4 grid grid-cols-3 gap-2 text-center">{stats.map(([v,l])=><div key={l} className="rounded-xl bg-slate-50 dark:bg-white/5 py-2"><p className="font-display text-lg tabular-nums">{v}</p><p className="text-[11px] text-slate-500">{tr(l)}</p></div>)}</div>}
+    </div>
+  </div>;
+}
+
+function cropTo(file,w,h){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const k=Math.max(w/img.width,h/img.height),sw=w/k,sh=h/k;c.getContext('2d').drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};img.onerror=()=>res('');img.src=u})}
+
+const Tile=({tok,pick,id,name,cost,active,apply,children})=>{const own=tok.has(id);return <button type="button" onClick={()=>pick(id,cost,name,apply)} className={`relative rounded-2xl border-2 p-2 text-left transition active:scale-[.98] ${active?'border-violet-600 ring-4 ring-violet-600/15':'border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/25'}`}>
+    {children}<div className="flex items-center justify-between gap-1 mt-2 text-xs"><span className="font-medium truncate">{tr(name)}</span>{active?<I n="check" c="w-4 h-4 text-violet-600 shrink-0"/>:own?<span className={cost?'text-emerald-600 dark:text-emerald-400':'text-slate-400'}>{tr(cost?'Owned':'Free')}</span>:<span className="inline-flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300"><Coin c="w-3.5 h-3.5"/>{cost}</span>}</div>
+    {!own&&<span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-slate-900/70 text-white grid place-items-center"><I n="lock" c="w-3 h-3"/></span>}</button>};
+const Sec=({t,s,children})=><section className={`${card} hover:translate-y-0 p-5`}><h3 className="font-semibold">{tr(t)}</h3>{s&&<p className="text-xs text-slate-500 mt-0.5">{tr(s)}</p>}<div className="mt-4">{children}</div></section>;
+
+function Appearance({f,lk,setLk,tok,flash}){
+  const [buying,setBuying]=useState(null),photoIn=useRef();
+  const pick=(id,cost,name,apply)=>{if(tok.has(id))return apply();if(tok.bal<cost){const n=cost-tok.bal;return flash(L3({en:`Not enough tokens: ${n} more needed`,ru:`Не хватает токенов: нужно ещё ${n}`,uz:`Token yetmaydi: yana ${n} ta kerak`}))};setBuying({id,cost,name,apply})};
+  const onPhoto=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const u=await cropTo(file,960,320);if(u){setLk('bannerImg',u);setLk('banner','b-photo')}};
+  return <div className="space-y-4">
+    <Sec t="Status and about me" s="Show what you are up to, like on Discord.">
+      <div className="flex flex-wrap gap-1.5">{STATUS_EMO.map(e=><button key={e} type="button" onClick={()=>setLk('emoji',e)} aria-label={e} className={`w-10 h-10 rounded-xl text-lg grid place-items-center transition ${lk.emoji===e?'bg-violet-100 dark:bg-violet-500/20 ring-2 ring-violet-600':'bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20'}`}>{e}</button>)}</div>
+      <div className="grid gap-4 mt-4"><L l="Custom status"><input className={inp} maxLength={60} placeholder={tr('e.g. Preparing for SAT · 1450 goal')} value={lk.status} onChange={e=>setLk('status',e.target.value)}/></L>
+        <L l="About me"><textarea rows="3" maxLength={190} className={inp} placeholder={tr('A few words about you')} value={lk.about} onChange={e=>setLk('about',e.target.value)}/><p className="text-[11px] text-slate-400 text-right mt-1 tabular-nums">{lk.about.length}/190</p></L></div>
+    </Sec>
+    <Sec t="Accent colour" s="Used for your profile border, level badge and ring.">
+      <div className="flex flex-wrap items-center gap-2">{ACCENTS.map(c=><button key={c} type="button" onClick={()=>setLk('accent',c)} aria-label={c} className={`w-9 h-9 rounded-full transition ${lk.accent===c?'ring-4 ring-offset-2 ring-offset-white dark:ring-offset-slate-900':''}`} style={{background:c,'--tw-ring-color':c+'66'}}/>)}
+        <label className="relative w-9 h-9 rounded-full border-2 border-dashed border-slate-300 dark:border-white/20 grid place-items-center cursor-pointer text-slate-400" title={tr('Custom colour')}><I n="plus" c="w-4 h-4"/><input type="color" value={lk.accent} onChange={e=>setLk('accent',e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer"/></label></div>
+    </Sec>
+    <Sec t="Profile banner">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{BANNERS.map(([id,n,cost,bg])=><Tile tok={tok} pick={pick} key={id} id={id} name={n} cost={cost} active={lk.banner===id} apply={()=>id==='b-photo'?photoIn.current.click():setLk('banner',id)}>
+        {id==='b-photo'?<div className="h-16 rounded-xl grid place-items-center bg-slate-100 dark:bg-white/10 text-slate-500" style={lk.bannerImg?{background:`center/cover url("${lk.bannerImg}")`}:{}}>{!lk.bannerImg&&<I n="upload"/>}</div>:<div className="h-16 rounded-xl" style={{background:bg}}/>}</Tile>)}</div>
+      <input ref={photoIn} type="file" accept="image/*" className="hidden" onChange={onPhoto}/>
+      {lk.banner==='b-photo'&&tok.has('b-photo')&&<button type="button" className="text-xs text-violet-600 underline mt-3" onClick={()=>photoIn.current.click()}>{tr('Change picture')}</button>}
+    </Sec>
+    <Sec t="Avatar frame" s="Your frame shows next to your name everywhere: search, chats and requests.">
+      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">{FRAMES.map(([id,n,cost])=><Tile tok={tok} pick={pick} key={id} id={id} name={n} cost={cost} active={lk.frame===id} apply={()=>setLk('frame',id)}><div className="h-20 grid place-items-center"><BigAv p={f} lk={{...lk,frame:id}} size="w-12 h-12" txt="text-base"/></div></Tile>)}</div>
+    </Sec>
+    <Sec t="Name style">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{NAMEFX.map(([id,n,cost])=><Tile tok={tok} pick={pick} key={id} id={id} name={n} cost={cost} active={lk.name===id} apply={()=>setLk('name',id)}><div className="h-14 grid place-items-center px-1 rounded-xl bg-slate-50 dark:bg-white/5" style={{'--acc':lk.accent}}><span className={`font-display text-lg truncate max-w-full ${nameCls({name:id})}`}>{(f.name||'Studymatch').split(' ')[0]}</span></div></Tile>)}</div>
+    </Sec>
+    <Sec t="Profile effect">
+      <div className="grid grid-cols-3 gap-3">{EFFECTS.map(([id,n,cost])=><Tile tok={tok} pick={pick} key={id} id={id} name={n} cost={cost} active={lk.fx===id} apply={()=>setLk('fx',id)}><div className="relative h-16 rounded-xl overflow-hidden" style={{background:bannerBg(lk)}}><FxLayer fx={id}/></div></Tile>)}</div>
+    </Sec>
+    {buying&&<Modal onClose={()=>setBuying(null)}><div className="text-center pt-2"><Coin c="w-12 h-12 mx-auto"/><h3 className="font-display text-xl mt-3">{tr('Unlock')} «{tr(buying.name)}»?</h3>
+      <p className="text-sm text-slate-500 mt-2">{tr('Price')}: <b className="text-amber-700 dark:text-amber-300">{buying.cost}</b> · {tr('Balance after')}: <b>{tok.bal-buying.cost}</b></p>
+      <div className="grid grid-cols-2 gap-2 mt-6"><button className={ghost} onClick={()=>setBuying(null)}>{tr('Not now')}</button><button className={prim} onClick={async()=>{const b=buying;setBuying(null);if(await tok.buy(b.id)){b.apply();confetti();flash(tr('Unlocked! Save to show it to others.'))}else flash(tr('Could not unlock. Check your balance and try again.'))}}><Coin c="w-4 h-4"/>{tr('Unlock')} · {buying.cost}</button></div></div></Modal>}
+  </div>;
+}
+
+function TokensTab({tok,go}){
+  const lab=Object.fromEntries(tok.src.map(x=>[x[0],x[2]]));
+  return <div className="space-y-4">
+    <div className="rounded-2xl p-6 text-white relative overflow-hidden" style={{background:'linear-gradient(135deg,#b45309,#f59e0b 60%,#fbbf24)'}}>
+      <div className="absolute -right-6 -top-6 opacity-25"><Coin c="w-40 h-40"/></div>
+      <p className="text-sm font-medium text-amber-50">{tr('Your balance')}</p><p className="font-display text-5xl mt-1 tabular-nums flex items-center gap-3"><Coin c="w-10 h-10"/>{tok.bal}</p>
+      <p className="text-sm text-amber-50 mt-2">{tr('Earned')} {tok.earned} · {tr('Spent')} {tok.spent}</p>
+      <button className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white text-amber-800 px-4 py-2 text-sm font-semibold hover:bg-amber-50" onClick={go}><I n="brush" c="w-4 h-4"/>{tr('Spend on your profile')}</button></div>
+    <section className={`${card} hover:translate-y-0 p-5`}><h3 className="font-semibold">{tr('How to earn tokens')}</h3>
+      <div className="mt-3 divide-y divide-slate-100 dark:divide-white/5">{tok.src.map(([k,ic,t,rule,n])=><div key={k} className="flex items-center gap-3 py-3"><span className="w-9 h-9 rounded-xl grid place-items-center bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 shrink-0"><I n={ic} c="w-4 h-4"/></span><div className="min-w-0 flex-1"><p className="text-sm font-medium">{tr(t)}</p><p className="text-xs text-slate-500">{tr(rule)}</p></div><span className="text-sm font-bold tabular-nums inline-flex items-center gap-1">{n}<Coin c="w-3.5 h-3.5"/></span></div>)}</div></section>
+    <section className={`${card} hover:translate-y-0 p-5`}><h3 className="font-semibold">{tr('Recent rewards')}</h3>
+      {tok.log.length?<div className="mt-3 space-y-2">{tok.log.slice(0,10).map((x,i)=><div key={i} className="flex items-center justify-between gap-3 text-sm"><span className="min-w-0 truncate">{tr(lab[x.k]||x.k)}{x.note?` · ${tr(x.note)}`:''}</span><span className="shrink-0 text-xs text-slate-500 tabular-nums">{fd(new Date(x.ts),{day:'numeric',month:'short'})} {new Date(x.ts).toTimeString().slice(0,5)}</span><span className="shrink-0 font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">+{x.n}</span></div>)}</div>
+      :<p className="text-sm text-slate-500 mt-2">{tr('Learn words, do drills or finish a mock test to see rewards here.')}</p>}
+      <p className="text-[11px] text-slate-400 mt-4 flex items-center gap-1.5">{tok.server?<><I n="check" c="w-3.5 h-3.5 text-emerald-500"/>{tr('Tokens are counted and checked on the server, so they are the same on every device.')}</>:tr('Vocabulary, practice and mock-test tokens are counted on this device. Messages and connections count everywhere.')}</p></section>
   </div>;
 }
 
 const L=({l,children})=><label className="block text-sm font-medium">{tr(l)}<div className="mt-1.5">{children}</div></label>;
-function Profile({me,setMe}){
+function Profile({me,setMe,pr,tok,flash,tab,setTab,friends}){
   const [f,setF]=useState(me),[ok,setOk]=useState(false),dirty=useRef(false),set=k=>e=>{dirty.current=true;setF({...f,[k]:e.target.value});setOk(false)};
   useEffect(()=>{if(!dirty.current)setF(me)},[me]);
   const need=[!(f.name||'').trim()&&'Full name',!(+f.age>=10)&&'Age',!(f.major||'').trim()&&'Major / field of study',(f.type==='School'?!(f.target||'').trim():!(f.inst||'').trim())&&(f.type==='School'?'Target university':'Educational institution')].filter(Boolean);
   const pick=e=>{const file=e.target.files[0];if(!file)return;const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=192;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);dirty.current=true;setF(v=>({...v,photo:c.toDataURL('image/jpeg',.82)}));setOk(false);URL.revokeObjectURL(u)};img.src=u};
 
-  return <div className="grid lg:grid-cols-[320px_1fr] gap-6">
-    <div className={`${card} p-6 text-center h-fit up`}><Av p={{name:f.name,hue:265,photo:f.photo}} s="w-24 h-24 !rounded-2xl text-2xl" x="mx-auto"/><div className="flex gap-2 justify-center mt-4"><label className={ghost+' cursor-pointer !py-2 !px-3'}>{f.photo?tr('Change photo'):tr('Upload photo')}<input type="file" accept="image/*" className="hidden" onChange={pick}/></label>{f.photo&&<button className={ghost+' !py-2 !px-3'} onClick={()=>{dirty.current=true;setF({...f,photo:''});setOk(false)}}>{tr("Remove")}</button>}</div><h3 className="text-xl font-extrabold mt-4">{f.name}</h3><p className="text-sm text-slate-500">{f.major} · {f.age} yrs</p><p className="text-xs text-slate-500 mt-1">{f.type==='School'?(f.target?tr('Target university')+': '+f.target:''):f.inst}</p>
-      <div className="flex flex-wrap gap-1.5 justify-center mt-4">{f.skills.split(',').filter(s=>s.trim()).map(s=><Chip key={s}>{s.trim()}</Chip>)}</div></div>
-    <div className={`${card} hover:translate-y-0 p-6 space-y-4 up`}><h3 className="text-xl font-extrabold">{tr("Edit profile")}</h3>
+  const lk=lookOf(f);const setLk=(k,v)=>{dirty.current=true;setOk(false);setF(x=>({...x,look:{...lookOf(x),[k]:v}}))};
+  const save=async()=>{const r=await setMe(f);setOk(r!==false);if(r!==false)dirty.current=false};
+  return <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6 items-start">
+    <div className="lg:sticky lg:top-24 up"><ProfileCard p={f} pr={pr} tok={tok} stats={[[friends,'Connections'],[pr.streak,'Day streak'],[(lsGet('sm-words',[])||[]).length,'Words']]}/><p className="text-xs text-center text-slate-500 mt-3">{tr('Live preview: this is how others see you')}</p></div>
+    <div className="space-y-4 min-w-0 up">
+      <div className="overflow-x-auto -mx-1 px-1"><Tabs v={tab} set={setTab} opts={[['info','Profile info','user'],['look','Appearance','brush'],['tokens','Tokens','coin']]}/></div>
+      {tab==='info'&&<section className={`${card} hover:translate-y-0 p-5 sm:p-6 space-y-4`}><div className="flex flex-wrap items-center gap-4"><BigAv p={f} lk={lk} size="w-16 h-16" txt="text-xl"/><div className="flex flex-wrap gap-2"><label className={ghost+' cursor-pointer !py-2 !px-3'}><I n="image" c="w-4 h-4"/>{f.photo?tr('Change photo'):tr('Upload photo')}<input type="file" accept="image/*" className="hidden" onChange={pick}/></label>{f.photo&&<button className={ghost+' !py-2 !px-3'} onClick={()=>{dirty.current=true;setF({...f,photo:''});setOk(false)}}>{tr("Remove")}</button>}</div></div>
       <div className="grid sm:grid-cols-2 gap-4"><L l="Full name"><input className={inp} value={f.name} onChange={set('name')}/></L><L l="Age"><input type="number" min="13" max="60" className={inp} value={f.age} onChange={set('age')}/></L><L l="Institution type"><select className={inp} value={f.type||'University'} onChange={set('type')}><option value="University">{tr("University")}</option><option value="School">{tr("School")}</option></select></L>
         <L l="Major / field of study"><select className={inp} value={MAJORS.some(m=>m.en===f.major)?f.major:(f.major?'__other':'')} onChange={e=>{dirty.current=true;setOk(false);setF({...f,major:e.target.value==='__other'?' ':e.target.value})}}><option value="">{tr('Choose…')}</option>{MAJORS.map(m=><option key={m.en} value={m.en}>{L3(m.name)}</option>)}<option value="__other">{tr('Other')}</option></select>{f.major&&!MAJORS.some(m=>m.en===f.major)&&<input className={inp+' mt-2'} placeholder={tr('Your major')} value={f.major.trim()} onChange={set('major')}/>}</L>{f.type==='School'?<L l="Target university"><input list="ins" className={inp} placeholder={tr('Your dream university')} value={f.target||''} onChange={set('target')}/><datalist id="ins">{INST.map(i=><option key={i.n} value={i.n}/>)}</datalist></L>:<L l="Educational institution"><input list="ins" className={inp} value={f.inst} onChange={set('inst')}/><datalist id="ins">{INST.map(i=><option key={i.n} value={i.n}/>)}</datalist></L>}</div>
       <L l="I’m looking for"><select className={inp} value={f.mode} onChange={set('mode')}><option value="partner">{tr("Study partner")}</option><option value="cofounder">{tr("Startup co-founder")}</option><option value="both">{tr("Both")}</option></select></L><L l="Skills (comma separated)"><input className={inp} value={f.skills} onChange={set('skills')}/></L><L l="Goals"><textarea rows="3" className={inp} value={f.goal} onChange={set('goal')}/></L>
-      <button className={prim} disabled={need.length>0} onClick={async()=>{const r=await setMe(f);setOk(r!==false);if(r!==false)dirty.current=false}}>{ok?<><I n="check" c="w-4 h-4"/>{tr("Saved")}</>:tr('Save changes')}</button>{need.length>0&&<p className="mt-3 text-xs text-amber-600 dark:text-amber-400">{tr('Fill in to create your profile')}: {need.map(x=>tr(x)).join(', ')}</p>}</div></div>;
+      </section>}
+      {tab==='look'&&<Appearance f={f} lk={lk} setLk={setLk} tok={tok} flash={flash}/>}
+      {tab==='tokens'&&<TokensTab tok={tok} go={()=>setTab('look')}/>}
+      {tab!=='tokens'&&<div className={`sticky bottom-20 lg:bottom-4 z-20 ${card} hover:translate-y-0 p-3 flex flex-wrap items-center gap-3 shadow-lg`}><button className={prim} disabled={need.length>0} onClick={save}>{ok?<><I n="check" c="w-4 h-4"/>{tr("Saved")}</>:tr('Save changes')}</button>{need.length>0?<p className="text-xs text-amber-600 dark:text-amber-400">{tr('Fill in to create your profile')}: {need.map(x=>tr(x)).join(', ')}</p>:dirty.current&&!ok?<p className="text-xs text-slate-500">{tr('You have unsaved changes')}</p>:null}</div>}
+    </div></div>;
 }
 
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -577,8 +984,8 @@ function Calendar({myId,friends,deadlines,sessions,addDeadline,toggleDeadline,de
   const key=d=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
   const live=sessions.filter(s=>s.status!=='declined');
   const dl=date=>deadlines.filter(x=>x.date===date),ss=date=>live.filter(x=>x.date===date).sort((a,b)=>a.time.localeCompare(b.time));
-  const title=new Intl.DateTimeFormat(LOC[LANG],{month:'long',year:'numeric'}).format(cur);
-  const wd=Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(LOC[LANG],{weekday:'short'}).format(new Date(2024,0,1+i)));
+  const title=fd(cur,{month:'long',year:'numeric'});
+  const wd=Array.from({length:7},(_,i)=>fd(new Date(2024,0,1+i),{weekday:'short'}));
   const fl=PEOPLE.filter(p=>friends.has(p.id));
   const open=k=>{setF({title:'',date:day,time:'16:00',to:fl[0]?fl[0].id:''});setModal(k)};
   const today=iso(new Date());
@@ -593,7 +1000,7 @@ function Calendar({myId,friends,deadlines,sessions,addDeadline,toggleDeadline,de
         <p className="text-xs text-slate-500 mt-4"><i className="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"/>{tr('Deadline')} <i className="inline-block w-2 h-2 rounded-full bg-slate-700 dark:bg-slate-300 ml-3 mr-1"/>{tr('Session')}</p>
       </div>
       <div className="space-y-4 up">
-        <div className={`${card} hover:border-slate-200 p-5`}><h3 className="font-semibold mb-3">{new Intl.DateTimeFormat(LOC[LANG],{day:'numeric',month:'long',weekday:'long'}).format(new Date(day+'T12:00'))}</h3>
+        <div className={`${card} hover:border-slate-200 p-5`}><h3 className="font-semibold mb-3">{fd(new Date(day+'T12:00'),{day:'numeric',month:'long',weekday:'long'})}</h3>
           {ss(day).map(s=>{const other=s.from===myId?s.to:s.from;return <div key={s.id} className="mb-3 rounded-xl bg-slate-100 dark:bg-white/5 p-3 text-sm"><div className="flex justify-between gap-2"><b>{s.time} · {s.title}</b><Chip>{badge(s)}</Chip></div><p className="text-slate-500 mt-1">{tr('With')} {pname(other)}</p>
             <div className="flex flex-wrap gap-2 mt-2">{s.to===myId&&s.status==='pending'&&<><button className={prim+' !py-1.5 !px-3 text-xs'} onClick={()=>answer(s,'accepted')}>{tr('Accept')}</button><button className={ghost+' !py-1.5 !px-3 text-xs'} onClick={()=>answer(s,'declined')}>{tr('Decline')}</button></>}{s.status==='accepted'&&<button className={prim+' !py-1.5 !px-3 text-xs'} onClick={()=>call(other,true)}><I n="video" c="w-3.5 h-3.5"/>{tr('Join call')}</button>}{(s.from===myId||s.status==='accepted')&&<button className={ghost+' !py-1.5 !px-3 text-xs'} onClick={()=>cancel(s)}>{tr('Cancel')}</button>}</div></div>})}
           {dl(day).map(d=><label key={d.id} className="flex items-center gap-2 py-1.5 text-sm"><input type="checkbox" checked={!!d.done} onChange={()=>toggleDeadline(d)} className="accent-violet-600"/><span className={d.done?'line-through text-slate-400':''}>{d.title}</span><button onClick={e=>{e.preventDefault();delDeadline(d)}} className="ml-auto text-slate-400 hover:text-red-500" title={tr('Delete')}><I n="trash" c="w-4 h-4"/></button></label>)}
@@ -613,14 +1020,20 @@ function Calendar({myId,friends,deadlines,sessions,addDeadline,toggleDeadline,de
   </div>;
 }
 
+// STUN finds a direct route; TURN (set VITE_TURN_URL, VITE_TURN_USER, VITE_TURN_PASS) relays calls on mobile networks that block direct ones.
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+  ...(import.meta.env.VITE_TURN_URL?[{urls:String(import.meta.env.VITE_TURN_URL).split(',').map(x=>x.trim()),username:import.meta.env.VITE_TURN_USER||'',credential:import.meta.env.VITE_TURN_PASS||''}]:[])];
+const canShare=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 function CallLayer({rt,myId,meName,cmd,flash}){
   const [st,setSt]=useState(null),[mic,setMic]=useState(true),[cam,setCam]=useState(true),[sec,setSec]=useState(0);
-  const [blocked,setBlocked]=useState(false),ra=useRef(null),rs=useRef(null),pc=useRef(null),local=useRef(null),pend=useRef([]),stRef=useRef(null),lv=useRef(null),rv=useRef(null),tm=useRef(),to=useRef(),h=useRef();
+  const [blocked,setBlocked]=useState(false),[share,setShare]=useState(false),[peerShare,setPeerShare]=useState(false),scr=useRef(null),ra=useRef(null),rs=useRef(null),pc=useRef(null),local=useRef(null),pend=useRef([]),stRef=useRef(null),lv=useRef(null),rv=useRef(null),tm=useRef(),to=useRef(),h=useRef();
   stRef.current=st;
   const sig=(peer,m)=>rt&&rt.send('u:'+peer,{...m,from:myId,name:meName}).catch(()=>{});
-  const cleanup=()=>{clearInterval(tm.current);clearTimeout(to.current);try{pc.current&&pc.current.close()}catch(e){}pc.current=null;if(local.current){local.current.getTracks().forEach(t=>t.stop());local.current=null}pend.current=[];rs.current=null;if(ra.current)ra.current.srcObject=null;setBlocked(false);setSt(null);setSec(0);setMic(true);setCam(true)};
+  const cleanup=()=>{clearInterval(tm.current);clearTimeout(to.current);try{pc.current&&pc.current.close()}catch(e){}pc.current=null;if(local.current){local.current.getTracks().forEach(t=>t.stop());local.current=null}if(scr.current){scr.current.getTracks().forEach(t=>t.stop());scr.current=null}setShare(false);setPeerShare(false);pend.current=[];rs.current=null;if(ra.current)ra.current.srcObject=null;setBlocked(false);setSt(null);setSec(0);setMic(true);setCam(true)};
   const media=async v=>{local.current=await navigator.mediaDevices.getUserMedia({audio:true,video:v});return local.current};
-  const mkpc=peer=>{const p=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});local.current.getTracks().forEach(t=>p.addTrack(t,local.current));
+  const mkpc=(peer,caller)=>{const p=new RTCPeerConnection({iceServers:ICE});local.current.getTracks().forEach(t=>p.addTrack(t,local.current));
+    // A video slot even in voice calls, so either side can share the screen later without renegotiating.
+    if(caller&&!local.current.getVideoTracks().length)p.addTransceiver('video',{direction:'sendrecv'});
     p.onicecandidate=e=>{if(e.candidate)sig(peer,{t:'ice',c:e.candidate})};
     p.ontrack=e=>{const ms=rs.current||(rs.current=new MediaStream());ms.addTrack(e.track);if(rv.current)rv.current.srcObject=ms;if(ra.current){ra.current.srcObject=ms;const pl=ra.current.play();if(pl&&pl.catch)pl.catch(()=>setBlocked(true))}};
     p.onconnectionstatechange=()=>{if(p.connectionState==='connected'){setSt(s=>s&&{...s,status:'active'});if(ra.current&&ra.current.srcObject){const pl=ra.current.play();if(pl&&pl.catch)pl.catch(()=>setBlocked(true))}clearTimeout(to.current);clearInterval(tm.current);const t0=Date.now();tm.current=setInterval(()=>setSec(Math.round((Date.now()-t0)/1000)),1000)}else if(p.connectionState==='failed'){flash(tr('Call failed. Your network may block direct calls.'));cleanup()}};
@@ -633,15 +1046,23 @@ function CallLayer({rt,myId,meName,cmd,flash}){
     setSt({status:'calling',peer,name:pname(peer),video:v});sig(peer,{t:'invite',video:v});
     to.current=setTimeout(()=>{sig(peer,{t:'end'});flash(tr('No answer'));cleanup()},45000)};
   const accept=async()=>{const s=stRef.current;try{await media(s.video)}catch(e){sig(s.peer,{t:'decline'});flash(tr('Camera or microphone is not available.'));return cleanup()}clearTimeout(to.current);mkpc(s.peer);setSt({...s,status:'connecting'});sig(s.peer,{t:'accept'})};
+  const vSender=()=>{const p=pc.current;if(!p)return null;const t=p.getTransceivers().find(t=>(t.sender.track&&t.sender.track.kind==='video')||(t.receiver.track&&t.receiver.track.kind==='video'));return t?t.sender:null};
+  const stopShare=async()=>{const s=stRef.current,cam_=local.current&&local.current.getVideoTracks()[0];const snd=vSender();try{snd&&await snd.replaceTrack(cam_||null)}catch(e){}
+    if(scr.current){scr.current.getTracks().forEach(t=>t.stop());scr.current=null}setShare(false);if(lv.current)lv.current.srcObject=local.current;if(s)sig(s.peer,{t:'screen',on:false})};
+  const startShare=async()=>{const s=stRef.current;if(!s||!pc.current)return;
+    let st_;try{st_=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false})}catch(e){return}
+    const tr_=st_.getVideoTracks()[0];const snd=vSender();if(!snd){st_.getTracks().forEach(t=>t.stop());return flash(tr('Screen sharing is not available in this call.'))}
+    try{tr_.contentHint='detail'}catch(e){}await snd.replaceTrack(tr_);scr.current=st_;setShare(true);if(lv.current)lv.current.srcObject=st_;sig(s.peer,{t:'screen',on:true});tr_.onended=()=>stopShare()};
   const hang=()=>{const s=stRef.current;if(s)sig(s.peer,{t:s.status==='ringing'?'decline':'end'});cleanup()};
   h.current=async m=>{const s=stRef.current;
     if(m.t==='invite'){if(s){sig(m.from,{t:'busy'});return}setSt({status:'ringing',peer:m.from,name:pname(m.from)!==tr('Someone')?pname(m.from):(m.name||tr('Someone')),video:!!m.video});to.current=setTimeout(cleanup,45000);return}
     if(!s||m.from!==s.peer)return;
     try{
-      if(m.t==='accept'){clearTimeout(to.current);const p=mkpc(s.peer);const o=await p.createOffer();await p.setLocalDescription(o);sig(s.peer,{t:'offer',sdp:o});setSt({...s,status:'connecting'})}
-      else if(m.t==='offer'&&pc.current){await pc.current.setRemoteDescription(m.sdp);for(const c of pend.current)await pc.current.addIceCandidate(c);pend.current=[];const a=await pc.current.createAnswer();await pc.current.setLocalDescription(a);sig(s.peer,{t:'answer',sdp:a})}
+      if(m.t==='accept'){clearTimeout(to.current);const p=mkpc(s.peer,true);const o=await p.createOffer();await p.setLocalDescription(o);sig(s.peer,{t:'offer',sdp:o});setSt({...s,status:'connecting'})}
+      else if(m.t==='offer'&&pc.current){await pc.current.setRemoteDescription(m.sdp);pc.current.getTransceivers().forEach(t=>{if(t.receiver.track&&t.receiver.track.kind==='video'&&t.direction==='recvonly')t.direction='sendrecv'});for(const c of pend.current)await pc.current.addIceCandidate(c);pend.current=[];const a=await pc.current.createAnswer();await pc.current.setLocalDescription(a);sig(s.peer,{t:'answer',sdp:a})}
       else if(m.t==='answer'&&pc.current){await pc.current.setRemoteDescription(m.sdp);for(const c of pend.current)await pc.current.addIceCandidate(c);pend.current=[]}
       else if(m.t==='ice'){if(pc.current&&pc.current.remoteDescription)await pc.current.addIceCandidate(m.c);else pend.current.push(m.c)}
+      else if(m.t==='screen'){setPeerShare(!!m.on)}
       else if(['decline','busy','end'].includes(m.t)){flash(m.t==='busy'?tr('Line is busy'):m.t==='decline'?tr('Call declined'):tr('Call ended'));cleanup()}
     }catch(e){cleanup()}};
   useEffect(()=>{if(!rt||!myId||myId==='local')return;return rt.subscribe('u:'+myId,m=>h.current(m))},[rt,myId]);
@@ -651,14 +1072,14 @@ function CallLayer({rt,myId,meName,cmd,flash}){
   if(!st)return null;
   const fmt=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
   const label=st.status==='ringing'?tr('Incoming call'):st.status==='calling'?tr('Calling…'):st.status==='connecting'?tr('Connecting…'):fmt(sec);
-  const showV=st.video&&st.status==='active';
+  const showV=(st.video||peerShare)&&st.status==='active';
   return <div className="fixed inset-0 z-[70] bg-slate-950 text-white flex flex-col">
-    <audio ref={ra} autoPlay playsInline/><video ref={rv} autoPlay playsInline muted className={showV?'absolute inset-0 w-full h-full object-cover':'hidden'}/>
-    <div className="relative flex-1 grid place-items-center text-center p-6"><div><div className="w-24 h-24 mx-auto rounded-2xl grid place-items-center text-3xl font-semibold bg-violet-600">{ini(st.name)}</div><h3 className="font-display text-2xl mt-4">{st.name}</h3><p className="text-white/70 mt-1">{label}</p>{st.video&&<p className="text-xs text-white/50 mt-1">{tr('Video call')}</p>}</div></div>
-    {st.video&&<video ref={lv} autoPlay playsInline muted className="absolute right-4 top-4 w-28 sm:w-40 rounded-xl border border-white/20 bg-slate-900 -scale-x-100"/>}
+    <audio ref={ra} autoPlay playsInline/><video ref={rv} autoPlay playsInline muted className={showV?`absolute inset-0 w-full h-full ${peerShare?'object-contain bg-black':'object-cover'}`:'hidden'}/>{peerShare&&st.status==='active'&&<div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-full bg-black/60 text-xs font-medium flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"/>{st.name} · {tr('is sharing the screen')}</div>}
+    <div className={`relative flex-1 grid place-items-center text-center p-6 ${showV?'opacity-0 pointer-events-none':''}`}><div><div className="w-24 h-24 mx-auto rounded-2xl grid place-items-center text-3xl font-semibold bg-violet-600">{ini(st.name)}</div><h3 className="font-display text-2xl mt-4">{st.name}</h3><p className="text-white/70 mt-1">{label}</p>{st.video&&<p className="text-xs text-white/50 mt-1">{tr('Video call')}</p>}</div></div>
+    {(st.video||share)&&<video ref={lv} autoPlay playsInline muted className={`absolute right-4 top-4 z-10 w-28 sm:w-48 rounded-xl border border-white/20 bg-slate-900 ${share?'':'-scale-x-100'}`}/>}{share&&<div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full bg-red-600 text-xs font-semibold flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-white animate-pulse"/>{tr('You are sharing your screen')}</div>}
     <div className="relative p-6 flex justify-center items-center gap-5" style={{paddingBottom:'calc(1.5rem + env(safe-area-inset-bottom,0px))'}}>
       {st.status==='ringing'?<><button onClick={hang} className="w-16 h-16 rounded-full grid place-items-center bg-red-600 hover:bg-red-700 text-white transition active:scale-95" title={tr('Decline')}><I n="phone" c="w-7 h-7 rotate-[135deg]" sw={1.75}/></button><button onClick={accept} className="w-16 h-16 rounded-full grid place-items-center bg-emerald-500 hover:bg-emerald-600 text-white animate-pulse transition active:scale-95" title={tr('Accept')}><I n="phone" c="w-7 h-7" sw={1.75}/></button></>
-      :<>{st.status!=='calling'&&<><button onClick={()=>{local.current&&local.current.getAudioTracks().forEach(t=>t.enabled=!mic);setMic(!mic)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${mic?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={mic?tr('Mute'):tr('Unmute')}><I n="mic" c="w-6 h-6" sw={1.75}/></button>{st.video&&<button onClick={()=>{local.current&&local.current.getVideoTracks().forEach(t=>t.enabled=!cam);setCam(!cam)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${cam?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={cam?tr('Camera off'):tr('Camera on')}><I n="video" c="w-6 h-6" sw={1.75}/></button>}</>}
+      :<>{st.status!=='calling'&&<><button onClick={()=>{local.current&&local.current.getAudioTracks().forEach(t=>t.enabled=!mic);setMic(!mic)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${mic?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={mic?tr('Mute'):tr('Unmute')}><I n="mic" c="w-6 h-6" sw={1.75}/></button>{st.video&&<button onClick={()=>{local.current&&local.current.getVideoTracks().forEach(t=>t.enabled=!cam);setCam(!cam)}} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${cam?'bg-white/15 hover:bg-white/25':'bg-white text-slate-900'}`} title={cam?tr('Camera off'):tr('Camera on')}><I n="video" c="w-6 h-6" sw={1.75}/></button>}{st.status==='active'&&canShare()&&<button onClick={()=>share?stopShare():startShare()} className={`w-14 h-14 rounded-full grid place-items-center transition active:scale-95 ${share?'bg-white text-slate-900':'bg-white/15 hover:bg-white/25'}`} title={share?tr('Stop sharing'):tr('Share screen')} aria-label={share?tr('Stop sharing'):tr('Share screen')}><I n="screen" c="w-6 h-6" sw={1.75}/></button>}</>}
         <button onClick={hang} className="w-16 h-16 rounded-full grid place-items-center bg-red-600 hover:bg-red-700 text-white transition active:scale-95" title={st.status==='calling'?tr('Cancel'):tr('End call')}><I n="phone" c="w-7 h-7 rotate-[135deg]" sw={1.75}/></button></>}
       {blocked&&<button onClick={()=>{const pl=ra.current&&ra.current.play();if(pl&&pl.then)pl.then(()=>setBlocked(false)).catch(()=>{})}} className={`${btn} bg-white text-slate-900 absolute -top-4`}>{tr('Tap to enable sound')}</button>}
     </div></div>;
@@ -747,7 +1168,7 @@ const AdminShell=({children,ok,onExit,out})=><div className="min-h-screen max-w-
 function Admin({db,people,mats,ess,tests,uinfo,onExit}){
   const [ok,setOk]=useState(null),[em,setEm]=useState(''),[pw,setPw]=useState(''),[err,setErr]=useState(''),[sec,setSec]=useState('members'),[bans,setBans]=useState([]),[uni,setUni]=useState(INST[0].slug),[form,setForm]=useState({}),[saved,setSaved]=useState(''),[building,setBuilding]=useState(false),[bulk,setBulk]=useState(''),[bulkMsg,setBulkMsg]=useState('');
   const api=useRef(null);
-  useEffect(()=>{(async()=>{try{api.current=await claude.use('admin');setOk(api.current?await api.current.isAdmin():false)}catch(e){setOk(false)}})()},[]);
+  useEffect(()=>{(async()=>{try{api.current=await smApi.use('admin');setOk(api.current?await api.current.isAdmin():false)}catch(e){setOk(false)}})()},[]);
   useEffect(()=>{if(ok&&sec==='members')api.current.bans().then(setBans).catch(()=>{})},[ok,sec]);
   useEffect(()=>{setForm(uinfo[uni]||{});setSaved('')},[uni,uinfo]);
   const login=async()=>{setErr('');try{await api.current.signIn(em,pw);location.reload()}catch(e){setErr(e.message||'Sign-in failed')}};
@@ -806,7 +1227,7 @@ const Mark=()=><span className="font-display text-xl tracking-tight">Study<span 
 const LangSwitch=({lang,set})=><div className="flex text-xs font-semibold border border-slate-200 dark:border-white/15 rounded-lg overflow-hidden">{['en','ru','uz'].map(l=><button key={l} onClick={()=>set(l)} className={`px-2.5 py-1.5 uppercase transition ${lang===l?'bg-slate-900 text-white dark:bg-white dark:text-slate-900':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10'}`}>{l}</button>)}</div>;
 
 function Landing({onEnter,onAdmin,dark,setDark,lang,setLang}){
-  const F=[['People','Filter by major, age, school and skills. Send a request, then chat or call inside the site.'],['Universities','The QS World University Rankings 2027 top 100, with country, city and a link to each QS profile.'],['Schools with scholarships','Schools that have offered scholarships to Uzbek students, and how to apply.'],['Exams','Find your study match for exam preparation or building a startup. Guides, practice tests, scholarships and files students share.'],['Calendar','Deadlines and study sessions with friends in one place.'],['Essays','Read essays with reviews, or post your own.']];
+  const F=[['People','Filter by major, age, school and skills. Send a request, then chat or call inside the site.'],['Universities','The QS World University Rankings 2027 top 100, with country, city and a link to each QS profile.'],['Schools with scholarships','Schools that have offered scholarships to Uzbek students, and how to apply.'],['Exams','Find your study match for exam preparation or building a startup. Guides, practice tests, scholarships and files students share.'],['Calendar','Deadlines and study sessions with friends in one place.'],['Essays','Read essays with reviews, or post your own.'],['Dashboard','Your week at a glance: focus time, streak, level, upcoming sessions and your best matches.'],['Focus timer','A built-in Pomodoro timer. Every focus minute earns XP and keeps your streak alive.'],['Match score','See how well each student fits you, based on major, skills, goals and age.']];
   const Q=[['Who is it for?','Students in schools and universities who want a study partner, a co-founder, or just clearer information about studying abroad.'],['How do I join?','Open the invite link, make a profile, and you show up for other members.'],['Is the university data official?','Ranks and names come from the QS World University Rankings 2027. Each university links to its own QS page for details.']];
   const go=t=>()=>{window.scrollTo(0,0);onEnter(t)};
   return <div className="min-h-screen">
@@ -814,14 +1235,288 @@ function Landing({onEnter,onAdmin,dark,setDark,lang,setLang}){
     <section className="max-w-5xl mx-auto px-5 pt-14 sm:pt-24 pb-16 border-b border-slate-200 dark:border-white/10">
       <h1 className="text-4xl sm:text-6xl leading-[1.05] max-w-3xl">{tr('Find someone to study with. Or to build something with.')}</h1>
       <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl">{tr('Find your study match for exam preparation or building a startup. Studymatch is where students in Uzbekistan and beyond find study partners and co-founders, prepare for exams, and compare universities and scholarships without ten tabs open.')}</p>
-      <div className="mt-8 flex flex-wrap gap-3"><button onClick={go('profile')} className={prim+' !px-6 !py-3'}>{tr('Create a profile')}</button><button onClick={go('discover')} className={ghost+' !px-6 !py-3'}>{tr('Look around')}</button></div>
+      <div className="mt-8 flex flex-wrap gap-3"><button onClick={go('profile')} className={prim+' !px-6 !py-3'}>{tr('Create a profile')}</button><button onClick={go('dashboard')} className={ghost+' !px-6 !py-3'}><I n="grid" c="w-4 h-4"/>{tr('Open dashboard')}</button><button onClick={go('discover')} className={ghost+' !px-6 !py-3'}>{tr('Look around')}</button></div>
     </section>
     <section className="max-w-5xl mx-auto px-5 py-16 border-b border-slate-200 dark:border-white/10"><h2 className="text-3xl mb-10">{tr('What is inside')}</h2>
-      <div className="grid sm:grid-cols-2 gap-x-12 gap-y-8">{F.map(([t,d],i)=><div key={t} className="flex gap-4"><span className="font-display text-violet-600 text-xl w-6">{i+1}</span><div><h3 className="font-semibold">{tr(t)}</h3><p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{tr(d)}</p></div></div>)}</div></section>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8">{F.map(([t,d],i)=><div key={t} className="flex gap-4"><span className="font-display text-violet-600 text-xl w-6">{i+1}</span><div><h3 className="font-semibold flex items-center gap-2">{tr(t)}{i>5&&<span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-600 text-white">{tr('New')}</span>}</h3><p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{tr(d)}</p></div></div>)}</div></section>
     <section className="max-w-5xl mx-auto px-5 py-16 border-b border-slate-200 dark:border-white/10 grid md:grid-cols-[1fr_2fr] gap-8"><h2 className="text-3xl">{tr('Why it exists')}</h2><p className="text-slate-600 dark:text-slate-300 text-lg">{tr('Information about studying abroad is scattered across channels, PDFs and chat threads. Studymatch puts the useful parts in one place, in Uzbek, Russian and English.')}</p></section>
     <section className="max-w-5xl mx-auto px-5 py-16"><h2 className="text-3xl mb-8">{tr('Questions')}</h2><div className="divide-y divide-slate-200 dark:divide-white/10 border-y border-slate-200 dark:border-white/10">{Q.map(([q,a])=><details key={q} className="py-4 group"><summary className="cursor-pointer list-none flex justify-between font-medium">{tr(q)}<span className="text-violet-600 group-open:rotate-45 transition-transform"><I n="plus" c="w-4 h-4"/></span></summary><p className="text-sm text-slate-600 dark:text-slate-300 mt-3 max-w-2xl">{tr(a)}</p></details>)}</div>
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4"><p className="text-xs text-slate-500">Studymatch · {tr('University ranks')}: QS World University Rankings 2027</p><button onClick={go('profile')} className={prim}>{tr('Create a profile')}</button></div><div className="text-center mt-10"><button onClick={onAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></div></section>
   </div>;
+}
+
+// ================= New in Studymatch+: dashboard, focus timer, XP & badges, match score, command palette =================
+Object.assign(P,{
+  grid:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  play:'<path d="m6 3 14 9-14 9V3z"/>',
+  pause:'<rect width="4" height="16" x="6" y="4" rx="1"/><rect width="4" height="16" x="14" y="4" rx="1"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  cmd:'<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>',
+  bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+  moonS:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sunrise:'<path d="M12 2v8M4.9 10.9l1.4 1.4M2 18h2M20 18h2M17.7 12.3l1.4-1.4M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/>',
+});
+
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const UZM=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],UZW=['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'],UZWS=['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+const fd=(d,o)=>{if(LANG!=='uz')return new Intl.DateTimeFormat(LOC[LANG],o).format(d);const parts=[];if(o.weekday)parts.push(o.weekday==='short'?UZWS[d.getDay()]:UZW[d.getDay()]+',');if(o.day)parts.push(d.getDate()+(o.month?'-':''));if(o.month)parts.push(UZM[d.getMonth()]);if(o.year)parts.push(d.getFullYear());return parts.join(' ').replace('- ','-').replace(/^./,c=>c.toUpperCase())};
+const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+
+// ---- match score: how well another student fits you (0–99) ----
+const skillSet=s=>new Set((Array.isArray(s)?s:String(s||'').split(',')).map(x=>x.trim().toLowerCase()).filter(Boolean));
+const words=w=>new Set(String(w||'').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>3));
+function matchScore(me,p){
+  if(!me||!p)return 0;let s=30;
+  if((me.major||'').trim()&&me.major.trim()===p.major)s+=25;
+  const a=skillSet(me.skills),b=skillSet(p.skills);let c=0;a.forEach(x=>b.has(x)&&c++);s+=Math.min(20,c*8);
+  if(me.mode==='both'||p.mode==='both'||me.mode===p.mode)s+=8;
+  s+=Math.max(0,8-Math.abs((+me.age||18)-(+p.age||18))*2);
+  const g1=words(me.goal),g2=words(p.goal);let g=0;g1.forEach(x=>g2.has(x)&&g++);s+=Math.min(9,g*3);
+  if(me.type&&me.type===p.type)s+=3;
+  if((me.target||'').trim()&&(p.target||'').toLowerCase()===me.target.trim().toLowerCase())s+=5;
+  return Math.min(99,Math.round(s));
+}
+const MatchPill=({v,c=''})=>{const col=v>=75?'text-emerald-600 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15':v>=55?'text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15':'text-slate-500 bg-slate-100 dark:bg-white/10';
+  return <span title={tr('Match score')} className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold tabular-nums ${col} ${c}`}><I n="zap" c="w-3 h-3"/>{v}%</span>};
+
+// ---- focus log (kept in this browser) ----
+const focusSubs=new Set();
+const getFocus=()=>{const a=lsGet('sm-focus',[]);return Array.isArray(a)?a:[]};
+const addFocus=(min,label)=>{const a=getFocus();a.push({ts:Date.now(),min,label:label||''});lsSet('sm-focus',a.slice(-3000));focusSubs.forEach(f=>f())};
+function useFocus(){const [v,setV]=useState(getFocus);useEffect(()=>{const f=()=>setV(getFocus());focusSubs.add(f);const st=e=>{if(e.key==='sm-focus')f()};addEventListener('storage',st);return()=>{focusSubs.delete(f);removeEventListener('storage',st)}},[]);return v}
+const dayKey=ts=>iso(new Date(ts));
+const minutesByDay=focus=>{const m={};focus.forEach(x=>{const k=dayKey(x.ts);m[k]=(m[k]||0)+x.min});return m};
+
+// ---- XP, level, streak, badges ----
+function useProgress({joined,friends,all,myId,sess,deadlines,focus}){
+  const sentMsgs=all.filter(m=>m.from===myId);
+  const focusMin=focus.reduce((a,x)=>a+(+x.min||0),0);
+  const doneDl=deadlines.filter(d=>d.done).length;
+  const accSess=sess.filter(s=>s.status==='accepted').length;
+  const xp=(joined?100:0)+friends.size*50+sentMsgs.length*2+focusMin*2+doneDl*30+accSess*40;
+  const level=Math.floor(Math.sqrt(xp/100))+1,lo=(level-1)**2*100,hi=level**2*100;
+  const days=new Set([...focus.map(x=>dayKey(x.ts)),...sentMsgs.map(m=>dayKey(m.ts))]);
+  let streak=0;const d=new Date();if(!days.has(iso(d)))d.setDate(d.getDate()-1);
+  while(days.has(iso(d))){streak++;d.setDate(d.getDate()-1)}
+  const hours=focus.map(x=>new Date(x.ts).getHours());
+  const B=[
+    ['first','user','First step','Create your profile',joined],
+    ['friend','users','First connection','Connect with one student',friends.size>=1],
+    ['net','users','Networker','Have 5 connections',friends.size>=5],
+    ['focus','clock','In the zone','Finish one focus session',focus.length>=1],
+    ['deep','target','Deep work','Focus for 300 minutes in total',focusMin>=300],
+    ['s3','flame','On fire','Keep a 3-day streak',streak>=3],
+    ['s7','flame','Unstoppable','Keep a 7-day streak',streak>=7],
+    ['plan','check','Planner','Complete 3 deadlines',doneDl>=3],
+    ['chat','msg','Conversation starter','Send 50 messages',sentMsgs.length>=50],
+    ['owl','moonS','Night owl','Finish a focus session after 22:00',hours.some(h=>h>=22)],
+    ['bird','sunrise','Early bird','Finish a focus session before 7:00',hours.some(h=>h<7)],
+    ['team','calendar','Study buddy','Have a confirmed session with a friend',accSess>=1],
+    ['mock','trophy','Test taker','Finish a mock test',getMocks().length>=1],
+    ['words','book','Word master','Learn all 30 SAT words',(lsGet('sm-words',[])||[]).length>=30],
+  ].map(([id,ic,t,dsc,ok])=>({id,ic,t,dsc,ok:!!ok}));
+  return {xp,level,pct:Math.round((xp-lo)/(hi-lo)*100),toNext:hi-xp,streak,focusMin,badges:B,sentMsgs:sentMsgs.length,doneDl};
+}
+
+// ---- confetti (one purposeful celebration) ----
+function confetti(){if(reduced())return;const c=document.createElement('canvas');c.className='fixed inset-0 pointer-events-none z-[70]';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d');
+  const cols=['#2a43e8','#6182ff','#f59e0b','#10b981','#ef4444','#ec4899'];const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:Math.random()*6+4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0]}));
+  let t=0;const f=()=>{t++;x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/110);x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});t<110?requestAnimationFrame(f):c.remove()};f()}
+function beep(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((d,i)=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(A.destination);g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.2,A.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);o.start(A.currentTime+d);o.stop(A.currentTime+d+.3)})}catch(e){}}
+
+// ---- focus timer: floating pomodoro that survives reloads ----
+const PRESETS=[[25,5],[50,10],[15,3]];
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function FocusTimer({open,setOpen,flash,hide}){
+  const [st,setSt]=useState(()=>lsGet('sm-timer',{work:25,brk:5,phase:'work',end:0,left:25*60,label:''}));
+  const [now,setNow]=useState(Date.now());
+  const save=v=>{setSt(v);lsSet('sm-timer',v)};
+  const running=st.end>0;
+  const left=running?Math.max(0,Math.round((st.end-now)/1000)):st.left;
+  const total=(st.phase==='work'?st.work:st.brk)*60;
+  useEffect(()=>{if(!running)return;const t=setInterval(()=>setNow(Date.now()),500);return()=>clearInterval(t)},[running]);
+  useEffect(()=>{if(running&&left<=0){beep();
+      if(st.phase==='work'){addFocus(st.work,st.label);srvCall(x=>x.focus(st.work));confetti();const m=`${tr('Focus session done')} · +${st.work*2} XP`;flash(m);try{if(document.hidden&&Notification.permission==='granted')new Notification('Studymatch',{body:m})}catch(e){}
+        save({...st,phase:'break',end:0,left:st.brk*60})}
+      else{flash(tr('Break is over. Ready for the next round?'));save({...st,phase:'work',end:0,left:st.work*60})}}},[left,running]);
+  useEffect(()=>{const base='Studymatch';document.title=running?`${fmt(left)} · ${st.phase==='work'?tr('Focus'):tr('Break')}`:base;return()=>{document.title=base}},[left,running,st.phase]);
+  const start=()=>{if(st.phase==='work'&&left===st.work*60)srvCall(x=>x.start('focus',''));save({...st,end:Date.now()+left*1000})};
+  const pause=()=>save({...st,end:0,left});
+  const reset=()=>save({...st,end:0,phase:'work',left:st.work*60});
+  const preset=(w,b)=>save({...st,work:w,brk:b,phase:'work',end:0,left:w*60});
+  const R=26,C=2*Math.PI*R,prog=total?1-left/total:0;
+  return <>
+    <button onClick={()=>setOpen(!open)} aria-label={tr('Focus timer')} className={`${hide?'max-lg:hidden ':''}fixed right-4 bottom-24 lg:bottom-6 z-40 flex items-center gap-2 rounded-full shadow-xl border transition-all active:scale-95 ${running?'bg-violet-600 text-white border-violet-600 pl-2 pr-4 py-2':'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/15 p-3 hover:border-violet-400'}`}>
+      {running?<><svg viewBox="0 0 60 60" className="w-8 h-8 -rotate-90"><circle cx="30" cy="30" r={R} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="6"/><circle cx="30" cy="30" r={R} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-prog)}/></svg><b className="tabular-nums text-sm">{fmt(left)}</b></>:<I n="clock" c="w-5 h-5 text-violet-600"/>}
+    </button>
+    {open&&<div className="pop fixed right-4 bottom-40 lg:bottom-24 z-50 w-[19rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-2xl p-5">
+      <div className="flex items-center justify-between"><b className="font-display">{tr('Focus timer')}</b><button onClick={()=>setOpen(false)} className="p-1 text-slate-400"><I n="x" c="w-4 h-4"/></button></div>
+      <div className="relative w-44 h-44 mx-auto my-4"><svg viewBox="0 0 60 60" className="w-full h-full -rotate-90"><circle cx="30" cy="30" r={R} fill="none" className="stroke-slate-100 dark:stroke-white/10" strokeWidth="3.5"/><circle cx="30" cy="30" r={R} fill="none" className={st.phase==='work'?'stroke-violet-600':'stroke-emerald-500'} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-prog)} style={{transition:'stroke-dashoffset .5s linear'}}/></svg>
+        <div className="absolute inset-0 grid place-items-center text-center"><div><div className="font-display text-4xl tabular-nums">{fmt(left)}</div><div className={`text-xs font-semibold mt-1 ${st.phase==='work'?'text-violet-600 dark:text-violet-300':'text-emerald-600 dark:text-emerald-300'}`}>{st.phase==='work'?tr('Focus'):tr('Break')}</div></div></div></div>
+      <input className={inp+' mb-3'} placeholder={tr('What are you working on?')} value={st.label} onChange={e=>save({...st,label:e.target.value})}/>
+      <div className="grid grid-cols-3 gap-1.5 mb-3">{PRESETS.map(([w,b])=><button key={w} onClick={()=>preset(w,b)} disabled={running} className={`rounded-lg py-1.5 text-xs font-semibold border transition disabled:opacity-40 ${st.work===w?'border-violet-600 text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/10':'border-slate-200 dark:border-white/10 text-slate-500'}`}>{w}/{b}</button>)}</div>
+      <div className="flex gap-2">{running?<button className={prim+' flex-1'} onClick={pause}><I n="pause" c="w-4 h-4"/>{tr('Pause')}</button>:<button className={prim+' flex-1'} onClick={start}><I n="play" c="w-4 h-4"/>{left<total?tr('Resume'):tr('Start')}</button>}<button className={ghost} onClick={reset} aria-label={tr('Reset')}><I n="reset" c="w-4 h-4"/></button></div>
+      <p className="text-[11px] text-slate-500 mt-3">{tr('Each focus minute gives 2 XP. Sessions are saved in this browser.')}</p>
+    </div>}
+  </>;
+}
+
+// ---- small pieces for the dashboard ----
+const Kpi=({ic,label,v,sub,onClick,tone='violet'})=><button onClick={onClick} className={`${card} p-4 text-left up group`}><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500">{tr(label)}</span><span className={`w-8 h-8 rounded-lg grid place-items-center ${tone==='orange'?'bg-orange-50 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300':tone==='green'?'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300':'bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300'}`}><I n={ic} c="w-4 h-4"/></span></div><div className="font-display text-3xl mt-2 tabular-nums">{v}</div><div className="text-xs text-slate-500 mt-0.5 truncate">{sub}</div></button>;
+
+function Constellation({me,friends,onInvite}){
+  const fl=PEOPLE.filter(p=>friends.has(p.id)).slice(0,8);
+  const W=260,c=W/2;const pos=fl.map((p,i)=>{const ring=i<4?78:112,a=(i/(i<4?Math.min(4,fl.length):Math.max(1,fl.length-4)))*2*Math.PI+(i<4?-.6:.2);return {p,x:c+ring*Math.cos(a),y:c+ring*Math.sin(a)}});
+  return <div className="relative w-full max-w-[260px] aspect-square mx-auto">
+    <svg viewBox={`0 0 ${W} ${W}`} className="absolute inset-0 w-full h-full">
+      <circle cx={c} cy={c} r="78" fill="none" className="stroke-violet-200 dark:stroke-violet-500/25" strokeDasharray="3 5"/><circle cx={c} cy={c} r="112" fill="none" className="stroke-violet-100 dark:stroke-violet-500/15" strokeDasharray="3 6"/>
+      {pos.map(({p,x,y})=><line key={p.id} x1={c} y1={c} x2={x} y2={y} className="stroke-violet-300 dark:stroke-violet-400/40" strokeWidth="1.2"/>)}
+    </svg>
+    <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{left:'50%',top:'50%'}}><Av p={{name:me.name||'You',hue:265,photo:me.photo}} s="w-16 h-16 ring-4 ring-white dark:ring-slate-900 text-lg"/></div>
+    {pos.map(({p,x,y},i)=><div key={p.id} title={p.name} className="absolute -translate-x-1/2 -translate-y-1/2 orbit" style={{left:`${x/W*100}%`,top:`${y/W*100}%`,animationDelay:`${i*.4}s`}}><Av p={p} s="w-10 h-10 ring-2 ring-white dark:ring-slate-900 text-xs"/></div>)}
+    {!fl.length&&[0,1,2,3].map(i=>{const a=i*Math.PI/2-.6,x=c+78*Math.cos(a),y=c+78*Math.sin(a);return <button key={i} onClick={onInvite} className="absolute -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-2xl border-2 border-dashed border-violet-300 dark:border-violet-500/40 text-violet-500 grid place-items-center hover:bg-violet-50 dark:hover:bg-violet-500/10" style={{left:`${x/W*100}%`,top:`${y/W*100}%`}} aria-label={tr('Invite')}><I n="plus" c="w-4 h-4"/></button>})}
+  </div>;
+}
+
+function Heatmap({byDay}){
+  const weeks=17,today=new Date();const start=new Date(today);start.setDate(start.getDate()-((today.getDay()+6)%7)-(weeks-1)*7);
+  const cols=Array.from({length:weeks},(_,w)=>Array.from({length:7},(_,d)=>{const x=new Date(start);x.setDate(start.getDate()+w*7+d);return x}));
+  const lvl=m=>!m?'bg-slate-100 dark:bg-white/5':m<25?'bg-violet-200 dark:bg-violet-900':m<60?'bg-violet-400 dark:bg-violet-700':m<120?'bg-violet-600 dark:bg-violet-500':'bg-violet-800 dark:bg-violet-300';
+  return <div className="overflow-x-auto"><div className="flex gap-[3px] w-max">{cols.map((c,i)=><div key={i} className="flex flex-col gap-[3px]">{c.map(d=>{const k=iso(d),m=byDay[k]||0,fut=d>today;return <span key={k} title={`${k}: ${m} ${tr('min')}`} className={`w-3 h-3 rounded-[3px] ${fut?'opacity-0':lvl(m)}`}/>})}</div>)}</div>
+    <div className="flex items-center gap-1 mt-2 text-[11px] text-slate-500">{tr('Less')}{['bg-slate-100 dark:bg-white/5','bg-violet-200 dark:bg-violet-900','bg-violet-400 dark:bg-violet-700','bg-violet-600 dark:bg-violet-500','bg-violet-800 dark:bg-violet-300'].map(x=><span key={x} className={`w-3 h-3 rounded-[3px] ${x}`}/>)}{tr('More')}</div></div>;
+}
+
+const EXAMS=['IELTS','SAT','TOEFL','DTM','Duolingo English Test','GMAT','GRE','CEFR'];
+function ExamCountdown(){
+  const [ex,setEx]=useState(()=>lsGet('sm-exam',null)),[edit,setEdit]=useState(false),[f,setF]=useState(()=>ex||{name:'IELTS',date:''});
+  const days=ex&&ex.date?Math.ceil((new Date(ex.date+'T09:00')-Date.now())/864e5):null;
+  if(!ex||edit)return <div className={`${card} p-5 up`}><h3 className="font-semibold flex items-center gap-2"><I n="target" c="w-4 h-4 text-violet-600"/>{tr('Exam countdown')}</h3><p className="text-sm text-slate-500 mt-1 mb-3">{tr('Pick your next exam and see how many days are left.')}</p>
+    <div className="space-y-2"><input list="sm-exams" className={inp} value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="IELTS"/><datalist id="sm-exams">{EXAMS.map(x=><option key={x} value={x}/>)}</datalist><input type="date" className={inp} value={f.date} onChange={e=>setF({...f,date:e.target.value})}/>
+      <div className="flex gap-2"><button className={prim+' flex-1'} disabled={!f.name.trim()||!f.date} onClick={()=>{const v={name:f.name.trim(),date:f.date};lsSet('sm-exam',v);setEx(v);setEdit(false)}}>{tr('Save')}</button>{ex&&<button className={ghost} onClick={()=>setEdit(false)}>{tr('Cancel')}</button>}</div></div></div>;
+  const weeks=Math.max(0,Math.floor(days/7));
+  return <div className="rounded-2xl p-5 up bg-violet-600 text-white relative overflow-hidden"><svg className="absolute -right-8 -bottom-8 w-40 h-40 opacity-15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" dangerouslySetInnerHTML={{__html:P.target}}/>
+    <div className="flex items-start justify-between relative"><div><p className="text-xs font-medium text-violet-100">{tr('Exam countdown')}</p><h3 className="font-display text-xl mt-0.5">{ex.name}</h3></div><button onClick={()=>{setF(ex);setEdit(true)}} className="text-xs underline text-violet-100">{tr('Change')}</button></div>
+    <div className="relative mt-4 flex items-end gap-2"><span className="font-display text-6xl leading-none tabular-nums">{days<0?0:days}</span><span className="pb-1.5 text-violet-100">{tr('days left')}</span></div>
+    <p className="relative text-xs text-violet-100 mt-2">{days<0?tr('This date has passed. Set your next exam.'):days===0?tr('It is today. You have got this!'):`≈ ${weeks} ${tr('weeks')} · ${fd(new Date(ex.date+'T12:00'),{day:'numeric',month:'long',year:'numeric'})}`}</p></div>;
+}
+
+const TIPS=[
+  ['Study in 25-minute blocks with short breaks. Your brain remembers more when it gets rest.','Учитесь блоками по 25 минут с короткими перерывами. Мозг запоминает больше, когда отдыхает.','25 daqiqalik bloklarda, qisqa tanaffuslar bilan o‘qing. Dam olgan miya ko‘proq eslab qoladi.'],
+  ['Explain a topic to a friend. If you can teach it, you know it.','Объясните тему другу. Если можете научить, значит, знаете.','Mavzuni do‘stingizga tushuntiring. O‘rgata olsangiz, demak bilasiz.'],
+  ['Test yourself before you feel ready. Recall beats rereading.','Проверяйте себя раньше, чем почувствуете готовность. Вспоминание лучше перечитывания.','Tayyor bo‘lishingizni kutmay o‘zingizni sinang. Eslash qayta o‘qishdan samaraliroq.'],
+  ['Write every deadline down today. Tomorrow you will thank yourself.','Запишите все дедлайны сегодня. Завтра скажете себе спасибо.','Barcha muddatlarni bugun yozib qo‘ying. Ertaga o‘zingizga rahmat aytasiz.'],
+  ['Review new words after one day, three days and one week.','Повторяйте новые слова через день, три дня и неделю.','Yangi so‘zlarni bir kun, uch kun va bir haftadan keyin takrorlang.'],
+  ['Put your phone in another room during a focus session.','Во время фокус-сессии оставьте телефон в другой комнате.','Fokus vaqtida telefoningizni boshqa xonada qoldiring.'],
+  ['Sleep is part of studying. Memories settle while you rest.','Сон — часть учёбы. Память закрепляется, пока вы отдыхаете.','Uyqu ham o‘qishning bir qismi. Xotira dam olayotganda mustahkamlanadi.'],
+  ['Start an essay with a messy draft. Editing is easier than a blank page.','Начинайте эссе с черновика. Редактировать проще, чем смотреть на пустой лист.','Esseni qoralamadan boshlang. Tahrirlash bo‘sh sahifadan osonroq.'],
+];
+
+function Dashboard({me,myId,joined,friends,all,sess,deadlines,received,connect,accept,openChat,setTab,invite,openTimer,seen}){
+  const focus=useFocus();
+  const pr=useProgress({joined,friends,all,myId,sess,deadlines,focus});
+  const byDay=minutesByDay(focus);
+  const today=iso(new Date());const h=new Date().getHours();
+  const greet=h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const week=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return {k:iso(d),d,m:byDay[iso(d)]||0}});
+  const weekMin=week.reduce((a,x)=>a+x.m,0),maxM=Math.max(30,...week.map(x=>x.m));
+  const [goal,setGoal]=useState(()=>+lsGet('sm-goal',60)||60);
+  const todayMin=byDay[today]||0,gp=Math.min(1,todayMin/goal);
+  const unreadMsgs=all.filter(m=>m.to===myId&&m.ts>seen).length;
+  const in7=iso(new Date(Date.now()+7*864e5));
+  const up=[...sess.filter(s=>s.status!=='declined'&&s.date>=today).map(s=>({k:'s'+s.id,date:s.date,time:s.time,title:s.title,sub:`${tr('With')} ${pname(s.from===myId?s.to:s.from)}`,kind:'session',st:s.status})),
+    ...deadlines.filter(d=>!d.done&&d.date>=today).map(d=>({k:'d'+d.id,date:d.date,time:'',title:d.title,sub:tr('Deadline'),kind:'deadline'}))].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const soon=up.filter(x=>x.date<=in7).length;
+  const overdue=deadlines.filter(d=>!d.done&&d.date<today).length;
+  const best=PEOPLE.filter(p=>p.id!==myId&&!friends.has(p.id)).map(p=>({p,s:matchScore(me,p)})).sort((a,b)=>b.s-a.s).slice(0,3);
+  const tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
+  const unlocked=pr.badges.filter(b=>b.ok).length;
+  const prevLvl=useRef(null);useEffect(()=>{const k='sm-level';const old=+lsGet(k,0);if(old&&pr.level>old){confetti()}lsSet(k,pr.level);prevLvl.current=pr.level},[pr.level]);
+  const rel=d=>{const n=Math.round((new Date(d+'T12:00')-new Date(today+'T12:00'))/864e5);return n===0?tr('Today'):n===1?tr('Tomorrow'):`${tr('in')} ${n} ${tr('days')}`};
+  const R=34,C=2*Math.PI*R;
+  return <div className="space-y-5">
+    {/* hero */}
+    <section className={`${card} hover:border-slate-200 dark:hover:border-white/10 p-6 sm:p-8 up grid md:grid-cols-[1fr_260px] gap-6 items-center overflow-hidden relative`}>
+      <div aria-hidden className="absolute inset-0 dots opacity-60 pointer-events-none"/>
+      <div className="relative">
+        <p className="text-sm text-slate-500">{fd(new Date(),{weekday:'long',day:'numeric',month:'long'})}</p>
+        <h1 className="text-3xl sm:text-4xl mt-1 leading-tight">{tr(greet)}{me.name?`, ${me.name.split(' ')[0]}`:''}</h1>
+        <p className="text-slate-600 dark:text-slate-300 mt-2 max-w-md">{overdue?`${overdue} ${tr('overdue deadlines need your attention.')}`:soon?`${soon} ${tr('things are coming up this week. You are on it.')}`:tr('A clear week ahead. A good time to start a focus session.')}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-3"><span className="w-12 h-12 rounded-2xl bg-violet-600 text-white grid place-items-center font-display text-lg shadow-lg shadow-violet-600/30">{pr.level}</span><div className="w-44"><div className="flex justify-between text-xs"><b>{tr('Level')} {pr.level}</b><span className="text-slate-500 tabular-nums">{pr.xp} XP</span></div><div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 mt-1.5 overflow-hidden"><div className="h-full rounded-full bg-violet-600 transition-all duration-700" style={{width:pr.pct+'%'}}/></div><p className="text-[11px] text-slate-500 mt-1">{pr.toNext} XP {tr('to next level')}</p></div></div>
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-300"><I n="flame" c={`w-5 h-5 ${pr.streak?'flicker':''}`}/><b className="tabular-nums">{pr.streak}</b><span className="text-xs">{tr('day streak')}</span></div>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2"><button className={prim} onClick={openTimer}><I n="play" c="w-4 h-4"/>{tr('Start focus')}</button><button className={ghost} onClick={()=>setTab('discover')}><I n="search" c="w-4 h-4"/>{tr('Find a partner')}</button><button className={ghost} onClick={()=>setTab('calendar')}><I n="calendar" c="w-4 h-4"/>{tr('Plan my week')}</button></div>
+      </div>
+      <div className="relative"><Constellation me={me} friends={friends} onInvite={invite}/><p className="text-center text-xs text-slate-500 mt-2">{friends.size?`${tr('Your study network')} · ${friends.size}`:tr('Your study network is waiting. Invite friends.')}</p></div>
+    </section>
+
+    {/* KPIs */}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <Kpi ic="users" label="Connections" v={friends.size} sub={received.size?`${received.size} ${tr('requests waiting')}`:`${PEOPLE.length} ${tr('students in the community')}`} onClick={()=>setTab('discover')}/>
+      <Kpi ic="msg" label="New messages" v={unreadMsgs} sub={`${pr.sentMsgs} ${tr('sent in total')}`} onClick={()=>setTab('messages')}/>
+      <Kpi ic="clock" label="Focus this week" v={<>{weekMin}<span className="text-base text-slate-400 font-sans font-medium"> {tr('min')}</span></>} sub={`${pr.focusMin} ${tr('min in total')}`} onClick={openTimer} tone="green"/>
+      <Kpi ic="calendar" label="Next 7 days" v={soon} sub={overdue?`${overdue} ${tr('overdue')}`:tr('sessions and deadlines')} onClick={()=>setTab('calendar')} tone="orange"/>
+    </div>
+
+    <div className="grid lg:grid-cols-[1fr_340px] gap-5">
+      {/* focus analytics */}
+      <section className={`${card} p-5 up`}>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold">{tr('Focus time')}</h3><p className="text-sm text-slate-500">{tr('Minutes of focus per day, last 7 days')}</p></div>
+          <div className="flex items-center gap-3"><svg viewBox="0 0 80 80" className="w-16 h-16 -rotate-90"><circle cx="40" cy="40" r={R} fill="none" className="stroke-slate-100 dark:stroke-white/10" strokeWidth="8"/><circle cx="40" cy="40" r={R} fill="none" className="stroke-emerald-500" strokeWidth="8" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-gp)} style={{transition:'stroke-dashoffset .7s ease'}}/></svg><div className="text-sm"><b className="tabular-nums">{todayMin}/{goal}</b> {tr('min')}<br/><span className="text-xs text-slate-500">{tr('Daily goal')}: </span><select value={goal} onChange={e=>{setGoal(+e.target.value);lsSet('sm-goal',+e.target.value)}} className="text-xs bg-transparent text-violet-600 font-semibold outline-none">{[30,60,90,120,180,240].map(x=><option key={x} value={x}>{x}</option>)}</select></div></div></div>
+        <div className="mt-5 h-44 flex items-end gap-2 sm:gap-4">{week.map(x=><div key={x.k} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group"><span className="text-[11px] tabular-nums text-slate-500 opacity-0 group-hover:opacity-100 transition">{x.m}</span><div className={`w-full max-w-[44px] rounded-t-lg transition-all duration-700 ${x.k===today?'bg-violet-600':'bg-violet-200 dark:bg-violet-500/30'}`} style={{height:`${Math.max(4,x.m/maxM*100)}%`}}/><span className={`text-xs capitalize ${x.k===today?'font-bold text-violet-600 dark:text-violet-300':'text-slate-500'}`}>{fd(x.d,{weekday:'short'})}</span></div>)}</div>
+        <div className="mt-6 pt-5 border-t border-slate-100 dark:border-white/5"><p className="text-sm font-medium mb-3">{tr('Activity, last 4 months')}</p><Heatmap byDay={byDay}/></div>
+      </section>
+
+      {/* next up */}
+      <section className={`${card} p-5 up flex flex-col`}>
+        <div className="flex items-center justify-between mb-3"><h3 className="font-semibold">{tr('Next up')}</h3><button className="text-xs text-violet-600 underline" onClick={()=>setTab('calendar')}>{tr('Calendar')}</button></div>
+        {!up.length?<div className="flex-1 grid place-items-center text-center py-8"><div><span className="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-white/5 grid place-items-center text-slate-400"><I n="calendar"/></span><p className="text-sm text-slate-500 mt-3 max-w-[14rem]">{tr('Nothing planned. Add a deadline or book a session with a friend.')}</p><button className={ghost+' mt-3 !py-2'} onClick={()=>setTab('calendar')}><I n="plus" c="w-4 h-4"/>{tr('Add deadline')}</button></div></div>
+        :<ol className="relative border-l-2 border-slate-100 dark:border-white/10 ml-2 space-y-4">{up.slice(0,6).map(x=><li key={x.k} className="pl-4 relative"><span className={`absolute -left-[7px] top-1.5 w-3 h-3 rounded-full ring-4 ring-white dark:ring-slate-900 ${x.kind==='deadline'?'bg-orange-500':'bg-violet-600'}`}/><div className="flex justify-between gap-2 text-xs"><span className="font-semibold text-slate-500">{rel(x.date)}{x.time&&` · ${x.time}`}</span>{x.st==='pending'&&<span className="text-amber-600">{tr('Waiting for reply')}</span>}</div><p className="text-sm font-medium truncate">{x.title}</p><p className="text-xs text-slate-500 truncate">{x.sub}</p></li>)}</ol>}
+      </section>
+    </div>
+
+    <div className="grid lg:grid-cols-[1fr_340px] gap-5">
+      {/* best matches */}
+      <section className={`${card} p-5 up`}>
+        <div className="flex items-center justify-between mb-4"><div><h3 className="font-semibold">{tr('Best matches for you')}</h3><p className="text-sm text-slate-500">{tr('Based on your major, skills, goals and age.')}</p></div><button className="text-xs text-violet-600 underline shrink-0" onClick={()=>setTab('discover')}>{tr('See all')}</button></div>
+        {!joined?<div className="rounded-xl bg-slate-50 dark:bg-white/5 p-5 text-sm text-slate-500 flex flex-wrap items-center justify-between gap-3"><span>{tr('Create your profile to see who fits you best.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>
+        :!best.length?<div className="rounded-xl bg-slate-50 dark:bg-white/5 p-5 text-sm text-slate-500 flex flex-wrap items-center justify-between gap-3"><span>{friends.size?tr('You are connected with everyone here. Invite more students.'):tr('No other students yet. Invite your classmates.')}</span><button className={prim+' !py-2'} onClick={invite}><I n="plus" c="w-4 h-4"/>{tr('Invite')}</button></div>
+        :<div className="grid sm:grid-cols-3 gap-3">{best.map(({p,s})=><div key={p.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-4 flex flex-col"><div className="flex items-center justify-between"><Av p={p} s="w-11 h-11"/><MatchPill v={s}/></div><b className="mt-3 truncate">{p.name}</b><span className="text-xs text-slate-500 truncate">{mj(p.major)}</span><div className="flex flex-wrap gap-1 mt-2 mb-3">{(p.skills||[]).slice(0,2).map(k=><Chip key={k}>{k}</Chip>)}</div>
+          <div className="mt-auto">{received.has(p.id)?<button className={prim+' w-full !py-2'} onClick={()=>accept(received.get(p.id),'accepted')}>{tr('Accept')}</button>:<button className={prim+' w-full !py-2'} onClick={()=>connect(p.id)}><I n="plus" c="w-4 h-4"/>{tr('Connect')}</button>}</div></div>)}</div>}
+      </section>
+      <ExamCountdown/>
+    </div>
+
+    <div className="grid lg:grid-cols-[1fr_340px] gap-5">
+      {/* badges */}
+      <section className={`${card} p-5 up`}>
+        <div className="flex items-center justify-between mb-4"><h3 className="font-semibold flex items-center gap-2"><I n="trophy" c="w-4 h-4 text-amber-500"/>{tr('Badges')}</h3><span className="text-xs text-slate-500 tabular-nums">{unlocked}/{pr.badges.length}</span></div>
+        <div className="grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-7 gap-3">{pr.badges.map(b=><div key={b.id} title={tr(b.dsc)} className={`rounded-xl p-3 text-center border transition ${b.ok?'border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10':'border-slate-200 dark:border-white/10 opacity-50 grayscale'}`}><span className={`w-10 h-10 mx-auto rounded-full grid place-items-center ${b.ok?'bg-amber-400 text-white shadow-md shadow-amber-400/40':'bg-slate-200 dark:bg-white/10 text-slate-400'}`}><I n={b.ic} c="w-5 h-5"/></span><p className="text-[11px] font-semibold mt-2 leading-tight">{tr(b.t)}</p><p className="text-[10px] text-slate-500 mt-0.5 leading-tight hidden sm:block">{tr(b.dsc)}</p></div>)}</div>
+      </section>
+      <section className={`${card} p-5 up flex flex-col`}><h3 className="font-semibold flex items-center gap-2"><I n="bulb" c="w-4 h-4 text-amber-500"/>{tr('Tip of the day')}</h3><p className="mt-3 text-lg leading-snug font-display !font-semibold flex-1">{L3({en:tip[0],ru:tip[1],uz:tip[2]})}</p>
+        <div className="mt-4 grid grid-cols-2 gap-2"><button className={ghost+' !py-2 text-xs'} onClick={()=>setTab('materials')}><I n="book" c="w-4 h-4"/>{tr('Materials')}</button><button className={ghost+' !py-2 text-xs'} onClick={()=>setTab('institutions')}><I n="building" c="w-4 h-4"/>{tr('Universities')}</button></div></section>
+    </div>
+  </div>;
+}
+
+// ---- command palette (Ctrl/⌘ + K) ----
+function Palette({open,setOpen,items}){
+  const [q,setQ]=useState(''),[i,setI]=useState(0),ref=useRef(null);
+  useEffect(()=>{if(open){setQ('');setI(0);setTimeout(()=>ref.current&&ref.current.focus(),20)}},[open]);
+  if(!open)return null;
+  const list=items.filter(x=>(x.label+' '+(x.kw||'')).toLowerCase().includes(q.toLowerCase())).slice(0,9);
+  const run=x=>{setOpen(false);x&&x.run()};
+  return <div className="fixed inset-0 z-[65] bg-slate-950/50 backdrop-blur-sm grid items-start justify-items-center pt-[12vh] px-4" onClick={()=>setOpen(false)}>
+    <div className="pop w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden" onClick={e=>e.stopPropagation()}>
+      <div className="flex items-center gap-2 px-4 border-b border-slate-200 dark:border-white/10"><I n="search" c="w-4 h-4 text-slate-400"/><input ref={ref} value={q} onChange={e=>{setQ(e.target.value);setI(0)}} onKeyDown={e=>{if(e.key==='ArrowDown'){e.preventDefault();setI(Math.min(i+1,list.length-1))}else if(e.key==='ArrowUp'){e.preventDefault();setI(Math.max(i-1,0))}else if(e.key==='Enter')run(list[i]);else if(e.key==='Escape')setOpen(false)}} placeholder={tr('Type a command or a page…')} className="flex-1 py-4 bg-transparent outline-none text-base"/><kbd className="text-[10px] text-slate-400 border border-slate-200 dark:border-white/15 rounded px-1.5 py-0.5">Esc</kbd></div>
+      <ul className="max-h-[50vh] overflow-y-auto p-2">{list.map((x,k)=><li key={x.id}><button onMouseEnter={()=>setI(k)} onClick={()=>run(x)} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left ${k===i?'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200':''}`}><I n={x.ic} c="w-4 h-4 shrink-0"/><span className="flex-1 truncate">{x.label}</span>{x.hint&&<span className="text-xs text-slate-400">{x.hint}</span>}</button></li>)}
+        {!list.length&&<li className="p-6 text-center text-sm text-slate-500">{tr('Nothing found.')}</li>}</ul>
+    </div></div>;
 }
 
 function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop}){
@@ -840,15 +1535,18 @@ function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop}){
 
 function App(){
   const LINK=location.href.split('#')[0]+'#join';
-  const [lang,setLangS]=useState(LANG),[dark,setDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches),[tab,setTab]=useState(()=>location.hash==='#join'?'profile':'discover');
+  const [lang,setLangS]=useState(LANG),[dark,setDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches),[tab,setTab]=useState(()=>location.hash==='#join'?'profile':'dashboard');
+  const [timerOpen,setTimerOpen]=useState(false),[palOpen,setPalOpen]=useState(false),[profTab,setProfTab]=useState('info'),[srvTok,setSrvTok]=useState(null);
+  SRV.set=setSrvTok;
   const [me,setMe]=useState({name:'',age:'',major:'',inst:'',skills:'',goal:'',mode:'both',type:'University',target:''}),[joined,setJoined]=useState(false);
   const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[people,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
   const [authApi,setAuthApi]=useState(null),[auth,setAuth]=useState(undefined),[tests,setTests]=useState([]),[uinfoArr,setUinfoArr]=useState([]),[admin,setAdmin]=useState(()=>location.hash==='#admin'),[landing,setLanding]=useState(true),[active,setActive]=useState(null),[inv,setInv]=useState(false),[toast,setToast]=useState(''),[cmd,setCmd]=useState(null),[nOpen,setNOpen]=useState(false),[seen,setSeen]=useState(0),[mf,setMf]=useState('');
   PEOPLE=people;
   const setLang=l=>{setLang0(l);setLangS(l)};
   useEffect(()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.lang=lang},[dark,lang]);
-  useEffect(()=>{let off=[];(async()=>{try{if(!window.claude)return;const u=await claude.use('user'),d=await claude.use('db');const id=u?await u.id():'local';setMyId(id);if(!d)return;setDb(d);try{setRt(await claude.use('rt'))}catch(e){}
-    try{const a=await claude.use('auth');if(a){setAuthApi(a);setAuth(await a.user())}else setAuth(false)}catch(e){setAuth(false)}
+  useEffect(()=>{let off=[];(async()=>{try{if(!window.smApi)return;const u=await smApi.use('user'),d=await smApi.use('db');const id=u?await u.id():'local';setMyId(id);if(!d)return;setDb(d);try{setRt(await smApi.use('rt'))}catch(e){}
+    try{const tk=await smApi.use('tokens');if(tk){setSrvTok(await tk.balance());SRV.api=tk}}catch(e){console.warn('Server tokens are off (sign in, and run supabase-tokens.sql if missing):',e&&e.message)}
+    try{const a=await smApi.use('auth');if(a){setAuthApi(a);setAuth(await a.user())}else setAuth(false)}catch(e){setAuth(false)}
     const sub=(p,f)=>off.push(d.collection(p).onSnapshot(s=>f(s.docs.map(x=>({id:x.id,...x.data()})))));
     sub('members',a=>{setPeople(a.filter(p=>p.id!==id));const mine=a.find(p=>p.id===id);if(mine){setMe(m=>({...m,...mine,skills:(mine.skills||[]).join(', ')}));setJoined(true)}});
     sub('msgs',setAll);sub('data/users/'+id,setPriv);sub('requests',setReqs);sub('sessions',setSess);sub('materials',setMats);sub('essays',setEss);sub('tests',setTests);sub('uni_info',setUinfoArr);}catch(e){}})();return()=>off.forEach(f=>typeof f==='function'&&f())},[]);
@@ -858,7 +1556,7 @@ function App(){
   const need=()=>{flash(tr('Open the shared link while signed in to join the community.'));return false};
   const clean=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined));
   const saveMe=async f=>{setMe(f);if(!db)return need();
-    try{await db.collection('members').doc(myId).set({name:f.name||'Student',age:+f.age||18,major:(f.major||'').trim()||'—',inst:f.type==='School'?'—':(f.inst||'—'),target:f.target||'',type:f.type||'University',skills:f.skills.split(',').map(s=>s.trim()).filter(Boolean),goal:f.goal||'',mode:f.mode||'both',photo:f.photo||'',hue:[...myId].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360});setJoined(true);return true}catch(e){flash(tr('Could not save profile.'));return false}};
+    try{await db.collection('members').doc(myId).set({name:f.name||'Student',age:+f.age||18,major:(f.major||'').trim()||'—',inst:f.type==='School'?'—':(f.inst||'—'),target:f.target||'',type:f.type||'University',skills:f.skills.split(',').map(s=>s.trim()).filter(Boolean),goal:f.goal||'',mode:f.mode||'both',photo:f.photo||'',look:f.look?{...lookOf(f)}:undefined,hue:[...myId].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360});setJoined(true);return true}catch(e){flash(tr('Could not save profile.'));return false}};
   const send=(to,t,extra={})=>{if(!db){need();return Promise.reject(new Error('not signed in'))}return db.collection('msgs').add(clean({from:myId,to,t,ts:Date.now(),...extra}))};
   const saved=priv.filter(x=>!x.deadline),deadlines=priv.filter(x=>x.deadline);
   const saveItem=(t,extra={})=>{if(!db){need();return Promise.reject(new Error('not signed in'))}return db.collection('data/users/'+myId).add(clean({t:t||'',ts:Date.now(),...extra}))};
@@ -868,6 +1566,9 @@ function App(){
   const delDeadline=d=>db.collection('data/users/'+myId).doc(d.id).delete().catch(()=>{});
   // connections
   const friends=new Set(reqs.filter(r=>r.status==='accepted').map(r=>r.from===myId?r.to:r.from));
+  const focusA=useFocus(),prA=useProgress({joined,friends,all,myId,sess,deadlines,focus:focusA}),tok=useTokens({joined,friends,all,myId,focus:focusA,srv:srvTok});
+  const reqsAcc=reqs.filter(r=>r.status==='accepted').length,myMsgs=all.filter(m=>m.from===myId).length;
+  useEffect(()=>{if(!SRV.api)return;const t=setTimeout(()=>srvCall(x=>x.balance()),1200);return()=>clearTimeout(t)},[reqsAcc,myMsgs,joined]);
   const sent=new Set(reqs.filter(r=>r.status==='pending'&&r.from===myId).map(r=>r.to));
   const received=new Map(reqs.filter(r=>r.status==='pending'&&r.to===myId).map(r=>[r.from,r]));
   const connect=id=>{if(!db)return need();if(sent.has(id)||friends.has(id))return;db.collection('requests').add({from:myId,to:id,status:'pending',ts:Date.now()}).then(()=>flash(tr('Request sent'))).catch(()=>flash(tr('Could not send request.')))};
@@ -899,33 +1600,46 @@ function App(){
   const copy=()=>{try{navigator.clipboard.writeText(LINK).then(()=>flash(tr('Link copied')),()=>flash(tr('Select the link and copy it')))}catch(e){flash(tr('Select the link and copy it'))}};
   const uinfo=Object.fromEntries(uinfoArr.map(x=>[x.id,x]));
   const goAdmin=()=>{location.hash='admin';setAdmin(true)};
-  const nav=[['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['profile','Profile','user']];
+  const nav=[['dashboard','Dashboard','grid'],['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['profile','Profile','user']];
+  useEffect(()=>{const k=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalOpen(o=>!o)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
+  const palItems=[...nav.map(([k,l,ic])=>({id:'t'+k,ic,label:tr(l),hint:tr('Page'),run:()=>{setLanding(false);setTab(k)}})),
+    {id:'focus',ic:'clock',label:tr('Start focus'),kw:'pomodoro timer',run:()=>{setLanding(false);setTimerOpen(true)}},
+    {id:'theme',ic:dark?'sun':'moon',label:tr('Toggle theme'),kw:'dark light',run:()=>setDark(!dark)},
+    {id:'inv',ic:'plus',label:tr('Invite students'),run:()=>setInv(true)},
+    ...['en','ru','uz'].map(l=>({id:'l'+l,ic:'msg',label:{en:'English',ru:'Русский',uz:'O‘zbekcha'}[l],hint:tr('Language'),run:()=>setLang(l)})),
+    ...people.filter(p=>friends.has(p.id)).map(p=>({id:'c'+p.id,ic:'msg',label:`${tr('Message')}: ${p.name}`,run:()=>{setLanding(false);openChat(p.id)}})),
+    {id:'about',ic:'star',label:tr('About Studymatch'),run:()=>setLanding(true)}];
   if(admin)return <Admin db={db} people={people} mats={mats} ess={ess} tests={tests} uinfo={uinfo} onExit={()=>setAdmin(false)}/>;
-  if(landing)return <Landing onAdmin={goAdmin} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onEnter={t=>{setTab(t);setLanding(false)}}/>;
+  if(landing)return <><Landing onAdmin={goAdmin} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onEnter={t=>{setTab(t);setLanding(false)}}/><Palette open={palOpen} setOpen={setPalOpen} items={palItems}/></>;
   return <div className="min-h-screen" onClick={()=>nOpen&&togglePanel()}>
     <header style={{top:'env(safe-area-inset-top,0px)'}} className="sticky z-40 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-white/10"><div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div onClick={()=>setLanding(true)} className="cursor-pointer" title={tr('About Studymatch')}><Mark/></div>
-      <nav className="hidden lg:flex gap-0.5">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${tab===k?'bg-slate-200/70 dark:bg-white/10 text-slate-900 dark:text-white':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'}`}><I n={ic} c="w-4 h-4"/>{tr(l)}</button>)}</nav>
-      <div className="flex items-center gap-2"><LangSwitch lang={lang} set={setLang}/>
+      <nav className="hidden lg:flex gap-0.5 min-w-0">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} title={tr(l)} aria-label={tr(l)} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${tab===k?'bg-slate-200/70 dark:bg-white/10 text-slate-900 dark:text-white':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'}`}><I n={ic} c="w-4 h-4"/><span className={tab===k?'':'hidden 2xl:inline'}>{tr(l)}</span></button>)}</nav>
+      <div className="flex items-center gap-1.5 sm:gap-2"><button onClick={()=>setPalOpen(true)} className="hidden xl:flex items-center gap-2 pl-3 pr-2 py-2 rounded-lg whitespace-nowrap border border-slate-200 dark:border-white/15 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Search')}><I n="search" c="w-3.5 h-3.5"/><kbd className="font-sans text-[10px] border border-slate-200 dark:border-white/15 rounded px-1">Ctrl K</kbd></button><div className="hidden sm:block"><LangSwitch lang={lang} set={setLang}/></div><select aria-label={tr('Language')} value={lang} onChange={e=>setLang(e.target.value)} className="sm:hidden h-[38px] rounded-lg border border-slate-200 dark:border-white/15 bg-transparent dark:bg-slate-950 px-1.5 text-xs font-semibold"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select>
+        <TokenPill bal={tok.bal} onClick={()=>{setProfTab('tokens');setTab('profile')}}/>
         <div className="relative" onClick={e=>e.stopPropagation()}><button onClick={togglePanel} className="relative p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Notifications')}><I n="bell" c="w-4 h-4"/>{unread>0&&<span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-600 text-white text-[10px] font-semibold grid place-items-center">{unread}</span>}</button>
           {nOpen&&<NotifPanel items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/>}</div>
-        <button onClick={()=>setInv(true)} className={ghost+' !py-2 hidden sm:inline-flex'}><I n="plus" c="w-4 h-4"/>{tr('Invite')}</button>
+        <button onClick={()=>setInv(true)} className={ghost+' !py-2 hidden sm:inline-flex whitespace-nowrap'}><I n="plus" c="w-4 h-4"/>{tr('Invite')}</button>
         <button onClick={()=>setDark(!dark)} className="p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-4 h-4"/></button></div></div></header>
     <main className="max-w-6xl mx-auto px-4 py-8 pb-28 lg:pb-12" key={tab}>
+      {window.__SM_DEMO&&tab==='dashboard'&&<div className="mb-4 text-xs text-slate-500 flex items-center gap-2"><span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 font-bold">DEMO</span>{tr('Sample students, and your data stays in this browser.')}</div>}
       {!joined&&tab!=='profile'&&<div className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-violet-100 dark:bg-violet-500/15 text-violet-900 dark:text-violet-200 text-sm up"><span>{tr('Create your profile to appear in Discover and start chatting.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>}
-      {tab==='discover'&&<Discover myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
+      {tab==='dashboard'&&<Dashboard me={me} myId={myId} joined={joined} friends={friends} all={all} sess={sess} deadlines={deadlines} received={received} connect={connect} accept={answerReq} openChat={openChat} setTab={setTab} invite={()=>setInv(true)} openTimer={()=>setTimerOpen(true)} seen={seen}/>}
+      {tab==='discover'&&<Discover me={me} joined={joined} myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
       {tab==='majors'&&<Majors goMajor={m=>{setMf(m);setTab('discover')}}/>}
       {tab==='institutions'&&<Institutions uinfo={uinfo}/>}
       {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests}/>}
       {tab==='calendar'&&<Calendar myId={myId} friends={friends} deadlines={deadlines} sessions={sess} addDeadline={addDeadline} toggleDeadline={toggleDeadline} delDeadline={delDeadline} book={book} answer={answerSess} cancel={cancelSess} call={startCall}/>}
       {tab==='messages'&&<Messages conn={friends} active={active} setActive={setActive} msgs={all} send={send} myId={myId} saved={saved} saveItem={saveItem} delSaved={delSaved} flash={flash} startCall={startCall}/>}
-      {tab==='profile'&&(authApi&&auth===undefined?<p className="text-slate-500 py-10 text-center">…</p>:authApi&&(!auth||auth.anon)?<AuthCard api={authApi}/>:<><Head t={joined?'Your profile':'Join Studymatch'} s="Keep it fresh so the right people find you."/>{authApi&&auth&&<div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-500"><span>{tr('Signed in as')} {auth.email||auth.name}</span><button className="underline" onClick={async()=>{try{await authApi.signOut()}catch(e){}location.hash='';location.reload()}}>{tr('Sign out')}</button></div>}<Profile me={me} setMe={saveMe}/></>)}
+      {tab==='profile'&&(authApi&&auth===undefined?<p className="text-slate-500 py-10 text-center">…</p>:authApi&&(!auth||auth.anon)?<AuthCard api={authApi}/>:<><Head t={joined?'Your profile':'Join Studymatch'} s="Keep it fresh so the right people find you."/>{authApi&&auth&&<div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-500"><span>{tr('Signed in as')} {auth.email||auth.name}</span><button className="underline" onClick={async()=>{try{await authApi.signOut()}catch(e){}location.hash='';location.reload()}}>{tr('Sign out')}</button></div>}<Profile me={me} setMe={saveMe} pr={prA} tok={tok} flash={flash} tab={profTab} setTab={setProfTab} friends={friends.size}/></>)}
     </main>
     <footer className="max-w-6xl mx-auto px-4 pb-24 lg:pb-8 text-center"><button onClick={goAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></footer>
     {inv&&<Modal onClose={()=>setInv(false)}><h3 className="font-display text-xl">{tr('Invite students')}</h3><p className="text-sm text-slate-500 mt-1 mb-4">{tr('Share this link. Whoever opens it can create a profile and join Studymatch.')}</p><input readOnly className={inp} value={LINK} onFocus={e=>e.target.select()}/><button className={prim+' w-full mt-3'} onClick={copy}>{tr('Copy link')}</button></Modal>}
     {toast&&<div className="pop fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm max-w-[90vw]">{toast}</div>}
+    <FocusTimer open={timerOpen} setOpen={setTimerOpen} flash={flash} hide={tab==='messages'}/>
+    <Palette open={palOpen} setOpen={setPalOpen} items={palItems}/>
     <CallLayer rt={rt} myId={myId} meName={me.name||'Student'} cmd={cmd} flash={flash}/>
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-white/10 grid grid-cols-7" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium min-w-0 ${tab===k?'text-violet-600 dark:text-violet-300':'text-slate-500'}`}><I n={ic} c="w-5 h-5"/><span className="truncate max-w-full px-0.5">{tr(l)}</span></button>)}</nav>
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-white/10 grid grid-cols-8" style={{paddingBottom:'env(safe-area-inset-bottom,0px)'}}>{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium min-w-0 ${tab===k?'text-violet-600 dark:text-violet-300':'text-slate-500'}`}><I n={ic} c="w-5 h-5"/><span className="truncate max-w-full px-0.5">{tr(({dashboard:'Home',majors:'Fields',institutions:'Unis',materials:'Study',messages:'Chats'})[k]||l)}</span></button>)}</nav>
   </div>;
 }
 

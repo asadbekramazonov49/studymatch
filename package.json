@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "tokens:keys": "node scripts/gen-token-keys.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
