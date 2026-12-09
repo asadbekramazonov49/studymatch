@@ -788,7 +788,7 @@ function Messages({conn,active,setActive,msgs,send,myId,saved,saveItem,delSaved,
 }
 
 // ---- Tokens & Discord-style profile looks ----
-Object.assign(P,{screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/>',brush:'<path d="M9.06 11.9 17.5 3.5a2.12 2.12 0 0 1 3 3l-8.4 8.44"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'});
+Object.assign(P,{chevL:'<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/>',chevR:'<path d="m13 17 5-5-5-5M6 17l5-5-5-5"/>',screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/>',brush:'<path d="M9.06 11.9 17.5 3.5a2.12 2.12 0 0 1 3 3l-8.4 8.44"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'});
 const Coin=({c='w-4 h-4'})=><svg viewBox="0 0 24 24" className={c+' shrink-0'} aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#d97706"/><circle cx="12" cy="12" r="8.5" fill="#fbbf24"/><path d="M12 6.6l1.6 3.3 3.6.5-2.6 2.5.6 3.6L12 14.8l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#fffbeb"/></svg>;
 const earnSubs=new Set();
 const getEarn=()=>{const v=lsGet('sm-earn',null);return v&&v.tot?{days:[],log:[],...v}:{tot:{},log:[],days:[]}};
@@ -1519,9 +1519,9 @@ function Palette({open,setOpen,items}){
     </div></div>;
 }
 
-function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop}){
+function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop,pos='absolute right-0 top-12'}){
   const ic={request:'users',accepted:'check',msg:'msg',session:'calendar',sessionReply:'calendar',upload:'file',deadline:'bell'};
-  return <div className="absolute right-0 top-12 w-[22rem] max-w-[92vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xl pop z-50" onClick={e=>e.stopPropagation()}>
+  return <div className={`${pos} w-[22rem] max-w-[92vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xl pop z-50`} onClick={e=>e.stopPropagation()}>
     <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-white/10"><b>{tr('Notifications')}</b><button onClick={onClose} className="text-slate-400"><I n="x" c="w-4 h-4"/></button></div>
     {!items.length&&<p className="p-6 text-sm text-slate-500 text-center">{tr('You are all caught up.')}</p>}
     {items.map(n=><div key={n.k} className="flex gap-3 p-4 border-b border-slate-100 dark:border-white/5 last:border-0 text-sm"><span className={`mt-0.5 ${n.unread?'text-violet-600':'text-slate-400'}`}><I n={ic[n.type]} c="w-4 h-4"/></span>
@@ -1533,10 +1533,39 @@ function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop}){
   </div>;
 }
 
+// Desktop navigation: a collapsible sidebar on the left (phones keep the bottom bar).
+function Sidebar({nav,tab,setTab,c,setC,me,joined,tok,badges,dark,setDark,lang,setLang,onSearch,onInvite,onLogo,onTokens,unread,nOpen,togglePanel,panel}){
+  const row=(on,extra='')=>`group relative w-full flex items-center gap-3 rounded-xl text-sm transition ${c?'justify-center h-11':'px-3 h-10'} ${on?'bg-violet-50 text-violet-700 font-semibold dark:bg-violet-500/15 dark:text-violet-200':'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'} ${extra}`;
+  const Badge=({n,dot})=>n>0?(c?<span className="absolute top-1.5 right-2 w-2.5 h-2.5 rounded-full bg-violet-600 ring-2 ring-white dark:ring-slate-900"/>:<span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-violet-600 text-white text-[11px] font-bold grid place-items-center tabular-nums">{n>99?'99+':n}</span>):null;
+  return <aside className={`hidden lg:flex fixed z-40 top-3 bottom-3 left-3 flex-col rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-sm transition-[width] duration-200 ${c?'w-[76px]':'w-64'}`}>
+    <div className={`flex items-center h-16 shrink-0 ${c?'justify-center':'justify-between pl-5 pr-3'}`}>
+      {c?<button onClick={onLogo} title={tr('About Studymatch')} className="w-10 h-10 rounded-xl bg-violet-600 text-white font-display text-lg grid place-items-center">S</button>:<button onClick={onLogo} title={tr('About Studymatch')}><Mark/></button>}
+      {!c&&<button onClick={()=>setC(true)} className="w-8 h-8 rounded-lg grid place-items-center text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Collapse menu')} title={tr('Collapse menu')}><I n="chevL" c="w-4 h-4"/></button>}
+    </div>
+    {c&&<button onClick={()=>setC(false)} className="mx-auto mb-1 w-8 h-8 rounded-lg grid place-items-center text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Expand menu')} title={tr('Expand menu')}><I n="chevR" c="w-4 h-4"/></button>}
+    <div className="px-3 space-y-1 shrink-0">
+      <button onClick={onSearch} className={row(false)} title={tr('Search')}><I n="search" c="w-5 h-5 shrink-0"/>{!c&&<><span>{tr('Search')}</span><kbd className="ml-auto font-sans text-[10px] border border-slate-200 dark:border-white/15 rounded-md px-1.5 py-0.5 text-slate-500">Ctrl K</kbd></>}</button>
+      <div className="relative" onClick={e=>e.stopPropagation()}><button onClick={togglePanel} className={row(nOpen)} title={tr('Notifications')} aria-label={tr('Notifications')}><I n="bell" c="w-5 h-5 shrink-0"/>{!c&&<span>{tr('Notifications')}</span>}<Badge n={unread}/></button>{nOpen&&panel}</div>
+    </div>
+    <div className="mx-5 my-3 border-t border-slate-200 dark:border-white/10 shrink-0"/>
+    <nav className="flex-1 min-h-0 overflow-y-auto px-3 space-y-1">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} className={row(tab===k)} title={c?tr(l):undefined} aria-label={tr(l)} aria-current={tab===k?'page':undefined}><I n={ic} c="w-5 h-5 shrink-0"/>{!c&&<span className="truncate">{tr(l)}</span>}<Badge n={badges[k]||0}/></button>)}</nav>
+    <div className="shrink-0 p-3 space-y-2 border-t border-slate-200 dark:border-white/10">
+      {!c?<div className="flex items-center gap-2"><button onClick={onTokens} className="flex-1 flex items-center gap-2 h-10 px-3 rounded-xl bg-amber-50 dark:bg-amber-400/10 text-amber-800 dark:text-amber-200 text-sm font-bold tabular-nums hover:bg-amber-100 dark:hover:bg-amber-400/20" title={tr('Tokens')}><Coin c="w-[18px] h-[18px]"/>{tok.bal}<span className="font-medium text-xs opacity-70">{tr('Tokens')}</span></button><select aria-label={tr('Language')} value={lang} onChange={e=>setLang(e.target.value)} className="h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-transparent dark:bg-slate-900 px-2 text-xs font-semibold"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select></div>
+        :<button onClick={onTokens} className="w-full h-10 rounded-xl grid place-items-center bg-amber-50 dark:bg-amber-400/10" title={`${tr('Tokens')}: ${tok.bal}`}><Coin c="w-5 h-5"/></button>}
+      <button onClick={onInvite} className={c?'w-full h-10 rounded-xl grid place-items-center bg-violet-600 text-white hover:bg-violet-700':prim+' w-full !py-2'} title={tr('Invite students')}><I n="plus" c="w-4 h-4"/>{!c&&tr('Invite')}</button>
+      <div className={`flex items-center gap-2 rounded-2xl ${c?'flex-col':'p-1.5 hover:bg-slate-50 dark:hover:bg-white/5'}`}>
+        <button onClick={()=>setTab('profile')} className="flex items-center gap-3 min-w-0 flex-1 text-left" title={tr('View profile')}><Av p={{...me,name:me.name||'?',hue:265}} s="w-10 h-10 text-sm"/>{!c&&<div className="min-w-0"><p className="text-sm font-semibold truncate">{me.name||tr('Guest')}</p><p className="text-xs text-slate-500 truncate">{joined?tr('View profile'):tr('Create profile')}</p></div>}</button>
+        <button onClick={()=>setDark(!dark)} className="w-9 h-9 rounded-lg grid place-items-center text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 shrink-0" aria-label={tr('Toggle theme')} title={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-[18px] h-[18px]"/></button>
+      </div>
+    </div>
+  </aside>;
+}
+
 function App(){
   const LINK=location.href.split('#')[0]+'#join';
   const [lang,setLangS]=useState(LANG),[dark,setDark]=useState(()=>matchMedia('(prefers-color-scheme: dark)').matches),[tab,setTab]=useState(()=>location.hash==='#join'?'profile':'dashboard');
-  const [timerOpen,setTimerOpen]=useState(false),[palOpen,setPalOpen]=useState(false),[profTab,setProfTab]=useState('info'),[srvTok,setSrvTok]=useState(null);
+  const [timerOpen,setTimerOpen]=useState(false),[palOpen,setPalOpen]=useState(false),[profTab,setProfTab]=useState('info'),[srvTok,setSrvTok]=useState(null),[side,setSide0]=useState(()=>lsGet('sm-side',false));
+  const setSide=v=>{setSide0(v);lsSet('sm-side',v)};
   SRV.set=setSrvTok;
   const [me,setMe]=useState({name:'',age:'',major:'',inst:'',skills:'',goal:'',mode:'both',type:'University',target:''}),[joined,setJoined]=useState(false);
   const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[people,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
@@ -1612,16 +1641,18 @@ function App(){
   if(admin)return <Admin db={db} people={people} mats={mats} ess={ess} tests={tests} uinfo={uinfo} onExit={()=>setAdmin(false)}/>;
   if(landing)return <><Landing onAdmin={goAdmin} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onEnter={t=>{setTab(t);setLanding(false)}}/><Palette open={palOpen} setOpen={setPalOpen} items={palItems}/></>;
   return <div className="min-h-screen" onClick={()=>nOpen&&togglePanel()}>
-    <header style={{top:'env(safe-area-inset-top,0px)'}} className="sticky z-40 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-white/10"><div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+    {(()=>{const rd=lsGet('sm-read-'+myId,{});const um=all.filter(m=>m.to===myId&&m.ts>(rd[m.from]||0)&&!(tab==='messages'&&active===m.from)).length;return <Sidebar nav={nav} tab={tab} setTab={setTab} c={side} setC={setSide} me={me} joined={joined} tok={tok} badges={{messages:um,discover:received.size||0}} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onSearch={()=>setPalOpen(true)} onInvite={()=>setInv(true)} onLogo={()=>setLanding(true)} onTokens={()=>{setProfTab('tokens');setTab('profile')}} unread={unread} nOpen={nOpen} togglePanel={togglePanel} panel={<NotifPanel pos="absolute left-full top-0 ml-3" items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/>}/>})()}
+    <div className={side?'lg:pl-[100px]':'lg:pl-[17.5rem]'}>
+    <header style={{top:'env(safe-area-inset-top,0px)'}} className="lg:hidden sticky z-40 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur border-b border-slate-200 dark:border-white/10"><div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div onClick={()=>setLanding(true)} className="cursor-pointer" title={tr('About Studymatch')}><Mark/></div>
       <nav className="hidden lg:flex gap-0.5 min-w-0">{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} title={tr(l)} aria-label={tr(l)} className={`flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition ${tab===k?'bg-slate-200/70 dark:bg-white/10 text-slate-900 dark:text-white':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5'}`}><I n={ic} c="w-4 h-4"/><span className={tab===k?'':'hidden 2xl:inline'}>{tr(l)}</span></button>)}</nav>
       <div className="flex items-center gap-1.5 sm:gap-2"><button onClick={()=>setPalOpen(true)} className="hidden xl:flex items-center gap-2 pl-3 pr-2 py-2 rounded-lg whitespace-nowrap border border-slate-200 dark:border-white/15 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Search')}><I n="search" c="w-3.5 h-3.5"/><kbd className="font-sans text-[10px] border border-slate-200 dark:border-white/15 rounded px-1">Ctrl K</kbd></button><div className="hidden sm:block"><LangSwitch lang={lang} set={setLang}/></div><select aria-label={tr('Language')} value={lang} onChange={e=>setLang(e.target.value)} className="sm:hidden h-[38px] rounded-lg border border-slate-200 dark:border-white/15 bg-transparent dark:bg-slate-950 px-1.5 text-xs font-semibold"><option value="en">EN</option><option value="ru">RU</option><option value="uz">UZ</option></select>
         <TokenPill bal={tok.bal} onClick={()=>{setProfTab('tokens');setTab('profile')}}/>
         <div className="relative" onClick={e=>e.stopPropagation()}><button onClick={togglePanel} className="relative p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Notifications')}><I n="bell" c="w-4 h-4"/>{unread>0&&<span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-violet-600 text-white text-[10px] font-semibold grid place-items-center">{unread}</span>}</button>
-          {nOpen&&<NotifPanel items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/>}</div>
+          {nOpen&&<div className="lg:hidden"><NotifPanel items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/></div>}</div>
         <button onClick={()=>setInv(true)} className={ghost+' !py-2 hidden sm:inline-flex whitespace-nowrap'}><I n="plus" c="w-4 h-4"/>{tr('Invite')}</button>
         <button onClick={()=>setDark(!dark)} className="p-2.5 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-4 h-4"/></button></div></div></header>
-    <main className="max-w-6xl mx-auto px-4 py-8 pb-28 lg:pb-12" key={tab}>
+    <main className="max-w-6xl mx-auto px-4 lg:px-8 py-8 pb-28 lg:pb-12" key={tab}>
       {window.__SM_DEMO&&tab==='dashboard'&&<div className="mb-4 text-xs text-slate-500 flex items-center gap-2"><span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 font-bold">DEMO</span>{tr('Sample students, and your data stays in this browser.')}</div>}
       {!joined&&tab!=='profile'&&<div className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-violet-100 dark:bg-violet-500/15 text-violet-900 dark:text-violet-200 text-sm up"><span>{tr('Create your profile to appear in Discover and start chatting.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>}
       {tab==='dashboard'&&<Dashboard me={me} myId={myId} joined={joined} friends={friends} all={all} sess={sess} deadlines={deadlines} received={received} connect={connect} accept={answerReq} openChat={openChat} setTab={setTab} invite={()=>setInv(true)} openTimer={()=>setTimerOpen(true)} seen={seen}/>}
@@ -1634,6 +1665,7 @@ function App(){
       {tab==='profile'&&(authApi&&auth===undefined?<p className="text-slate-500 py-10 text-center">…</p>:authApi&&(!auth||auth.anon)?<AuthCard api={authApi}/>:<><Head t={joined?'Your profile':'Join Studymatch'} s="Keep it fresh so the right people find you."/>{authApi&&auth&&<div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-500"><span>{tr('Signed in as')} {auth.email||auth.name}</span><button className="underline" onClick={async()=>{try{await authApi.signOut()}catch(e){}location.hash='';location.reload()}}>{tr('Sign out')}</button></div>}<Profile me={me} setMe={saveMe} pr={prA} tok={tok} flash={flash} tab={profTab} setTab={setProfTab} friends={friends.size}/></>)}
     </main>
     <footer className="max-w-6xl mx-auto px-4 pb-24 lg:pb-8 text-center"><button onClick={goAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></footer>
+    </div>
     {inv&&<Modal onClose={()=>setInv(false)}><h3 className="font-display text-xl">{tr('Invite students')}</h3><p className="text-sm text-slate-500 mt-1 mb-4">{tr('Share this link. Whoever opens it can create a profile and join Studymatch.')}</p><input readOnly className={inp} value={LINK} onFocus={e=>e.target.select()}/><button className={prim+' w-full mt-3'} onClick={copy}>{tr('Copy link')}</button></Modal>}
     {toast&&<div className="pop fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm max-w-[90vw]">{toast}</div>}
     <FocusTimer open={timerOpen} setOpen={setTimerOpen} flash={flash} hide={tab==='messages'}/>
