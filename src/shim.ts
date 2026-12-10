@@ -1,8 +1,12 @@
 // @ts-nocheck
 import { createClient } from '@supabase/supabase-js';
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL;
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// The project's public URL and anon key. Both are safe to ship in the page: every table is guarded by
+// row-level security. Built-in so the live site always talks to Supabase, even if the GitHub secrets are missing.
+const SB_URL = 'https://ybafvdjmvojoftdyakue.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InliYWZ2ZGptdm9qb2Z0ZHlha3VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMzM1NDcsImV4cCI6MjExMTcwOTU0N30.KfPcytVl67tbN30MLOYSmLXQq39OI1cXMOSjCbXqrLY';
+const URL_ = import.meta.env.VITE_SUPABASE_URL || SB_URL;
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || SB_ANON;
 
 function installSupabase() {
   const sb = createClient(URL_, KEY);
@@ -86,6 +90,8 @@ function installSupabase() {
   };
   const auth = {
     async user() { const { data: { session } } = await sb.auth.getSession(); const u = session && session.user; return u ? { id: u.id, email: u.email || '', anon: !!u.is_anonymous, name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '' } : null; },
+    // Which sign-in methods are switched on in Supabase, so the page only offers ones that work.
+    async providers() { try { const r = await fetch(URL_ + '/auth/v1/settings', { headers: { apikey: KEY } }); const d = await r.json(); return d.external || {}; } catch (e) { return null; } },
     async google() { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); if (error) throw error; },
     async signUp(email, password) { const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; return { needsConfirm: !data.session }; },
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
