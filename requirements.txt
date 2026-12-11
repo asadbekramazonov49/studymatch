@@ -1,4 +1,0 @@
-# Stage 0 — basics only. Later stages add their own libraries.
-python-dotenv==1.1.1
-PyYAML==6.0.2
-requests==2.32.5
