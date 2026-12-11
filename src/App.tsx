@@ -1286,7 +1286,7 @@ function Md({text}){
   flush();return <div className="break-words">{out}</div>;
 }
 
-const AI_LIMIT=30;
+const AI_LIMIT=100;
 function AiTutor({me,myId,flash,goProfile}){
   const key='sm-ai-'+myId;
   const [api,setApi]=useState(undefined),[msgs,setMsgs]=useState(()=>lsGet(key,[])),[txt,setTxt]=useState(''),[img,setImg]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[left,setLeft]=useState(null);

@@ -7,7 +7,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const DAILY_LIMIT = 30;          // messages per student per day
+const DAILY_LIMIT = 100;         // messages per student per day
 const MAX_TURNS = 24;            // history sent to the model
 const MAX_CHARS = 8000;          // per message
 const MAX_IMAGE_B64 = 2_800_000; // ~2 MB image after base64

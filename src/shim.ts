@@ -121,7 +121,7 @@ function installSupabase() {
 
   // AI study assistant: the Supabase Edge Function "ai-tutor" holds the Anthropic key and streams the answer.
   const ai = {
-    left: async () => { try { const r = await sb.rpc('ai_left', { p_limit: 30 }); return r.error ? null : r.data; } catch (e) { return null; } },
+    left: async () => { try { const r = await sb.rpc('ai_left', { p_limit: 100 }); return r.error ? null : r.data; } catch (e) { return null; } },
     async chat(messages, profile, onText, signal) {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw Object.assign(new Error('sign_in'), { code: 'sign_in' });
