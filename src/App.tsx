@@ -866,7 +866,12 @@ const bannerBg=lk=>lk.banner==='b-photo'&&lk.bannerImg?`center/cover no-repeat u
 const lookTint=lk=>({backgroundImage:`linear-gradient(180deg,${lk.accent}26 0%,${lk.accent}0d 45%,transparent 75%)`,borderColor:`${lk.accent}59`,boxShadow:`0 12px 32px -20px ${lk.accent}`});
 const nameCls=lk=>lk.name&&lk.name!=='n-none'?'nm-'+lk.name.slice(2):'';
 
+// Admins (rows in the admins table) get a large token bonus. With server-side tokens the database adds it; otherwise it is added here.
+const ADM={v:false,subs:new Set()};
+const admCheck=()=>{try{window.smApi&&smApi.use('admin').then(a=>a&&a.isAdmin?a.isAdmin():false).then(v=>{if(ADM.v!==!!v){ADM.v=!!v;ADM.subs.forEach(f=>f())}}).catch(()=>{})}catch(e){}};
+function useAdmin(myId){const [v,setV]=useState(ADM.v);useEffect(()=>{const f=()=>setV(ADM.v);f();ADM.subs.add(f);admCheck();return()=>{ADM.subs.delete(f)}},[myId]);return v}
 function useTokens({joined,friends,all,myId,focus,srv}){
+  const adm=useAdmin(myId);
   const ev=useEarn();const [owned,setOwned]=useState(()=>lsGet('sm-owned-'+myId,[]));
   useEffect(()=>{const f=()=>setOwned(lsGet('sm-owned-'+myId,[]));f();earnSubs.add(f);return()=>{earnSubs.delete(f)}},[myId]);
   const perDay={};all.forEach(m=>{if(m.from===myId&&m.ts){const d=dayKey(m.ts);perDay[d]=(perDay[d]||0)+1}});
@@ -882,6 +887,7 @@ function useTokens({joined,friends,all,myId,focus,srv}){
     ['focus','clock','Focus timer','1 per 5 focus minutes',Math.floor(focusMin/5)],
     ['days','flame','Active days','5 per active day',days*5],
     ['profile','user','Profile','50 for creating your profile',joined?50:0],
+    ...(adm?[['admin','star','Admin','Admin bonus',1000000]]:[]),
   ];
   const earned=src.reduce((a,x)=>a+x[4],0),spent=owned.reduce((a,id)=>a+((ITEM[id]&&ITEM[id].cost)||0),0);
   if(srv){const own=srv.owned||[];return {server:true,bal:srv.balance,earned:srv.earned,spent:srv.spent,src:src.map(([k,ic,t,rule])=>[k,ic,t,rule,(srv.src&&srv.src[k])||0]),owned:own,log:srv.log||[],has:id=>!ITEM[id]||!ITEM[id].cost||own.includes(id),
@@ -1321,7 +1327,7 @@ function AiTutor({me,myId,flash,goProfile}){
     ['cap',L3({en:'Find scholarships for me',ru:'Подбери стипендии',uz:'Menga grant topib ber'}),L3({en:'Which full scholarships for bachelor’s degrees can students from Uzbekistan apply to? Group them by country and say what each needs.',ru:'На какие полные стипендии на бакалавриат могут подать студенты из Узбекистана? Сгруппируй по странам и напиши требования.',uz:'O‘zbekistonlik talabalar bakalavriat uchun qaysi to‘liq grantlarga topshira oladi? Davlatlar bo‘yicha guruhlab, har biri nimani talab qilishini yoz.'})],
   ];
   const head=<div className="flex flex-wrap items-end justify-between gap-3 mb-6"><div><h1 className="font-display text-3xl sm:text-4xl flex items-center gap-3"><span className="w-11 h-11 rounded-2xl grid place-items-center bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-lg shadow-violet-600/25"><I n="sparkle" c="w-6 h-6"/></span>{tr('AI assistant')}</h1><p className="text-slate-500 mt-2">{tr('Ask about SAT, IELTS, essays, universities and scholarships. It answers in your language.')}</p></div>
-    <div className="flex items-center gap-2">{left!=null&&<span className="text-xs font-medium px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 tabular-nums" title={tr('Questions left today')}>{tr('Today')}: {left}/{AI_LIMIT}</span>}{msgs.length>0&&<button onClick={()=>{if(busy&&ctl.current)ctl.current.abort();setMsgs([]);setErr('')}} className={ghost+' !py-2'}><I n="trash" c="w-4 h-4"/>{tr('New chat')}</button>}</div></div>;
+    <div className="flex items-center gap-2">{left!=null&&<span className="text-xs font-medium px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 tabular-nums" title={tr('Questions left today')}>{tr('Today')}: {left>AI_LIMIT?'∞':left+'/'+AI_LIMIT}</span>}{msgs.length>0&&<button onClick={()=>{if(busy&&ctl.current)ctl.current.abort();setMsgs([]);setErr('')}} className={ghost+' !py-2'}><I n="trash" c="w-4 h-4"/>{tr('New chat')}</button>}</div></div>;
   if(api===undefined)return <div>{head}<p className="text-slate-500 py-10 text-center">…</p></div>;
   if(api===null)return <div>{head}<div className={`${card} hover:translate-y-0 p-8 text-center max-w-lg mx-auto`}><span className="w-14 h-14 mx-auto rounded-2xl grid place-items-center bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"><I n="sparkle" c="w-7 h-7"/></span><h3 className="font-display text-xl mt-4">{tr('The AI assistant works on the live site')}</h3><p className="text-sm text-slate-500 mt-2">{tr('This preview keeps everything in your browser, so it cannot reach the assistant. Open Studymatch online and sign in to use it.')}</p></div></div>;
   return <div>{head}
