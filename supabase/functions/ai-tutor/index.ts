@@ -1,5 +1,8 @@
-// Studymatch AI study assistant. Streams Claude's answer back to the browser.
-// The Anthropic key lives only here, in the function's secrets (ANTHROPIC_API_KEY), never in the page.
+// Studymatch AI study assistant. Streams the model's answer back to the browser.
+// Keys live only here, in the function's secrets, never in the page:
+//   ANTHROPIC_API_KEY -> Claude (used when set)
+//   GEMINI_API_KEY    -> Google Gemini (free tier; used when there is no Anthropic key)
+//   GEMINI_MODEL      -> optional, overrides the Gemini model
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.20.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -30,7 +33,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json(405, { error: "method not allowed" });
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return json(503, { error: "not_configured" });
+  const geminiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!apiKey && !geminiKey) return json(503, { error: "not_configured" });
 
   // Who is asking: the student's own session, forwarded from the page.
   const auth = req.headers.get("Authorization") || "";
@@ -67,9 +71,13 @@ Deno.serve(async (req: Request) => {
   const p = body.profile || {};
   const about = [p.major && `Field of study: ${String(p.major).slice(0, 80)}`, p.goal && `Goal: ${String(p.goal).slice(0, 200)}`, p.target && `Target university: ${String(p.target).slice(0, 120)}`].filter(Boolean).join("\n");
 
-  const client = new Anthropic({ apiKey });
   const enc = new TextEncoder();
   const send = (c: ReadableStreamDefaultController, o: unknown) => c.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
+  const sse = (out: ReadableStream) => new Response(out, { headers: { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+
+  if (!apiKey) return sse(gemini(geminiKey!, messages, about, left, send, req.signal));
+
+  const client = new Anthropic({ apiKey });
 
   const out = new ReadableStream({
     async start(c) {
@@ -102,5 +110,89 @@ Deno.serve(async (req: Request) => {
       c.close();
     },
   });
-  return new Response(out, { headers: { ...cors, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" } });
+  return sse(out);
 });
+
+// ---- Google Gemini (REST, streamed) ----
+// The "-latest" aliases follow Google's current Flash models; the second is tried when the first is out of free quota.
+const GEMINI_MODELS = Deno.env.get("GEMINI_MODEL") ? [Deno.env.get("GEMINI_MODEL")!] : ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
+function gemini(
+  key: string,
+  messages: Anthropic.Beta.BetaMessageParam[],
+  about: string,
+  left: number,
+  send: (c: ReadableStreamDefaultController, o: unknown) => void,
+  signal: AbortSignal,
+) {
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: typeof m.content === "string"
+      ? [{ text: m.content }]
+      : (m.content as Array<{ type: string; text?: string; source?: { media_type: string; data: string } }>).map((b) =>
+        b.type === "image" ? { inline_data: { mime_type: b.source!.media_type, data: b.source!.data } } : { text: b.text || "…" }
+      ),
+  }));
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM + (about ? `\n\nAbout this student:\n${about}` : "") }] },
+    contents,
+    generationConfig: { maxOutputTokens: 4096 },
+  });
+
+  return new ReadableStream({
+    async start(c) {
+      let code = "error";
+      try {
+        let r: Response | null = null;
+        for (const model of GEMINI_MODELS) {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: payload,
+            signal,
+          });
+          if (r.ok || ![404, 429, 500, 503].includes(r.status)) break;
+          console.error("ai-tutor gemini:", model, r.status, (await r.text()).slice(0, 300));
+        }
+        if (!r || !r.ok || !r.body) {
+          const st = r ? r.status : 0;
+          const msg = r ? (await r.text().catch(() => "")).slice(0, 300) : "";
+          if (st) console.error("ai-tutor gemini:", st, msg);
+          code = st === 429 || st === 503 ? "busy" : st === 403 || /API_KEY_INVALID|API key not valid/.test(msg) ? "bad_key" : `api_${st}`;
+          throw new Error(code);
+        }
+        const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buf = "", stop = "end_turn", any = false;
+        for (;;) {
+          const { value, done } = await rd.read();
+          if (done) break;
+          buf += value;
+          let i;
+          while ((i = buf.indexOf("\n")) >= 0) {
+            const line = buf.slice(0, i).trim();
+            buf = buf.slice(i + 1);
+            if (!line.startsWith("data:")) continue;
+            let ev;
+            try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+            if (ev.promptFeedback?.blockReason) stop = "refusal";
+            const cand = ev.candidates?.[0];
+            for (const part of cand?.content?.parts || []) {
+              if (part.text && !part.thought) { any = true; send(c, { t: part.text }); }
+            }
+            const fr = cand?.finishReason;
+            if (fr === "SAFETY" || fr === "PROHIBITED_CONTENT" || fr === "BLOCKLIST") stop = "refusal";
+            else if (fr === "MAX_TOKENS") stop = "max_tokens";
+          }
+        }
+        if (stop === "refusal" && !any) send(c, { refusal: true });
+        send(c, { done: true, left, stop });
+      } catch (e) {
+        if (!signal.aborted) {
+          console.error("ai-tutor gemini:", e instanceof Error ? e.message : e);
+          send(c, { error: code });
+        }
+      }
+      c.close();
+    },
+  });
+}

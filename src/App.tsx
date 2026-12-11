@@ -1565,7 +1565,7 @@ function Admin({db,people,mats,ess,tests,uinfo,onExit}){
 function AuthCard({api}){
   const [mode,setMode]=useState('signup'),[em,setEm]=useState(''),[pw,setPw]=useState(''),[msg,setMsg]=useState(''),[err,setErr]=useState(''),[busy,setBusy]=useState(false);
   const [prov,setProv]=useState(null);useEffect(()=>{let on=true;api.providers&&api.providers().then(x=>on&&setProv(x));return()=>{on=false}},[]);
-  const google=!prov||prov.google!==false;
+  const google=true; // always offer Google; if it is off in Supabase the sign-in shows that error
   const run=async f=>{setErr('');setMsg('');setBusy(true);try{await f()}catch(e){setErr((e&&e.message)||String(e))}setBusy(false)};
   const submit=()=>{if(!em.trim()||!pw)return setErr(tr('Please enter email and password.'));if(pw.length<6)return setErr(tr('Use at least 6 characters.'));
     run(async()=>{if(mode==='signup'){const r=await api.signUp(em.trim(),pw);if(r.needsConfirm)setMsg(tr('Check your email to confirm your account, then sign in.'));else location.reload()}else{await api.signIn(em.trim(),pw);location.reload()}})};
