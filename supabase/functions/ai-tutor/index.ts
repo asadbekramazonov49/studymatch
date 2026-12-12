@@ -114,8 +114,9 @@ Deno.serve(async (req: Request) => {
 });
 
 // ---- Google Gemini (REST, streamed) ----
-// The "-latest" aliases follow Google's current Flash models; the second is tried when the first is out of free quota.
-const GEMINI_MODELS = Deno.env.get("GEMINI_MODEL") ? [Deno.env.get("GEMINI_MODEL")!] : ["gemini-flash-latest", "gemini-flash-lite-latest"];
+// The "-latest" aliases follow Google's current Flash models. Flash-Lite answers fastest and has the larger free quota;
+// Flash is the fallback when Lite is busy or out of quota.
+const GEMINI_MODELS = Deno.env.get("GEMINI_MODEL") ? [Deno.env.get("GEMINI_MODEL")!] : ["gemini-flash-lite-latest", "gemini-flash-latest"];
 
 function gemini(
   key: string,
@@ -133,24 +134,34 @@ function gemini(
         b.type === "image" ? { inline_data: { mime_type: b.source!.media_type, data: b.source!.data } } : { text: b.text || "…" }
       ),
   }));
-  const payload = JSON.stringify({
+  const base = {
     systemInstruction: { parts: [{ text: SYSTEM + (about ? `\n\nAbout this student:\n${about}` : "") }] },
     contents,
-    generationConfig: { maxOutputTokens: 4096 },
-  });
+  };
+  // Thinking makes Flash models slow to start answering; tutoring answers don't need it, so ask for as little as the model allows.
+  const fast = JSON.stringify({ ...base, generationConfig: { maxOutputTokens: 4096, thinkingConfig: { thinkingBudget: 0 } } });
+  const plain = JSON.stringify({ ...base, generationConfig: { maxOutputTokens: 4096 } });
 
   return new ReadableStream({
     async start(c) {
       let code = "error";
       try {
         let r: Response | null = null;
-        for (const model of GEMINI_MODELS) {
-          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+        const call = (model: string, body: string) =>
+          fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-            body: payload,
+            body,
             signal,
           });
+        for (const model of GEMINI_MODELS) {
+          r = await call(model, fast);
+          if (r.status === 400) {
+            // A model that can't turn thinking down rejects the setting; ask again without it.
+            const t = await r.text();
+            if (/thinking/i.test(t)) r = await call(model, plain);
+            else { r = new Response(t, { status: 400 }); break; }
+          }
           if (r.ok || ![404, 429, 500, 503].includes(r.status)) break;
           console.error("ai-tutor gemini:", model, r.status, (await r.text()).slice(0, 300));
         }

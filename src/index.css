@@ -101,3 +101,8 @@ body{font-feature-settings:'ss01'}
 
 /* Settings → Reduce motion */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+
+/* Side drawer (AI history) slides in from the right. */
+@keyframes sheetIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet-in{animation:sheetIn .22s cubic-bezier(.2,.8,.2,1)}
+.reduce-motion .sheet-in{animation:none}
