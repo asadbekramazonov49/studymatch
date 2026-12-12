@@ -9,7 +9,10 @@ const URL_ = import.meta.env.VITE_SUPABASE_URL || SB_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || SB_ANON;
 
 function installSupabase() {
-  const sb = createClient(URL_, KEY);
+  // Stay signed in: keep the session in this browser and refresh it in the background.
+  const sb = createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // Refresh as soon as the tab or installed app comes back, so a long-idle session is renewed before anything asks to sign in.
+  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sb.auth.getSession().catch(() => {}); }); } catch (e) {}
   // Each visitor gets an anonymous account that is remembered in the browser.
   const ready = (async () => {
     const { data: { session } } = await sb.auth.getSession();
@@ -97,6 +100,8 @@ function installSupabase() {
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
     async magic(email) { const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; },
     async signOut() { await sb.auth.signOut(); },
+    // Tells the page when the user signs in or out (also in another tab), so it never shows a stale sign-in screen.
+    onChange(cb) { const { data } = sb.auth.onAuthStateChange((ev, session) => { if (ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') return; const u = session && session.user; cb(u ? { id: u.id, email: u.email || '', anon: !!u.is_anonymous, name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '' } : null, ev); }); return () => data.subscription.unsubscribe(); },
   };
   const admin = {
     async signIn(email, password) { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; },
