@@ -700,7 +700,125 @@ function SatPrep(){
   </div>;
 }
 
-function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
+// ---- Duels: 10 SAT questions against a friend or a bot. Same questions for both; faster correct answers score more. ----
+const DUEL_N=10,DUEL_SEC=35,DUEL_TTL=15*60*1000;
+const DUEL_POOL=(()=>{const seen=new Set(),out=[];const put=(sec,q)=>{if(!q||!q.opts||seen.has(q.q))return;seen.add(q.q);out.push({...q,sec})};
+  SAT_DRILLS.forEach(d=>d.qs.forEach(q=>put(d.sec==='Math'?'math':'rw',q)));
+  ['rw','math'].forEach(s=>Object.values(SAT_MOCK[s]).forEach(arr=>arr.forEach(q=>put(s,q))));return out})();
+const duelPick=(sec,n=DUEL_N)=>{const ids=DUEL_POOL.map((q,i)=>[q,i]).filter(([q])=>sec==='mix'||q.sec===sec).map(x=>x[1]);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return ids.slice(0,n)};
+const duelPts=(ok,ms)=>ok?100+Math.round(50*Math.max(0,1-ms/(DUEL_SEC*1000))):0;
+const BOTS={easy:{acc:.5,min:9,max:24,n:'Bot · Easy',hue:150},med:{acc:.72,min:7,max:18,n:'Bot · Medium',hue:35},hard:{acc:.9,min:4,max:11,n:'Bot · Hard',hue:350}};
+const DUEL_SECS=[['math','Math'],['rw','Reading & Writing'],['mix','Mixed']];
+const secName=k=>tr((DUEL_SECS.find(x=>x[0]===k)||DUEL_SECS[2])[1]);
+const duelHist=id=>{const a=lsGet('sm-duels-'+id,[]);return Array.isArray(a)?a:[]};
+const duelEarnToday=id=>{const d=lsGet('sm-duel-earn-'+id,{});return d.day===iso(new Date())?d.n:0};
+const duelEarn=(id,n,note)=>{const left=Math.max(0,50-duelEarnToday(id));n=Math.min(n,left);if(n>0){logEarn('quiz',n,note);lsSet('sm-duel-earn-'+id,{day:iso(new Date()),n:duelEarnToday(id)+n})}return n};
+// Invitations sent to me that I have not answered and that are still fresh.
+const duelInvites=(duels,duelp,myId)=>duels.filter(d=>d.to===myId&&Date.now()-(d.ts||0)<DUEL_TTL&&!d.cancel&&!duelp.some(p=>p.duel===d.id&&p.by===myId));
+
+function Dots({ans,cur}){return <div className="flex gap-1">{Array.from({length:DUEL_N},(_,i)=>{const a=ans[i];return <i key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${a?(a.ok?'bg-emerald-500':'bg-rose-500'):i===cur?'bg-violet-400 animate-pulse':'bg-slate-200 dark:bg-white/10'}`}/>})}</div>}
+
+function Duels({db,myId,me,flash,people=[],friends=new Set(),duels=[],duelp=[]}){
+  const [sec,setSec]=useState(()=>lsGet('sm-duel-sec','mix')),[lvl,setLvl]=useState(()=>lsGet('sm-duel-lvl','med'));
+  const [g,setG]=useState(null); // the duel being played
+  const [i,setI]=useState(0),[mine,setMine]=useState([]),[pick,setPick]=useState(null),[t0,setT0]=useState(0),[now,setNow]=useState(Date.now());
+  const [bot,setBot]=useState([]),[hist,setHist]=useState(()=>duelHist(myId)),[review,setReview]=useState(false),[earned,setEarned]=useState(0);
+  const saved=useRef(false),botT=useRef([]);
+  const demo=!!window.__SM_DEMO;
+  const fr=people.filter(p=>friends.has(p.id));
+  const nm=id=>(people.find(p=>p.id===id)||{}).name||tr('Someone');
+  const person=id=>people.find(p=>p.id===id)||{id,name:nm(id),hue:220};
+  useEffect(()=>{lsSet('sm-duel-sec',sec)},[sec]);useEffect(()=>{lsSet('sm-duel-lvl',lvl)},[lvl]);
+  useEffect(()=>{setHist(duelHist(myId))},[myId]);
+  // Opponent progress: the bot's simulated answers, or the friend's own duelp row.
+  const oppRow=g&&!g.bot?duelp.find(p=>p.duel===g.id&&p.by===g.opp):null;
+  const opp=g?(g.bot?bot:((oppRow&&oppRow.ans)||[])):[];
+  const oppDone=g&&(g.bot?bot.length>=DUEL_N:!!(oppRow&&(oppRow.done||oppRow.left)));
+  const declined=g&&!g.bot&&oppRow&&oppRow.declined;
+  const joined=g&&(g.bot||g.guest||!!oppRow);
+  const qs=g?g.qs.map(k=>DUEL_POOL[k]).filter(Boolean):[];
+  const done=g&&mine.length>=qs.length&&qs.length>0;
+  const score=a=>a.reduce((s,x)=>s+(x.p||0),0);
+  const playing=g&&joined&&!declined&&!done;
+  // Tick for the question timer.
+  useEffect(()=>{if(!playing)return;const iv=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(iv)},[playing]);
+  const left=playing&&pick===null&&t0?Math.max(0,DUEL_SEC-Math.floor((now-t0)/1000)):DUEL_SEC;
+  // Start the clock once the opponent is in.
+  useEffect(()=>{if(g&&joined&&!t0){setT0(Date.now());setNow(Date.now())}},[g,joined]);
+  // Bot plays on its own clock.
+  useEffect(()=>{if(!g||!g.bot||!joined)return;const b=BOTS[g.bot];let at=0;botT.current.forEach(clearTimeout);botT.current=g.qs.map((k,n)=>{const ms=Math.round((b.min+Math.random()*(b.max-b.min))*1000);at+=ms+900;const ok=Math.random()<b.acc;return setTimeout(()=>setBot(a=>[...a,{ok,p:duelPts(ok,ms),ms}]),at)});return()=>botT.current.forEach(clearTimeout)},[g&&g.id,joined]);
+  // Push my progress so the friend sees it live.
+  const push=(ans,extra={})=>{if(!g||g.bot||!db)return;db.collection('duelp').doc(g.id+'_'+myId).set({duel:g.id,by:myId,ans,score:score(ans),done:ans.length>=DUEL_N,ts:Date.now(),...extra}).catch(()=>{})};
+  const answer=k=>{if(!playing||pick!==null)return;const q=qs[i];const ms=Date.now()-t0;const ok=k===q.ans;const a=[...mine,{k,ok,ms,p:duelPts(ok,ms)}];setPick(k);setMine(a);push(a);
+    setTimeout(()=>{setPick(null);setI(n=>n+1);setT0(Date.now());setNow(Date.now())},ok?700:1300)};
+  // Time up on a question.
+  useEffect(()=>{if(playing&&t0&&pick===null&&left<=0)answer(-1)},[left,playing,pick,t0]);
+  // Keyboard: 1-4 or A-D.
+  useEffect(()=>{if(!playing)return;const f=e=>{if(e.target&&/input|textarea/i.test(e.target.tagName))return;const k='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());if(k>=0&&qs[i]&&k<qs[i].opts.length)answer(k)};addEventListener('keydown',f);return()=>removeEventListener('keydown',f)});
+  // Result, history and tokens, once both are finished.
+  const finished=done&&(oppDone||(g&&g.forfeit));
+  useEffect(()=>{if(!finished||saved.current)return;saved.current=true;const a=score(mine),b=score(opp),res=a>b?'win':a<b?'loss':'draw';
+    const h=[{opp:g.bot?BOTS[g.bot].n:nm(g.opp),bot:!!g.bot,me:a,them:b,res,sec:g.sec,ts:Date.now()},...duelHist(myId)].slice(0,30);lsSet('sm-duels-'+myId,h);setHist(h);
+    const n=res==='win'?(g.bot?(g.bot==='hard'?10:g.bot==='med'?6:3):15):res==='draw'?3:0;setEarned(n?duelEarn(myId,n,res==='win'?tr('Duel won'):tr('Duel draw')):0)},[finished]);
+  const reset=()=>{botT.current.forEach(clearTimeout);saved.current=false;setG(null);setI(0);setMine([]);setPick(null);setT0(0);setBot([]);setReview(false);setEarned(0)};
+  const startBot=(level,name)=>{reset();setG({id:'bot'+Date.now(),bot:level,name,sec,qs:duelPick(sec)})};
+  const challenge=async p=>{if(demo){startBot('med',p.name);return}if(!db)return;const qs=duelPick(sec);try{const r=await db.collection('duels').add({from:myId,to:p.id,sec,qs,ts:Date.now()});reset();setG({id:r.id,opp:p.id,sec,qs,host:true});flash(tr('Challenge sent'))}catch(e){flash(tr('Could not send.'))}};
+  const accept=d=>{reset();const g2={id:d.id,opp:d.from,sec:d.sec||'mix',qs:d.qs||[],guest:true};setG(g2);db.collection('duelp').doc(d.id+'_'+myId).set({duel:d.id,by:myId,ans:[],score:0,done:false,ts:Date.now()}).catch(()=>{})};
+  const decline=d=>db&&db.collection('duelp').doc(d.id+'_'+myId).set({duel:d.id,by:myId,declined:true,ts:Date.now()}).catch(()=>{});
+  const cancel=()=>{if(g&&g.host&&!joined&&db)db.collection('duels').doc(g.id).delete().catch(()=>{});if(g&&!g.bot&&!done)push(mine,{left:true});reset()};
+  // Accept from the banner (App stores the id before opening this tab).
+  useEffect(()=>{const id=lsGet('sm-duel-join',null);if(!id)return;const d=duels.find(x=>x.id===id);if(d){lsSet('sm-duel-join',null);accept(d)}},[duels]);
+  const invites=duelInvites(duels,duelp,myId);
+  const meP={hue:262,...me,id:myId,name:me.name||tr('You')};
+  const oppP=g?(g.bot?{name:g.name||BOTS[g.bot].n,hue:BOTS[g.bot].hue}:person(g.opp)):null;
+  const Player=({p,ans,cur,right})=><div className={`flex-1 min-w-0 flex flex-col gap-2 ${right?'items-end text-right':''}`}><div className={`flex items-center gap-2.5 min-w-0 ${right?'flex-row-reverse':''}`}><Av p={p} s="w-10 h-10"/><div className="min-w-0"><p className="font-semibold text-sm truncate">{p.name}</p><p className="font-display text-xl tabular-nums leading-tight">{score(ans)}</p></div></div><div className="w-full"><Dots ans={ans} cur={cur}/></div></div>;
+
+  if(g){
+    const res=finished?(score(mine)>score(opp)?'win':score(mine)<score(opp)?'loss':'draw'):null;
+    return <div className="max-w-3xl mx-auto">
+      <div className={`${card} hover:translate-y-0 p-4 sm:p-5`}><div className="flex items-center gap-3 sm:gap-6"><Player p={meP} ans={mine} cur={playing?i:-1}/><span className="font-display text-sm text-slate-400 shrink-0">VS</span><Player p={oppP} ans={opp} cur={!oppDone?opp.length:-1} right/></div>
+        <div className="flex items-center justify-between mt-4 text-xs text-slate-500"><span>{secName(g.sec)} · {DUEL_N} {tr('questions')}</span><button onClick={cancel} className="hover:text-rose-600">{finished?'':tr('Leave duel')}</button></div></div>
+      {declined&&<div className={`${card} hover:translate-y-0 p-8 mt-4 text-center`}><p className="font-display text-xl">{tr('Challenge declined')}</p><p className="text-sm text-slate-500 mt-1">{nm(g.opp)} {tr('can’t play right now.')}</p><div className="flex justify-center gap-2 mt-5"><button className={prim} onClick={()=>startBot(lvl)}>{tr('Play a bot instead')}</button><button className={ghost} onClick={reset}>{tr('Back')}</button></div></div>}
+      {!declined&&!joined&&<div className={`${card} hover:translate-y-0 p-8 mt-4 text-center`}><div className="w-12 h-12 mx-auto rounded-full border-4 border-violet-200 border-t-violet-600 animate-spin"/><p className="font-display text-xl mt-5">{tr('Waiting for')} {nm(g.opp)}…</p><p className="text-sm text-slate-500 mt-1">{tr('They get a notification. The duel starts as soon as they accept.')}</p><button className={ghost+' mt-5'} onClick={cancel}>{tr('Cancel')}</button></div>}
+      {playing&&qs[i]&&<div className={`${card} hover:translate-y-0 p-5 sm:p-7 mt-4 up`} key={i}>
+        <div className="flex items-center justify-between gap-3 mb-4"><span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{tr('Question')} {i+1}/{qs.length} · {qs[i].sec==='math'?tr('Math'):tr('Reading & Writing')}</span><span className={`tabular-nums text-sm font-bold px-2.5 py-1 rounded-full ${left<=5?'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300':'bg-slate-100 dark:bg-white/10'}`}>{left}s</span></div>
+        <div className="h-1 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden mb-5"><div className="h-full bg-violet-500 transition-[width] duration-300 ease-linear" style={{width:`${(left/DUEL_SEC)*100}%`}}/></div>
+        <p className="leading-relaxed whitespace-pre-wrap">{qs[i].q}</p>
+        <div className="grid gap-2.5 mt-5">{qs[i].opts.map((o,k)=>{const sel=pick===k,right=pick!==null&&k===qs[i].ans;return <button key={k} disabled={pick!==null} onClick={()=>answer(k)} className={`flex items-center gap-3 text-left rounded-xl border px-4 py-3 text-sm transition ${right?'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10':sel?'border-rose-500 bg-rose-50 dark:bg-rose-500/10':'border-slate-200 dark:border-white/10 hover:border-violet-400 hover:bg-violet-50/50 dark:hover:bg-violet-500/5'}`}><span className={`w-7 h-7 rounded-lg grid place-items-center text-xs font-bold shrink-0 ${right?'bg-emerald-500 text-white':sel?'bg-rose-500 text-white':'bg-slate-100 dark:bg-white/10'}`}>{'ABCD'[k]}</span>{o}</button>})}</div>
+        {pick!==null&&<p className={`mt-4 text-sm font-semibold ${pick===qs[i].ans?'text-emerald-600':'text-rose-600'}`}>{pick===qs[i].ans?`+${mine[mine.length-1].p}`:pick<0?tr('Time is up'):tr('Not quite')}</p>}
+      </div>}
+      {done&&!finished&&<div className={`${card} hover:translate-y-0 p-8 mt-4 text-center`}><p className="font-display text-xl">{tr('You finished!')} {score(mine)}</p><p className="text-sm text-slate-500 mt-1">{tr('Waiting for')} {oppP.name} ({opp.length}/{DUEL_N})…</p><button className={ghost+' mt-5'} onClick={()=>{if(g.bot){botT.current.forEach(clearTimeout);const b=BOTS[g.bot];setBot(a=>[...a,...g.qs.slice(a.length).map(()=>{const ms=Math.round((b.min+Math.random()*(b.max-b.min))*1000),ok=Math.random()<b.acc;return{ok,p:duelPts(ok,ms),ms}})])}else setG({...g,forfeit:true})}}>{tr('Don’t wait, finish now')}</button></div>}
+      {finished&&<div className={`${card} hover:translate-y-0 p-6 sm:p-8 mt-4 text-center up`}>
+        <div className={`w-16 h-16 mx-auto rounded-2xl grid place-items-center ${res==='win'?'bg-amber-100 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300':res==='loss'?'bg-slate-100 text-slate-500 dark:bg-white/10':'bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300'}`}><I n="trophy" c="w-8 h-8"/></div>
+        <h3 className="font-display text-3xl mt-4">{res==='win'?tr('You won!'):res==='loss'?tr('You lost'):tr('Draw')}</h3>
+        <p className="text-slate-500 mt-1 tabular-nums">{score(mine)} : {score(opp)} · {mine.filter(x=>x.ok).length}/{DUEL_N} {tr('correct')}</p>
+        {earned>0&&<p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300"><I n="coin" c="w-4 h-4"/>+{earned} {tr('tokens')}</p>}
+        <div className="flex flex-wrap justify-center gap-2 mt-6"><button className={prim} onClick={()=>g.bot?startBot(g.bot,g.name):challenge(person(g.opp))}><I n="reset" c="w-4 h-4"/>{tr('Rematch')}</button><button className={ghost} onClick={()=>setReview(!review)}><I n="book" c="w-4 h-4"/>{tr('Review answers')}</button><button className={ghost} onClick={reset}>{tr('Back')}</button></div>
+        {review&&<div className="text-left mt-6 space-y-3">{qs.map((q,n)=>{const a=mine[n]||{};return <div key={n} className="rounded-xl border border-slate-200 dark:border-white/10 p-4 text-sm"><p className="whitespace-pre-wrap"><b>{n+1}.</b> {q.q}</p><p className={`mt-2 font-medium ${a.ok?'text-emerald-600':'text-rose-600'}`}>{a.ok?'✓':'✗'} {tr('Your answer')}: {a.k>=0?q.opts[a.k]:tr('no answer')}</p>{!a.ok&&<p className="text-emerald-700 dark:text-emerald-400 mt-1">{tr('Correct')}: {q.opts[q.ans]}</p>}{q.ex&&<p className="text-slate-500 mt-1">{q.ex}</p>}</div>})}</div>}
+      </div>}
+    </div>;
+  }
+
+  const w=hist.filter(h=>h.res==='win').length,l=hist.filter(h=>h.res==='loss').length,d=hist.filter(h=>h.res==='draw').length;
+  return <div>
+    <div className="flex flex-wrap items-end justify-between gap-4 mb-5"><div><h2 className="text-2xl sm:text-3xl flex items-center gap-2.5"><I n="zap" c="w-7 h-7 text-violet-600 dark:text-violet-400"/>{tr('Duels')}</h2><p className="text-slate-500 dark:text-slate-400 mt-1">{tr('10 SAT questions, the same for both players. Faster correct answers score more.')}</p></div>
+      <div className="flex gap-2 text-center">{[[w,'Wins','text-emerald-600'],[l,'Losses','text-rose-600'],[d,'Draws','text-slate-500']].map(([n,t,c])=><div key={t} className="rounded-xl border border-slate-200 dark:border-white/10 px-3.5 py-2 min-w-[4.5rem]"><p className={`font-display text-xl tabular-nums ${c}`}>{n}</p><p className="text-[11px] text-slate-500">{tr(t)}</p></div>)}</div></div>
+    <div className="mb-5 flex flex-wrap items-center gap-3"><span className="text-sm font-medium text-slate-500">{tr('Subject')}</span><Seg v={sec} set={setSec} opts={DUEL_SECS.map(([k,t])=>[k,tr(t)])}/></div>
+    {invites.length>0&&<div className="mb-5 space-y-2">{invites.map(x=><div key={x.id} className="flex flex-wrap items-center gap-3 rounded-2xl p-4 bg-violet-50 dark:bg-violet-500/10 border border-violet-200 dark:border-violet-500/30"><Av p={person(x.from)} s="w-10 h-10"/><p className="flex-1 min-w-0 text-sm"><b>{nm(x.from)}</b> {tr('challenged you to a duel')} · {secName(x.sec)}</p><button className={prim+' !py-2'} onClick={()=>accept(x)}>{tr('Accept')}</button><button className={ghost+' !py-2'} onClick={()=>decline(x)}>{tr('Decline')}</button></div>)}</div>}
+    <div className="grid md:grid-cols-2 gap-4">
+      <div className={`${card} hover:translate-y-0 p-5 flex flex-col`}><div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl grid place-items-center bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"><I n="target" c="w-5 h-5"/></span><div><h3 className="font-semibold">{tr('Play a bot')}</h3><p className="text-xs text-slate-500">{tr('Start right away, any time.')}</p></div></div>
+        <div className="grid grid-cols-3 gap-2 mt-5">{Object.entries(BOTS).map(([k,b])=><button key={k} onClick={()=>setLvl(k)} aria-pressed={lvl===k} className={`rounded-xl border px-3 py-3 text-center transition ${lvl===k?'border-violet-500 bg-violet-50 dark:bg-violet-500/10':'border-slate-200 dark:border-white/10 hover:border-slate-300'}`}><p className="text-sm font-semibold">{tr({easy:'Easy',med:'Medium',hard:'Hard'}[k])}</p><p className="text-[11px] text-slate-500 mt-0.5">~{Math.round(b.acc*100)}% {tr('correct')}</p></button>)}</div>
+        <button className={prim+' mt-5 w-full'} onClick={()=>startBot(lvl)}><I n="play" c="w-4 h-4"/>{tr('Start duel')}</button></div>
+      <div className={`${card} hover:translate-y-0 p-5 flex flex-col`}><div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl grid place-items-center bg-amber-100 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300"><I n="users" c="w-5 h-5"/></span><div><h3 className="font-semibold">{tr('Challenge a friend')}</h3><p className="text-xs text-slate-500">{tr('They get an invite and play live with you.')}</p></div></div>
+        {fr.length?<div className="mt-4 -mx-1 max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">{fr.map(p=><div key={p.id} className="flex items-center gap-3 px-1 py-2.5"><Av p={p} s="w-9 h-9"/><p className={`flex-1 min-w-0 text-sm font-medium truncate ${nameCls(lookOf(p))}`} style={{'--acc':lookOf(p).accent}}>{p.name}</p><button className={ghost+' !py-1.5 !px-3'} onClick={()=>challenge(p)}><I n="zap" c="w-4 h-4"/>{tr('Challenge')}</button></div>)}</div>
+        :<p className="text-sm text-slate-500 mt-5">{tr('Connect with students in Discover, then challenge them here.')}</p>}</div>
+    </div>
+    {hist.length>0&&<div className={`${card} hover:translate-y-0 p-5 mt-4`}><h3 className="font-semibold mb-2">{tr('Recent duels')}</h3><div className="divide-y divide-slate-100 dark:divide-white/5">{hist.slice(0,6).map((h,n)=><div key={n} className="flex items-center gap-3 py-2.5 text-sm"><span className={`shrink-0 min-w-[4.5rem] px-2.5 text-center text-xs font-bold rounded-full py-1 ${h.res==='win'?'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300':h.res==='loss'?'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300':'bg-slate-100 dark:bg-white/10'}`}>{tr(h.res==='win'?'Win':h.res==='loss'?'Loss':'Draw')}</span><span className="flex-1 min-w-0 truncate">{h.opp} · {secName(h.sec)}</span><span className="tabular-nums text-slate-500">{h.me} : {h.them}</span></div>)}</div></div>}
+    <p className="text-xs text-slate-400 mt-4">{tr('Up to 50 tokens a day from duels.')}</p>
+  </div>;
+}
+
+function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
 
 
 // Shrink photos before sending: faster uploads and far less storage. GIFs and small files are kept as they are.
@@ -1937,6 +2055,7 @@ function App(){
   SRV.set=setSrvTok;
   const [me,setMe]=useState({name:'',age:'',major:'',inst:'',skills:'',goal:'',mode:'both',type:'University',target:''}),[joined,setJoined]=useState(false);
   const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[people,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
+  const [duels,setDuels]=useState([]),[duelp,setDuelp]=useState([]);
   const [authApi,setAuthApi]=useState(null),[auth,setAuth]=useState(undefined),[tests,setTests]=useState([]),[uinfoArr,setUinfoArr]=useState([]),[admin,setAdmin]=useState(()=>location.hash==='#admin'),[landing,setLanding]=useState(true),[active,setActive]=useState(null),[inv,setInv]=useState(false),[toast,setToast]=useState(''),[cmd,setCmd]=useState(null),[nOpen,setNOpen]=useState(false),[seen,setSeen]=useState(0),[mf,setMf]=useState('');
   PEOPLE=people;
   const setLang=l=>{setLang0(l);setLangS(l)};
@@ -1952,7 +2071,7 @@ function App(){
     try{const a=await smApi.use('auth');if(a){setAuthApi(a);setAuth(await a.user())}else setAuth(false)}catch(e){setAuth(false)}
     const sub=(p,f)=>off.push(d.collection(p).onSnapshot(s=>f(s.docs.map(x=>({id:x.id,...x.data()})))));
     sub('members',a=>{setPeople(a.filter(p=>p.id!==id));const mine=a.find(p=>p.id===id);if(mine){setMe(m=>({...m,...mine,skills:(mine.skills||[]).join(', ')}));setJoined(true)}});
-    sub('msgs',setAll);sub('data/users/'+id,setPriv);sub('requests',setReqs);sub('sessions',setSess);sub('materials',setMats);sub('essays',setEss);sub('tests',setTests);sub('uni_info',setUinfoArr);}catch(e){}})();return()=>off.forEach(f=>typeof f==='function'&&f())},[]);
+    sub('msgs',setAll);sub('data/users/'+id,setPriv);sub('requests',setReqs);sub('sessions',setSess);sub('materials',setMats);sub('essays',setEss);sub('tests',setTests);sub('uni_info',setUinfoArr);sub('duels',setDuels);sub('duelp',setDuelp);}catch(e){}})();return()=>off.forEach(f=>typeof f==='function'&&f())},[]);
   useEffect(()=>{try{setSeen(+localStorage.getItem('sm-seen-'+myId)||0)}catch(e){}},[myId]);
   useEffect(()=>{if(auth&&!auth.anon&&auth.name)setMe(m=>m.name?m:{...m,name:auth.name})},[auth]);
   const flash=t=>{setToast(t);setTimeout(()=>setToast(''),3200)};
@@ -1983,6 +2102,9 @@ function App(){
   const startCall=(peer,video)=>setCmd({peer,video,n:Date.now()});
   // notifications
   const nm=id=>(people.find(p=>p.id===id)||{}).name||tr('Someone');
+  const duelInv=duelInvites(duels,duelp,myId);
+  const duelSeen=useRef(new Set());
+  useEffect(()=>{duelInv.forEach(d=>{if(duelSeen.current.has(d.id))return;duelSeen.current.add(d.id);try{SND.ping()}catch(e){}notify(tr('Duel challenge'),`${nm(d.from)} ${tr('challenged you to a duel')}`,{tag:'duel'})})},[duelInv.map(d=>d.id).join()]);
   const N=[];const soon=iso(new Date(Date.now()+3*864e5));
   reqs.forEach(r=>{if(r.to===myId&&r.status==='pending')N.push({k:'q'+r.id,type:'request',ts:r.ts,req:r,text:`${nm(r.from)} ${tr('wants to connect')}`,unread:true});if(r.from===myId&&r.status==='accepted')N.push({k:'a'+r.id,type:'accepted',ts:r.ats||r.ts,from:r.to,text:`${nm(r.to)} ${tr('accepted your request')}`,unread:(r.ats||0)>seen})});
   const by={};all.filter(m=>m.to===myId&&m.ts>seen&&!(tab==='messages'&&active===m.from)).forEach(m=>{(by[m.from]=by[m.from]||[]).push(m)});
@@ -2042,7 +2164,7 @@ function App(){
       {tab==='discover'&&<Discover me={me} joined={joined} myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
       {tab==='majors'&&<Majors goMajor={m=>{setMf(m);setTab('discover')}}/>}
       {tab==='institutions'&&<Institutions uinfo={uinfo}/>}
-      {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests}/>}
+      {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests} people={people} friends={friends} duels={duels} duelp={duelp}/>}
       {tab==='calendar'&&<Calendar myId={myId} friends={friends} deadlines={deadlines} sessions={sess} addDeadline={addDeadline} toggleDeadline={toggleDeadline} delDeadline={delDeadline} book={book} answer={answerSess} cancel={cancelSess} call={startCall}/>}
       {tab==='ai'&&<AiTutor me={me} myId={myId} flash={flash} goProfile={()=>setTab('profile')}/>}
       {tab==='settings'&&<Settings lang={lang} setLang={setLang} setTheme={setTheme} flash={flash} myId={myId}/>}
@@ -2052,6 +2174,7 @@ function App(){
     <footer className="max-w-6xl mx-auto px-4 pb-24 lg:pb-8 text-center"><button onClick={goAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></footer>
     </div>
     {inv&&<Modal onClose={()=>setInv(false)}><h3 className="font-display text-xl">{tr('Invite students')}</h3><p className="text-sm text-slate-500 mt-1 mb-4">{tr('Share this link. Whoever opens it can create a profile and join Studymatch.')}</p><input readOnly className={inp} value={LINK} onFocus={e=>e.target.select()}/><button className={prim+' w-full mt-3'} onClick={copy}>{tr('Copy link')}</button></Modal>}
+    {duelInv.length>0&&!(tab==='materials'&&lsGet('sm-mat-tab','')==='duels')&&<div className="pop fixed left-1/2 -translate-x-1/2 top-4 z-[60] w-[min(30rem,calc(100vw-2rem))] rounded-2xl p-3.5 flex items-center gap-3 bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-500/30 shadow-2xl"><span className="w-10 h-10 rounded-xl grid place-items-center bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 shrink-0"><I n="zap" c="w-5 h-5"/></span><p className="flex-1 min-w-0 text-sm"><b>{nm(duelInv[0].from)}</b> {tr('challenged you to a duel')}</p><button className={prim+' !py-2 !px-3'} onClick={()=>{lsSet('sm-mat-tab','duels');lsSet('sm-duel-join',duelInv[0].id);setLanding(false);setTab('materials')}}>{tr('Play')}</button><button aria-label={tr('Decline')} title={tr('Decline')} className="p-2 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10" onClick={()=>db&&db.collection('duelp').doc(duelInv[0].id+'_'+myId).set({duel:duelInv[0].id,by:myId,declined:true,ts:Date.now()}).catch(()=>{})}><I n="x" c="w-4 h-4"/></button></div>}
     {toast&&<div className="pop fixed left-1/2 -translate-x-1/2 bottom-24 lg:bottom-8 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm max-w-[90vw]">{toast}</div>}
     <FocusTimer open={timerOpen} setOpen={setTimerOpen} flash={flash} hide={tab==='messages'||tab==='ai'}/>
     <Palette open={palOpen} setOpen={setPalOpen} items={palItems}/>
