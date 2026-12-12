@@ -194,6 +194,7 @@ const T: [string, string, string][] = [
 ["Send file","Отправить файл","Fayl yuborish"],
 ["Send invitation","Отправить приглашение","Taklifnoma yuborish"],
 ["Send photo","Отправить фото","Rasm yuborish"],
+["Menu", "Меню", "Menyu"],
 ["History", "История", "Tarix"],
 ["Delete chat", "Удалить чат", "Chatni o‘chirish"],
 ["Remove connection", "Удалить из контактов", "Aloqani bekor qilish"],

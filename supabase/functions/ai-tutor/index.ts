@@ -159,8 +159,9 @@ function gemini(
           if (r.status === 400) {
             // A model that can't turn thinking down rejects the setting; ask again without it.
             const t = await r.text();
-            if (/thinking/i.test(t)) r = await call(model, plain);
-            else { r = new Response(t, { status: 400 }); break; }
+            if (/API_KEY_INVALID|API key not valid/.test(t)) { r = new Response(t, { status: 400 }); break; }
+            console.error("ai-tutor gemini: retry without thinkingConfig:", model, t.slice(0, 300));
+            r = await call(model, plain);
           }
           if (r.ok || ![404, 429, 500, 503].includes(r.status)) break;
           console.error("ai-tutor gemini:", model, r.status, (await r.text()).slice(0, 300));

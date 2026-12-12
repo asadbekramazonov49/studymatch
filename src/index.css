@@ -106,3 +106,6 @@ body{font-feature-settings:'ss01'}
 @keyframes sheetIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
 .sheet-in{animation:sheetIn .22s cubic-bezier(.2,.8,.2,1)}
 .reduce-motion .sheet-in{animation:none}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.sheet-up{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
+.reduce-motion .sheet-up{animation:none}
