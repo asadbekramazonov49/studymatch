@@ -1,0 +1,15 @@
+# Instagram promo reels (@studymatch_live)
+
+Template that made reel #1 (2026-12-23, theme: overview, 14 s).
+
+1. `VITE_DEMO=1 npx vite build --outDir /tmp/demo` and serve it on port 5202.
+2. Copy this folder to a temp dir; run `node shots.cjs` (screenshots), `python3 music.py` (original music), `node render.cjs` (1080x1920 mp4).
+3. Scenes and texts are the `S` array in `reel.html` (Uzbek, English, Russian).
+4. Publish via `public/promo/<name>.mp4` -> https://studymatch.website/promo/<name>.mp4 -> Windsor `instagram_create_video_post`.
+
+Rules: only real site features and facts; no user profiles or personal data; no other people's music, footage or characters.
+
+## Posted
+| Date | Theme |
+|---|---|
+| 2026-12-23 | Overview of all features |

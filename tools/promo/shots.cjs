@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:760},deviceScaleFactor:2.5});
+await p.addInitScript(()=>localStorage.setItem('sm-lang','uz'));
+await p.goto('http://localhost:5202/');await p.waitForTimeout(1500);await p.screenshot({path:'land.png'});
+await p.getByRole('button',{name:'Dashboardni ochish'}).click();await p.waitForTimeout(500);
+const menu=async n=>{await p.locator('nav.fixed button').last().click();await p.locator('.sheet-up button',{hasText:n}).click();await p.waitForTimeout(600)};
+const top=async(n,sel)=>{await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(100);if(sel)await sel.evaluate(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90));await p.waitForTimeout(400);await p.screenshot({path:n})};
+await menu('Materiallar');await p.getByRole('button',{name:'SAT prep'}).click();await p.waitForTimeout(500);
+await p.getByText('Ma’nosini ko‘rish uchun bosing').click();await p.waitForTimeout(500);await top('sat.png',p.locator('button[aria-pressed]').first());
+await p.getByRole('button',{name:/DTM/}).click();await p.waitForTimeout(600);await top('dtm.png',p.getByRole('button',{name:/DTM/}));
+await p.getByRole('button',{name:'Duellar'}).click();await p.waitForTimeout(600);await top('duel.png',p.getByRole('button',{name:'Duellar'}));
+await menu('Grantlar');await top('sch.png',p.locator('main h2, main h1, h2').filter({hasText:'Grantlar'}).first());
+await b.close()})();
