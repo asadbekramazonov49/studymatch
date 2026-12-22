@@ -4,9 +4,10 @@ import ReactDOM from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { tr, LANG, setLang as setLang0 } from './i18n';
 import { MAJORS, MAJOR_CATS, GUIDES, SCHOOLS, SAMPLE_TESTS, VISA, TYPICAL } from './data';
-import { SAT_MOCK, SAT_MOCK_MINS, IELTS_MOCK, IELTS_MOCK2, SAT_TESTS, WRITING_PROMPTS, BAND_CRITERIA, SAT_DRILLS, FORMULAS, WORDS, STRATEGIES, SAT_LINKS } from './prep';
+import { SAT_MOCK, SAT_MOCK_MINS, IELTS_MOCK, IELTS_MOCK2, SAT_TESTS, WRITING_PROMPTS, BAND_CRITERIA, SAT_DRILLS, FORMULAS, STRATEGIES, SAT_LINKS } from './prep';
 import { SCHOL, SCHOL_ALL, VISA_INFO, UNI_NOTES, NOTES_CHECKED } from './abroad';
 import {qhash,TOKEN_ITEMS} from './tokens';
+import { VOCAB_SETS } from './vocab';
 import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
 import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
 import { Scholarships, ScholarTeaser } from './scholar';
@@ -670,41 +671,54 @@ function StudyPlan(){
 }
 
 function Flashcards(){
-  const [i,setI]=useState(0),[flip,setFlip]=useState(false),[known,setKnown]=useState(()=>lsGet('sm-words',[]));
-  const left=WORDS.filter(x=>!known.includes(x[0]));const deck=left.length?left:WORDS;const w=deck[i%deck.length];
-  const tl=LANG==='ru'?w[2]:LANG==='uz'?w[3]:'';
+  const [sid,setSid]=useState(()=>lsGet('sm-vocab-set','v1')),[i,setI]=useState(0),[flip,setFlip]=useState(false),[list,setList]=useState(false),[known,setKnown]=useState(()=>lsGet('sm-words',[]));
+  const set=VOCAB_SETS.find(x=>x.id===sid)||VOCAB_SETS[0];
+  const left=set.words.filter(x=>!known.includes(x[0]));const deck=left.length?left:set.words;const w=deck[i%deck.length];
+  const all=VOCAB_SETS.flatMap(x=>x.words),total=all.filter(x=>known.includes(x[0])).length,done=set.words.length-left.length;
+  const tl=x=>LANG==='ru'?x[2]:x[3];
+  const pick=id=>{setSid(id);lsSet('sm-vocab-set',id);setI(0);setFlip(false)};
   const go=k=>{if(k){if(!known.includes(w[0])){logEarn('word',3,w[0]);srvCall(x=>x.word(w[0]))}const v=[...new Set([...known,w[0]])];setKnown(v);lsSet('sm-words',v)}setFlip(false);setI(x=>k?x:x+1)};
-  return <div className={`${card} p-5 up`}><div className="flex items-center justify-between"><h3 className="font-semibold flex items-center gap-2"><I n="book" c="w-4 h-4 text-violet-600"/>{tr('SAT words')}</h3><span className="text-xs text-slate-500 tabular-nums">{known.length}/{WORDS.length} {tr('learned')}</span></div>
-    <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 mt-3 overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{width:known.length/WORDS.length*100+'%'}}/></div>
-    <button onClick={()=>setFlip(!flip)} className="w-full mt-4 h-44 rounded-2xl border-2 border-dashed border-violet-200 dark:border-violet-500/30 bg-violet-50/50 dark:bg-violet-500/5 grid place-items-center text-center p-4 transition hover:border-violet-400">
-      {!flip?<div><p className="font-display text-3xl">{w[0]}</p><p className="text-xs text-slate-500 mt-2">{tr('Tap to see the meaning')}</p></div>:<div className="pop"><p className="font-medium">{w[1]}</p>{tl&&<p className="text-violet-600 dark:text-violet-300 mt-2 font-semibold">{tl}</p>}</div>}</button>
-    <div className="grid grid-cols-2 gap-2 mt-3"><button className={ghost} onClick={()=>go(false)}>{tr('Again')}</button><button className={prim} onClick={()=>go(true)}><I n="check" c="w-4 h-4"/>{tr('I know it')}</button></div>
-    {!left.length&&<button className="text-xs text-violet-600 underline mt-3" onClick={()=>{setKnown([]);lsSet('sm-words',[])}}>{tr('All learned! Start over')}</button>}</div>;
+  const reset=()=>{const names=set.words.map(x=>x[0]),v=known.filter(x=>!names.includes(x));setKnown(v);lsSet('sm-words',v);setI(0);setFlip(false)};
+  return <div>
+    <div className="flex flex-wrap items-end justify-between gap-2 mb-3"><div><h3 className="font-display text-xl">{tr('SAT vocabulary')}</h3><p className="text-sm text-slate-500">{total}/{all.length} {tr('learned')}</p></div></div>
+    <div className="grid lg:grid-cols-[260px_1fr] gap-5">
+      <div className="flex lg:flex-col gap-2 overflow-auto lg:max-h-[30rem] pb-1">{VOCAB_SETS.map((x,n)=>{const k=x.words.filter(y=>known.includes(y[0])).length;return <button key={x.id} onClick={()=>pick(x.id)} aria-pressed={x.id===set.id} className={`shrink-0 text-left rounded-xl border px-3 py-2.5 text-sm transition ${x.id===set.id?'border-violet-400 bg-violet-50 dark:bg-violet-500/10':'border-slate-200 dark:border-white/10 hover:border-violet-300'}`}><span className="block font-semibold whitespace-nowrap">{n+1}. {x.title}</span><span className="text-xs text-slate-500 tabular-nums">{k}/{x.words.length}</span></button>})}</div>
+      <div className={`${card} p-5 h-fit min-w-0`}>
+        <div className="flex items-center justify-between gap-2"><h4 className="font-semibold">{set.title}</h4><button className="text-xs font-semibold text-violet-600 dark:text-violet-300 underline" onClick={()=>setList(!list)}>{list?tr('Flashcards'):tr('Word list')}</button></div>
+        <div className="h-1.5 rounded-full bg-slate-100 dark:bg-white/10 mt-3 overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{width:done/set.words.length*100+'%'}}/></div>
+        {list?<dl className="mt-4 divide-y divide-slate-100 dark:divide-white/5">{set.words.map(x=><div key={x[0]} className="py-2.5 text-sm"><dt className="font-semibold">{x[0]}{known.includes(x[0])&&<span className="ml-2 text-emerald-600">✓</span>}</dt><dd className="text-slate-500">{x[1]} · <span className="text-violet-600 dark:text-violet-300">{tl(x)}</span></dd></div>)}</dl>:<>
+        <button onClick={()=>setFlip(!flip)} className="w-full mt-4 h-52 rounded-2xl border-2 border-dashed border-violet-200 dark:border-violet-500/30 bg-violet-50/50 dark:bg-violet-500/5 grid place-items-center text-center p-4 transition hover:border-violet-400">
+          {!flip?<div><p className="font-display text-3xl break-words">{w[0]}</p><p className="text-xs text-slate-500 mt-2">{tr('Tap to see the meaning')}</p></div>:<div className="pop"><p className="font-medium">{w[1]}</p><p className="text-violet-600 dark:text-violet-300 mt-2 text-lg font-semibold">{tl(w)}</p></div>}</button>
+        <div className="grid grid-cols-2 gap-2 mt-3"><button className={ghost} onClick={()=>go(false)}>{tr('Again')}</button><button className={prim} onClick={()=>go(true)}><I n="check" c="w-4 h-4"/>{tr('I know it')}</button></div></>}
+        {!left.length&&<button className="text-xs text-violet-600 underline mt-3" onClick={reset}>{tr('All learned! Start over')}</button>}
+      </div>
+    </div>
+    <p className="text-xs text-slate-500 mt-4">{tr('Word list compiled by Studymatch.')} {tr('Also recommended:')} <a className="underline" href="https://thecollegepanda.com" target="_blank" rel="noopener noreferrer">The College Panda</a></p>
+  </div>;
 }
 
 function SatPrep(){
-  const [drill,setDrill]=useState(null),[rev,setRev]=useState(null),[stats,setStats]=useState(()=>lsGet('sm-drills',{})),[sec,setSec]=useState('Math');
+  const [drill,setDrill]=useState(null),[rev,setRev]=useState(null),[stats,setStats]=useState(()=>lsGet('sm-drills',{})),[sec,setSec]=useState('Math'),[view,setView]=useState(()=>lsGet('sm-sat-view','vocab'));
   if(drill){const d=SAT_DRILLS.find(x=>x.id===drill);
     return <QuizRun key={drill+(rev?'r':'')} review={!!rev} init={rev||{}} title={d.name} sub={`SAT · ${tr(d.sec)} · ${tr('Drill')}`} qs={d.qs} mins={d.sec==='Math'?8:6}
       onBack={()=>{setDrill(null);setRev(null)}} onFinish={a=>{const c=countRight(d.qs,a);const v={...stats,[d.id]:Math.max(stats[d.id]||0,c)};setStats(v);lsSet('sm-drills',v);setRev(a);if(c===d.qs.length)confetti()}}/>}
   return <div>
     <Head t="SAT prep" s="A study plan, drills for every skill on the test, the formulas to know, and words to learn."/>
-    <div className="grid lg:grid-cols-[1fr_340px] gap-5">
-      <StudyPlan/>
-      <Flashcards/>
-    </div>
-    <section className="mt-8"><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><h3 className="font-display text-xl">{tr('Skill drills')}</h3><p className="text-sm text-slate-500">{tr('Five questions per skill, grouped like the official SAT domains, with explanations.')}</p></div><Tabs v={sec} set={setSec} opts={[['Math','Math'],['Reading and Writing','Reading and Writing']]}/></div>
+    <div className="mb-6"><Tabs v={view} set={v=>{setView(v);lsSet('sm-sat-view',v)}} opts={[['vocab','Vocabulary','book'],['drills','Skill drills','target'],['plan','Study plan','calendar'],['sheet','Formulas and tips','bulb']]}/></div>
+    {view==='vocab'&&<Flashcards/>}
+    {view==='plan'&&<StudyPlan/>}
+    {view==='drills'&&<section><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><h3 className="font-display text-xl">{tr('Skill drills')}</h3><p className="text-sm text-slate-500">{tr('Five questions per skill, grouped like the official SAT domains, with explanations.')}</p></div><Tabs v={sec} set={setSec} opts={[['Math','Math'],['Reading and Writing','Reading and Writing']]}/></div>
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">{SAT_DRILLS.filter(d=>d.sec===sec).map((d,i)=>{const b=stats[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col up`} style={{animationDelay:`${i*40}ms`}}>
         <div className="flex items-center justify-between"><span className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 grid place-items-center"><I n={sec==='Math'?'target':'book'} c="w-4 h-4"/></span>{b!=null&&<span className={`text-xs font-bold tabular-nums ${b===d.qs.length?'text-emerald-600':'text-slate-500'}`}>{tr('Best')}: {b}/{d.qs.length}</span>}</div>
         <h4 className="font-semibold mt-3 leading-snug">{tr(d.name)}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')} · {sec==='Math'?8:6} {tr('min')}</p>
-        <button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setDrill(d.id)}>{b!=null?tr('Try again'):tr('Start drill')}</button></div>})}</div></section>
-    <div className="grid lg:grid-cols-[1fr_340px] gap-5 mt-8">
+        <button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setDrill(d.id)}>{b!=null?tr('Try again'):tr('Start drill')}</button></div>})}</div></section>}
+    {view==='sheet'&&<div className="grid lg:grid-cols-[1fr_340px] gap-5">
       <section className={`${card} p-5 up`}><h3 className="font-semibold">{tr('Math formula sheet')}</h3>
         <div className="grid md:grid-cols-2 gap-6 mt-4">{FORMULAS.map(g=><div key={g.t}><p className="text-xs font-semibold text-violet-600 dark:text-violet-300 mb-2">{tr(g.t)}</p><dl className="divide-y divide-slate-100 dark:divide-white/5">{g.items.map(([k,v])=><div key={k} className="py-2 text-sm"><dt className="text-slate-500 text-xs">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>)}</dl></div>)}</div></section>
       <section className={`${card} p-5 up h-fit`}><h3 className="font-semibold flex items-center gap-2"><I n="bulb" c="w-4 h-4 text-amber-500"/>{tr('Test-day strategies')}</h3>
         <ol className="mt-3 space-y-3 text-sm">{STRATEGIES.map((s,i)=><li key={i} className="flex gap-3"><span className="shrink-0 w-6 h-6 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 grid place-items-center text-xs font-bold">{i+1}</span><span className="text-slate-600 dark:text-slate-300">{L3(s)}</span></li>)}</ol>
         <p className="text-xs font-semibold mt-5 mb-2">{tr('Official free resources')}</p><div className="flex flex-wrap gap-2">{SAT_LINKS.map(k=><a key={k.u} href={k.u} target="_blank" rel="noopener noreferrer" className={ghost+' !py-1.5 !px-2.5 text-xs'}>{k.l}<I n="ext" c="w-3 h-3"/></a>)}</div></section>
-    </div>
+    </div>}
   </div>;
 }
 
