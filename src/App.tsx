@@ -7,6 +7,9 @@ import { MAJORS, MAJOR_CATS, GUIDES, SCHOOLS, SAMPLE_TESTS, VISA, TYPICAL } from
 import { SAT_MOCK, SAT_MOCK_MINS, IELTS_MOCK, IELTS_MOCK2, SAT_TESTS, WRITING_PROMPTS, BAND_CRITERIA, SAT_DRILLS, FORMULAS, WORDS, STRATEGIES, SAT_LINKS } from './prep';
 import { SCHOL, SCHOL_ALL, VISA_INFO, UNI_NOTES, NOTES_CHECKED } from './abroad';
 import {qhash,TOKEN_ITEMS} from './tokens';
+import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
+import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
+import { Scholarships, ScholarTeaser } from './scholar';
 const L3=(o)=>o[LANG]||o.en;
 
 
@@ -354,7 +357,7 @@ function Discover({me,joined,myId,friends,sent,received,connect,accept,openChat,
     <div className={`${card} p-4 mb-6 grid gap-3 md:grid-cols-4 up`}>
       <div className="relative md:col-span-2"><span className="absolute left-3 top-3 text-slate-400"><I n="search" c="w-4 h-4"/></span><input className={inp+' pl-9'} placeholder={tr('Search name, skills, interests, institution…')} value={q} onChange={e=>setQ(e.target.value)}/></div>
       <select className={inp} value={major} onChange={e=>setMajor(e.target.value)}><option value="">{tr('All majors')}</option>{MAJORS.map(m=><option key={m.en} value={m.en}>{L3(m.name)}</option>)}{extra.map(x=><option key={x} value={x}>{x}</option>)}</select>
-      <label className="text-xs text-slate-500 flex flex-col gap-1">{tr('Max age')}: <b className="text-slate-900 dark:text-white">{maxAge}</b><input type="range" min="16" max="30" value={maxAge} onChange={e=>setMaxAge(+e.target.value)} className="accent-violet-600"/></label>
+      <label className="text-xs text-slate-500 flex flex-col gap-1">{tr('Max age')}: <b className="text-slate-900 dark:text-white">{maxAge}</b><input type="range" min="12" max="30" value={maxAge} onChange={e=>setMaxAge(+e.target.value)} className="accent-violet-600"/></label>
     </div>
     {!list.length&&(PEOPLE.length?<div className="text-center py-16 text-slate-500">{tr('No matches yet. Try loosening your filters.')}</div>:<div className={`${card} p-10 text-center up`}><h3 className="font-display text-xl">{tr('No students here yet')}</h3><p className="text-slate-500 mt-2 max-w-md mx-auto">{tr('Students appear here once they join through your invite link and create a profile.')}</p><button className={prim+' mt-5'} onClick={invite}><I n="plus" c="w-4 h-4"/>{tr('Get invite link')}</button></div>)}
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">{list.map((p,i)=><div key={p.id} className={`${card} p-5 up cursor-pointer overflow-hidden`} style={{animationDelay:`${i*40}ms`,...(p.look?lookTint(lookOf(p)):{})}} onClick={()=>setSel(p)}>
@@ -402,22 +405,27 @@ function Institutions({uinfo}){
       <select className={inp+' !w-auto'} value={co} onChange={e=>setCo(e.target.value)}><option value="">{tr('All countries')}</option>{countries.map(c=><option key={c} value={c}>{tr(c)}</option>)}</select>
       <select className={inp+' !w-auto'} value={sort} onChange={e=>setSort(e.target.value)}><option value="r">{tr('Sort: Ranking')}</option><option value="s">{tr('Sort: Students')}</option><option value="n">{tr('Sort: Name')}</option></select></div>
     {t!=='School'&&<p className="text-xs text-slate-500 mb-4">{tr('Ranks are from QS World University Rankings 2027. Ties share a rank. Full ranking:')} <a className="underline" href="https://www.topuniversities.com/world-university-rankings" target="_blank" rel="noopener noreferrer">topuniversities.com</a></p>}
-    {t!=='University'&&<div className={`${card} p-4 mb-6 text-sm text-slate-600 dark:text-slate-300`}>{tr('Schools marked “Confirmed for Uzbek students” have a scholarship we checked on the school’s own pages. The others are known for offering aid to some international students, so check each school. Schools in Kazakhstan, Kyrgyzstan and Tajikistan are not listed because we could not verify them.')}</div>}
+    {t!=='University'&&<div className={`${card} p-4 mb-6 text-sm text-slate-600 dark:text-slate-300`}>{tr('Scholarship rules differ by school and change every year, so check each school’s own website before applying.')}</div>}
     <div className="grid md:grid-cols-2 gap-5">
-      {sl.map((s,k)=><div key={s.n} onClick={()=>setSel({...s,school:true})} className={`${card} p-5 up cursor-pointer`} style={{animationDelay:`${k*40}ms`}}><Chip c={s.tier!=='check'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{s.tier==='uzbek'?tr('Confirmed for Uzbek students'):s.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip><h3 className="font-semibold mt-3">{s.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{s.city}, {tr(s.co)}</p><p className="text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-3">{L3(s.scholar)}</p></div>)}
+      {sl.map((s,k)=><div key={s.n} onClick={()=>setSel({...s,school:true})} className={`${card} p-5 up cursor-pointer`} style={{animationDelay:`${k*40}ms`}}>{s.tier!=='uzbek'&&<Chip c={s.tier==='local'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{s.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip>}<h3 className="font-semibold mt-3">{s.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{s.city}, {tr(s.co)}</p><p className="text-sm text-slate-600 dark:text-slate-300 mt-2 line-clamp-3">{L3(s.scholar)}</p></div>)}
       {ul.map((i,k)=><div key={i.n} onClick={()=>setSel(i)} className={`${card} p-5 flex gap-4 up cursor-pointer`} style={{animationDelay:`${k*20}ms`}}>
         <div className="w-14 h-14 rounded-xl grid place-items-center font-display text-sm shrink-0 bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-200">#{i.r}</div>
         <div className="min-w-0"><h3 className="font-semibold">{i.n}</h3><p className="text-xs text-slate-500 flex items-center gap-1 mt-1"><I n="pin" c="w-3 h-3"/>{i.city?i.city+', ':''}{tr(i.co)}</p>
           <div className="flex flex-wrap gap-1.5 mt-2"><span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${VCOL[VISA[i.co]||'medium']}`}>{tr('Visa')}: {tr(VLAB[VISA[i.co]||'medium'])}</span>{(SCHOL[i.co]||[]).length>0&&<span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">{(SCHOL[i.co]||[]).length+SCHOL_ALL.length} {tr('scholarships')}</span>}{UNI_NOTES[i.n]&&/blind/i.test(UNI_NOTES[i.n].aid.en)&&<span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">{tr('Need-blind aid')}</span>}</div></div></div>)}
     </div>
     {!ul.length&&!sl.length&&<div className="text-center py-16 text-slate-500">{tr('No institutions found.')}</div>}
-    {sel&&sel.school&&<Modal onClose={()=>setSel(null)}><div className="flex flex-wrap gap-2"><Chip>{tr('School')}</Chip><Chip c={sel.tier!=='check'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{sel.tier==='uzbek'?tr('Confirmed for Uzbek students'):sel.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip></div><h3 className="font-display text-2xl mt-2">{sel.n}</h3><p className="text-sm text-slate-500 flex items-center gap-1"><I n="pin" c="w-3.5 h-3.5"/>{sel.city?sel.city+', ':''}{tr(sel.co)}</p>
+    {sel&&sel.school&&<Modal onClose={()=>setSel(null)}><div className="flex flex-wrap gap-2"><Chip>{tr('School')}</Chip>{sel.tier!=='uzbek'&&<Chip c={sel.tier==='local'?'!bg-violet-100 !text-violet-700 dark:!bg-violet-400/15 dark:!text-violet-300':''}>{sel.tier==='local'?tr('School in Uzbekistan'):tr('Check aid for international students')}</Chip>}</div><h3 className="font-display text-2xl mt-2">{sel.n}</h3><p className="text-sm text-slate-500 flex items-center gap-1"><I n="pin" c="w-3.5 h-3.5"/>{sel.city?sel.city+', ':''}{tr(sel.co)}</p>
       <h4 className="font-semibold mt-5">{tr('Scholarship')}</h4><p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{L3(sel.scholar)}</p>
       <h4 className="font-semibold mt-4">{tr('How to apply')}</h4><p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{L3(sel.how)}</p>
       <a href={sel.url} target="_blank" rel="noopener noreferrer" className={ghost+' w-full mt-5'}>{tr('Official website')}<I n="ext" c="w-4 h-4"/></a></Modal>}
     {sel&&!sel.school&&<Modal onClose={()=>setSel(null)}><Chip>{tr('University')}</Chip><h3 className="font-display text-2xl mt-2">{sel.n}</h3><p className="text-sm text-slate-500 flex items-center gap-1"><I n="pin" c="w-3.5 h-3.5"/>{sel.city?sel.city+', ':''}{tr(sel.co)}</p>
       <div className="grid grid-cols-2 gap-3 mt-5"><Stat l="Ranking" v={`#${sel.r} (QS 2027)`}/><Stat l="Students" v={n(sel.st)}/><Stat l="International students" v={n(sel.intl)}/><Stat l="Faculty staff" v={n(sel.fac)}/><Stat l="Studymatch members" v={PEOPLE.filter(p=>p.inst===sel.n).length}/></div>
-      {(()=>{const ty=TYPICAL[sel.co]||TYPICAL.default,vi=VISA[sel.co]||'medium';return <div className="mt-5 rounded-xl bg-slate-100 dark:bg-white/5 p-4 text-sm"><h4 className="font-semibold">{tr('Typical for universities in this country')}</h4>
+      {UNI_REQ[sel.n]&&(()=>{const q=UNI_REQ[sel.n],vi=VISA[sel.co]||'medium';return <div className="mt-5 rounded-xl bg-slate-100 dark:bg-white/5 p-4 text-sm"><h4 className="font-semibold">{tr('Admission requirements')}</h4>
+        <ul className="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300"><li><b>{tr('English test')}:</b> {L3(q.eng)}</li><li><b>SAT / ACT:</b> {L3(q.sat)}</li></ul>
+        <p className="mt-3 flex items-center gap-2"><b>{tr('Visa for Uzbek citizens')}:</b><span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${VCOL[vi]}`}>{tr(VLAB[vi])}</span></p>
+        <p className="text-xs text-slate-500 mt-3">{tr('Checked against official sources')}: {UNI_REQ_CHECKED}. {tr('Requirements change and differ by programme, so confirm on the official page.')}</p>
+        <a href={q.u} target="_blank" rel="noopener noreferrer" className={ghost+' w-full mt-3'}>{tr('Official admissions page')}<I n="ext" c="w-4 h-4"/></a></div>})()}
+      {!UNI_REQ[sel.n]&&(()=>{const ty=TYPICAL[sel.co]||TYPICAL.default,vi=VISA[sel.co]||'medium';return <div className="mt-5 rounded-xl bg-slate-100 dark:bg-white/5 p-4 text-sm"><h4 className="font-semibold">{tr('Typical for universities in this country')}</h4>
         <ul className="mt-2 space-y-1.5 text-slate-600 dark:text-slate-300"><li><b>{tr('English test')}:</b> {ty.e}</li><li><b>SAT / ACT:</b> {tr(SATTXT[ty.s])}</li><li><b>{tr('Grades')}:</b> {tr(GRADES)}</li></ul>
         <p className="mt-3 flex items-center gap-2"><b>{tr('Visa for Uzbek citizens')}:</b><span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${VCOL[vi]}`}>{tr(VLAB[vi])}</span></p>
         <p className="text-xs text-slate-500 mt-3">{tr('Our rough guide, not official. These are general ranges for the country, not this university’s own requirements. Rules change and differ by programme, so check the university and the embassy.')}</p></div>})()}
@@ -430,7 +438,7 @@ function Institutions({uinfo}){
           {!SCHOL[sel.co]&&<p className="text-xs text-slate-500 mt-2">{tr('We have not listed country scholarships here yet. Check the university’s international scholarships page.')}</p>}</div>
         {vz&&<div className="mt-5 rounded-xl bg-slate-100 dark:bg-white/5 p-4 text-sm"><h4 className="font-semibold flex items-center gap-2"><I n="file" c="w-4 h-4 text-violet-600"/>{tr('How to get the visa')}: <span className="font-normal">{vz.n}</span></h4><p className="text-slate-600 dark:text-slate-300 mt-2">{L3(vz.d)}</p></div>}
       </>})()}
-      {(()=>{const u=(uinfo&&uinfo[sel.slug])||{};const has=u.ielts||u.toefl||u.sat||u.gpa||u.deadline||u.scholarship||u.how;return <div className="mt-5"><h4 className="font-semibold">{tr('Admission requirements')}</h4>
+      {!UNI_REQ[sel.n]&&(()=>{const u=(uinfo&&uinfo[sel.slug])||{};const has=u.ielts||u.toefl||u.sat||u.gpa||u.deadline||u.scholarship||u.how;return <div className="mt-5"><h4 className="font-semibold">{tr('Admission requirements')}</h4>
         {has?<><div className="grid grid-cols-2 gap-3 mt-2">{[['IELTS',u.ielts],['TOEFL',u.toefl],['SAT / ACT',u.sat],['GPA',u.gpa],['Application deadline',u.deadline]].map(([l,v])=><Stat key={l} l={l} v={v||'—'}/>)}</div>
           {u.scholarship&&<><h4 className="font-semibold mt-4">{tr('Scholarships')}</h4><p className="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line">{u.scholarship}</p></>}
           {u.how&&<><h4 className="font-semibold mt-4">{tr('How to apply')}</h4><p className="text-sm text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line">{u.how}</p></>}</>
@@ -818,7 +826,19 @@ function Duels({db,myId,me,flash,people=[],friends=new Set(),duels=[],duelp=[]})
   </div>;
 }
 
-function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
+function Exams(){
+  const [cat,setCat]=useState('tarix'),[cur,setCur]=useState(null),[rev,setRev]=useState(null),[best,setBest]=useState(()=>lsGet('sm-exams',{}));
+  if(cur){const d=EXAM_SETS.find(x=>x.id===cur);
+    return <div><div className={`${card} p-5 mb-5 max-w-3xl`}><h3 className="font-semibold flex items-center gap-2"><I n="bulb" c="w-4 h-4 text-amber-500"/>{tr('Key points')}</h3><ul className="mt-2 space-y-1.5 text-sm list-disc pl-5">{d.pts.map(x=><li key={x}>{x}</li>)}</ul></div>
+      <QuizRun key={cur+(rev?'r':'')} review={!!rev} init={rev||{}} title={d.name} qs={d.qs} mins={0} onBack={()=>{setCur(null);setRev(null)}} onFinish={a=>{const c=countRight(d.qs,a);const v={...best,[d.id]:Math.max(best[d.id]||0,c)};setBest(v);lsSet('sm-exams',v);setRev(a);if(c===d.qs.length)confetti()}}/></div>}
+  const info=EXAM_INFO[cat],list=EXAM_SETS.filter(x=>x.cat===cat);
+  return <div><Head t="DTM, CEFR and National Certificate" s="Short notes and tests by topic, for exams in Uzbekistan."/>
+    <Tabs v={cat} set={setCat} opts={EXAM_CATS.map(([k,l])=>[k,l])}/>
+    <div className={`${card} p-4 mt-4 text-sm`}><b>{info.t}</b><p className="text-slate-500 mt-1">{info.d}</p><a className="underline text-violet-600 dark:text-violet-300 mt-2 inline-block" href={info.u} target="_blank" rel="noopener noreferrer">gov.uz/oz/uzbmb</a></div>
+    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{list.map((d,i)=>{const b=best[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col`}><p className="text-xs text-slate-500">{i+1} / {list.length}</p><h4 className="font-semibold mt-1 leading-snug">{d.name}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')}{b!=null?` · ${tr('Best')}: ${b}/${d.qs.length}`:''}</p><button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setCur(d.id)}>{b!=null?tr('Try again'):tr('Start')}</button></div>})}</div></div>;
+}
+
+function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['exams','DTM · CEFR · Milliy','trophy'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='exams'?<Exams/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
 
 
 // Shrink photos before sending: faster uploads and far less storage. GIFs and small files are kept as they are.
@@ -1156,7 +1176,7 @@ const L=({l,children})=><label className="block text-sm font-medium">{tr(l)}<div
 function Profile({me,setMe,pr,tok,flash,tab,setTab,friends}){
   const [f,setF]=useState(me),[ok,setOk]=useState(false),dirty=useRef(false),set=k=>e=>{dirty.current=true;setF({...f,[k]:e.target.value});setOk(false)};
   useEffect(()=>{if(!dirty.current)setF(me)},[me]);
-  const need=[!(f.name||'').trim()&&'Full name',!(+f.age>=10)&&'Age',!(f.major||'').trim()&&'Major / field of study',(f.type==='School'?!(f.target||'').trim():!(f.inst||'').trim())&&(f.type==='School'?'Target university':'Educational institution')].filter(Boolean);
+  const need=[!(f.name||'').trim()&&'Full name',!(+f.age>=12)&&'Age',!(f.major||'').trim()&&'Major / field of study',(f.type==='School'?!(f.target||'').trim():!(f.inst||'').trim())&&(f.type==='School'?'Target university':'Educational institution')].filter(Boolean);
   const pick=e=>{const file=e.target.files[0];if(!file)return;const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=192;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);dirty.current=true;setF(v=>({...v,photo:c.toDataURL('image/jpeg',.82)}));setOk(false);URL.revokeObjectURL(u)};img.src=u};
 
   const lk=lookOf(f);const setLk=(k,v)=>{dirty.current=true;setOk(false);setF(x=>({...x,look:{...lookOf(x),[k]:v}}))};
@@ -1166,7 +1186,7 @@ function Profile({me,setMe,pr,tok,flash,tab,setTab,friends}){
     <div className="space-y-4 min-w-0 up">
       <div className="overflow-x-auto -mx-1 px-1"><Tabs v={tab} set={setTab} opts={[['info','Profile info','user'],['look','Appearance','brush'],['tokens','Tokens','coin']]}/></div>
       {tab==='info'&&<section className={`${card} hover:translate-y-0 p-5 sm:p-6 space-y-4`}><div className="flex flex-wrap items-center gap-4"><BigAv p={f} lk={lk} size="w-16 h-16" txt="text-xl"/><div className="flex flex-wrap gap-2"><label className={ghost+' cursor-pointer !py-2 !px-3'}><I n="image" c="w-4 h-4"/>{f.photo?tr('Change photo'):tr('Upload photo')}<input type="file" accept="image/*" className="hidden" onChange={pick}/></label>{f.photo&&<button className={ghost+' !py-2 !px-3'} onClick={()=>{dirty.current=true;setF({...f,photo:''});setOk(false)}}>{tr("Remove")}</button>}</div></div>
-      <div className="grid sm:grid-cols-2 gap-4"><L l="Full name"><input className={inp} value={f.name} onChange={set('name')}/></L><L l="Age"><input type="number" min="13" max="60" className={inp} value={f.age} onChange={set('age')}/></L><L l="Institution type"><select className={inp} value={f.type||'University'} onChange={set('type')}><option value="University">{tr("University")}</option><option value="School">{tr("School")}</option></select></L>
+      <div className="grid sm:grid-cols-2 gap-4"><L l="Full name"><input className={inp} value={f.name} onChange={set('name')}/></L><L l="Age"><input type="number" min="12" max="60" className={inp} value={f.age} onChange={set('age')}/></L><L l="Institution type"><select className={inp} value={f.type||'University'} onChange={set('type')}><option value="University">{tr("University")}</option><option value="School">{tr("School")}</option></select></L>
         <L l="Major / field of study"><select className={inp} value={MAJORS.some(m=>m.en===f.major)?f.major:(f.major?'__other':'')} onChange={e=>{dirty.current=true;setOk(false);setF({...f,major:e.target.value==='__other'?' ':e.target.value})}}><option value="">{tr('Choose…')}</option>{MAJORS.map(m=><option key={m.en} value={m.en}>{L3(m.name)}</option>)}<option value="__other">{tr('Other')}</option></select>{f.major&&!MAJORS.some(m=>m.en===f.major)&&<input className={inp+' mt-2'} placeholder={tr('Your major')} value={f.major.trim()} onChange={set('major')}/>}</L>{f.type==='School'?<L l="Target university"><input list="ins" className={inp} placeholder={tr('Your dream university')} value={f.target||''} onChange={set('target')}/><datalist id="ins">{INST.map(i=><option key={i.n} value={i.n}/>)}</datalist></L>:<L l="Educational institution"><input list="ins" className={inp} value={f.inst} onChange={set('inst')}/><datalist id="ins">{INST.map(i=><option key={i.n} value={i.n}/>)}</datalist></L>}</div>
       <L l="I’m looking for"><select className={inp} value={f.mode} onChange={set('mode')}><option value="partner">{tr("Study partner")}</option><option value="cofounder">{tr("Startup co-founder")}</option><option value="both">{tr("Both")}</option></select></L><L l="Skills (comma separated)"><input className={inp} value={f.skills} onChange={set('skills')}/></L><L l="Goals"><textarea rows="3" className={inp} value={f.goal} onChange={set('goal')}/></L>
       </section>}
@@ -1754,22 +1774,22 @@ function AuthCard({api}){
 const Mark=()=><span className="font-display text-xl tracking-tight">Study<span className="text-violet-600">match</span></span>;
 const LangSwitch=({lang,set})=><div className="flex text-xs font-semibold border border-slate-200 dark:border-white/15 rounded-lg overflow-hidden">{['en','ru','uz'].map(l=><button key={l} onClick={()=>set(l)} className={`px-2.5 py-1.5 uppercase transition ${lang===l?'bg-slate-900 text-white dark:bg-white dark:text-slate-900':'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10'}`}>{l}</button>)}</div>;
 
-function Landing({onEnter,onAdmin,dark,setDark,lang,setLang}){
+function Landing({onEnter,onAdmin,dark,setDark,lang,setLang,signed}){
   const F=[['People','Filter by major, age, school and skills. Send a request, then chat or call inside the site.'],['Universities','The QS World University Rankings 2027 top 100, with country, city and a link to each QS profile.'],['Schools with scholarships','Schools that have offered scholarships to Uzbek students, and how to apply.'],['Exams','Find your study match for exam preparation or building a startup. Guides, practice tests, scholarships and files students share.'],['Calendar','Deadlines and study sessions with friends in one place.'],['Essays','Read essays with reviews, or post your own.'],['Dashboard','Your week at a glance: focus time, streak, level, upcoming sessions and your best matches.'],['Focus timer','A built-in Pomodoro timer. Every focus minute earns XP and keeps your streak alive.'],['Match score','See how well each student fits you, based on major, skills, goals and age.']];
   const Q=[['Who is it for?','Students in schools and universities who want a study partner, a co-founder, or just clearer information about studying abroad.'],['How do I join?','Open the invite link, make a profile, and you show up for other members.'],['Is the university data official?','Ranks and names come from the QS World University Rankings 2027. Each university links to its own QS page for details.']];
   const go=t=>()=>{window.scrollTo(0,0);onEnter(t)};
   return <div className="min-h-screen">
     <header className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between"><Mark/><div className="flex items-center gap-2"><LangSwitch lang={lang} set={setLang}/><button onClick={()=>setDark(!dark)} className="p-2 rounded-lg border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/10" aria-label={tr('Toggle theme')}><I n={dark?'sun':'moon'} c="w-4 h-4"/></button></div></header>
     <section className="max-w-5xl mx-auto px-5 pt-14 sm:pt-24 pb-16 border-b border-slate-200 dark:border-white/10">
-      <h1 className="text-4xl sm:text-6xl leading-[1.05] max-w-3xl">{tr('Find someone to study with. Or to build something with.')}</h1>
+      <h1 className="text-4xl sm:text-6xl leading-[1.05] max-w-3xl">{tr('Your next study buddy or co-founder is right here.')}</h1>
       <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl">{tr('Find your study match for exam preparation or building a startup. Studymatch is where students in Uzbekistan and beyond find study partners and co-founders, prepare for exams, and compare universities and scholarships without ten tabs open.')}</p>
-      <div className="mt-8 flex flex-wrap gap-3"><button onClick={go('profile')} className={prim+' !px-6 !py-3'}>{tr('Create a profile')}</button><button onClick={go('dashboard')} className={ghost+' !px-6 !py-3'}><I n="grid" c="w-4 h-4"/>{tr('Open dashboard')}</button><button onClick={go('discover')} className={ghost+' !px-6 !py-3'}>{tr('Look around')}</button></div>
+      <div className="mt-8 flex flex-wrap gap-3">{!signed&&<button onClick={go('profile')} className={prim+' !px-6 !py-3'}>{tr('Create a profile')}</button>}<button onClick={go('dashboard')} className={(signed?prim:ghost)+' !px-6 !py-3'}><I n="grid" c="w-4 h-4"/>{tr('Open dashboard')}</button><button onClick={go('discover')} className={ghost+' !px-6 !py-3'}>{tr('Look around')}</button></div>
     </section>
     <section className="max-w-5xl mx-auto px-5 py-16 border-b border-slate-200 dark:border-white/10"><h2 className="text-3xl mb-10">{tr('What is inside')}</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8">{F.map(([t,d],i)=><div key={t} className="flex gap-4"><span className="font-display text-violet-600 text-xl w-6">{i+1}</span><div><h3 className="font-semibold flex items-center gap-2">{tr(t)}{i>5&&<span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-violet-600 text-white">{tr('New')}</span>}</h3><p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{tr(d)}</p></div></div>)}</div></section>
     <section className="max-w-5xl mx-auto px-5 py-16 border-b border-slate-200 dark:border-white/10 grid md:grid-cols-[1fr_2fr] gap-8"><h2 className="text-3xl">{tr('Why it exists')}</h2><p className="text-slate-600 dark:text-slate-300 text-lg">{tr('Information about studying abroad is scattered across channels, PDFs and chat threads. Studymatch puts the useful parts in one place, in Uzbek, Russian and English.')}</p></section>
     <section className="max-w-5xl mx-auto px-5 py-16"><h2 className="text-3xl mb-8">{tr('Questions')}</h2><div className="divide-y divide-slate-200 dark:divide-white/10 border-y border-slate-200 dark:border-white/10">{Q.map(([q,a])=><details key={q} className="py-4 group"><summary className="cursor-pointer list-none flex justify-between font-medium">{tr(q)}<span className="text-violet-600 group-open:rotate-45 transition-transform"><I n="plus" c="w-4 h-4"/></span></summary><p className="text-sm text-slate-600 dark:text-slate-300 mt-3 max-w-2xl">{tr(a)}</p></details>)}</div>
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4"><p className="text-xs text-slate-500">Studymatch · {tr('University ranks')}: QS World University Rankings 2027</p><button onClick={go('profile')} className={prim}>{tr('Create a profile')}</button></div><div className="text-center mt-10"><button onClick={onAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></div></section>
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-4"><p className="text-xs text-slate-500">Studymatch · {tr('University ranks')}: QS World University Rankings 2027</p>{!signed&&<button onClick={go('profile')} className={prim}>{tr('Create a profile')}</button>}</div><div className="text-center mt-10"><button onClick={onAdmin} className="text-[10px] text-slate-400/50 hover:text-slate-500">admin</button></div></section>
   </div>;
 }
 
@@ -2096,10 +2116,9 @@ function App(){
   const setSide=v=>{setSide0(v);lsSet('sm-side',v)};
   SRV.set=setSrvTok;
   const [me,setMe]=useState({name:'',age:'',major:'',inst:'',skills:'',goal:'',mode:'both',type:'University',target:''}),[joined,setJoined]=useState(false);
-  const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[people,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
+  const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[members,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
   const [duels,setDuels]=useState([]),[duelp,setDuelp]=useState([]),[menuOpen,setMenuOpen]=useState(false);
   const [authApi,setAuthApi]=useState(null),[auth,setAuth]=useState(undefined),[tests,setTests]=useState([]),[uinfoArr,setUinfoArr]=useState([]),[admin,setAdmin]=useState(()=>location.hash==='#admin'),[landing,setLanding]=useState(true),[active,setActive]=useState(null),[inv,setInv]=useState(false),[toast,setToast]=useState(''),[cmd,setCmd]=useState(null),[nOpen,setNOpen]=useState(false),[seen,setSeen]=useState(0),[mf,setMf]=useState('');
-  PEOPLE=people;
   const setLang=l=>{setLang0(l);setLangS(l)};
   useEffect(()=>{document.documentElement.classList.toggle('dark',dark);document.documentElement.lang=lang},[dark,lang]);
   const setDark=v=>{setDark0(v);putSet({theme:v?'dark':'light'})};
@@ -2133,11 +2152,14 @@ function App(){
   const delDeadline=d=>db.collection('data/users/'+myId).doc(d.id).delete().catch(()=>{});
   // connections
   const friends=new Set(reqs.filter(r=>r.status==='accepted').map(r=>r.from===myId?r.to:r.from));
+  // Safety: students under 18 and adults do not see each other (existing connections stay). Visitors without a profile see adults only.
+  const people=useMemo(()=>members.filter(p=>friends.has(p.id)||(joined?(+p.age<18)===(+me.age<18):+p.age>=18)),[members,joined,me.age,reqs,myId]);
+  PEOPLE=people;
   const focusA=useFocus(),prA=useProgress({joined,friends,all,myId,sess,deadlines,focus:focusA}),tok=useTokens({joined,friends,all,myId,focus:focusA,srv:srvTok});
   const reqsAcc=reqs.filter(r=>r.status==='accepted').length,myMsgs=all.filter(m=>m.from===myId).length;
   useEffect(()=>{if(!SRV.api)return;const t=setTimeout(()=>srvCall(x=>x.balance()),1200);return()=>clearTimeout(t)},[reqsAcc,myMsgs,joined]);
   const sent=new Set(reqs.filter(r=>r.status==='pending'&&r.from===myId).map(r=>r.to));
-  const received=new Map(reqs.filter(r=>r.status==='pending'&&r.to===myId).map(r=>[r.from,r]));
+  const received=new Map(reqs.filter(r=>r.status==='pending'&&r.to===myId&&people.some(p=>p.id===r.from)).map(r=>[r.from,r]));
   const connect=id=>{if(!db)return need();if(sent.has(id)||friends.has(id))return;db.collection('requests').add({from:myId,to:id,status:'pending',ts:Date.now()}).then(()=>flash(tr('Request sent'))).catch(()=>flash(tr('Could not send request.')))};
   const answerReq=(r,st)=>db.collection('requests').doc(r.id).update({from:r.from,to:r.to,status:st,ts:r.ts,ats:Date.now()}).catch(()=>flash(tr('Could not update.')));
   const book=o=>db.collection('sessions').add({from:myId,to:o.to,title:o.title,date:o.date,time:o.time,status:'pending',ts:Date.now()}).then(()=>flash(tr('Invitation sent'))).catch(()=>flash(tr('Could not send.')));
@@ -2151,7 +2173,7 @@ function App(){
   const duelSeen=useRef(new Set());
   useEffect(()=>{duelInv.forEach(d=>{if(duelSeen.current.has(d.id))return;duelSeen.current.add(d.id);try{SND.ping()}catch(e){}notify(tr('Duel challenge'),`${nm(d.from)} ${tr('challenged you to a duel')}`,{tag:'duel'})})},[duelInv.map(d=>d.id).join()]);
   const N=[];const soon=iso(new Date(Date.now()+3*864e5));
-  reqs.forEach(r=>{if(r.to===myId&&r.status==='pending')N.push({k:'q'+r.id,type:'request',ts:r.ts,req:r,text:`${nm(r.from)} ${tr('wants to connect')}`,unread:true});if(r.from===myId&&r.status==='accepted')N.push({k:'a'+r.id,type:'accepted',ts:r.ats||r.ts,from:r.to,text:`${nm(r.to)} ${tr('accepted your request')}`,unread:(r.ats||0)>seen})});
+  reqs.forEach(r=>{if(r.to===myId&&r.status==='pending'&&received.has(r.from))N.push({k:'q'+r.id,type:'request',ts:r.ts,req:r,text:`${nm(r.from)} ${tr('wants to connect')}`,unread:true});if(r.from===myId&&r.status==='accepted')N.push({k:'a'+r.id,type:'accepted',ts:r.ats||r.ts,from:r.to,text:`${nm(r.to)} ${tr('accepted your request')}`,unread:(r.ats||0)>seen})});
   const by={};all.filter(m=>m.to===myId&&m.ts>seen&&!(tab==='messages'&&active===m.from)).forEach(m=>{(by[m.from]=by[m.from]||[]).push(m)});
   Object.entries(by).forEach(([f,a])=>N.push({k:'m'+f+a.length,type:'msg',from:f,ts:Math.max(...a.map(x=>x.ts)),text:`${nm(f)}: ${a.length} ${tr('new messages')}`,unread:true}));
   sess.forEach(s=>{if(s.to===myId&&s.status==='pending')N.push({k:'s'+s.id,type:'session',ts:s.ts,sess:s,text:`${nm(s.from)} ${tr('invites you to a session')}: ${s.title}, ${s.date} ${s.time}`,unread:true});if(s.from===myId&&s.status!=='pending')N.push({k:'sr'+s.id+s.status,type:'sessionReply',ts:s.ats||s.ts,text:`${nm(s.to)} ${s.status==='accepted'?tr('accepted'):tr('declined')} ${tr('your session')}: ${s.title}`,unread:(s.ats||0)>seen})});
@@ -2178,7 +2200,7 @@ function App(){
   const copy=()=>{try{navigator.clipboard.writeText(LINK).then(()=>flash(tr('Link copied')),()=>flash(tr('Select the link and copy it')))}catch(e){flash(tr('Select the link and copy it'))}};
   const uinfo=Object.fromEntries(uinfoArr.map(x=>[x.id,x]));
   const goAdmin=()=>{location.hash='admin';setAdmin(true)};
-  const nav=[['dashboard','Dashboard','grid'],['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['ai','AI assistant','sparkle'],['profile','Profile','user'],['settings','Settings','gear']];
+  const nav=[['dashboard','Dashboard','grid'],['discover','Discover','users'],['majors','Majors','cap'],['institutions','Institutions','building'],['materials','Materials','book'],['scholarships','Scholarships','star'],['calendar','Calendar','calendar'],['messages','Messages','msg'],['ai','AI assistant','sparkle'],['profile','Profile','user'],['settings','Settings','gear']];
   useEffect(()=>{const k=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalOpen(o=>!o)}};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[]);
   const palItems=[...nav.map(([k,l,ic])=>({id:'t'+k,ic,label:tr(l),hint:tr('Page'),run:()=>{setLanding(false);setTab(k)}})),
     {id:'focus',ic:'clock',label:tr('Start focus'),kw:'pomodoro timer',run:()=>{setLanding(false);setTimerOpen(true)}},
@@ -2187,8 +2209,8 @@ function App(){
     ...['en','ru','uz'].map(l=>({id:'l'+l,ic:'msg',label:{en:'English',ru:'Русский',uz:'O‘zbekcha'}[l],hint:tr('Language'),run:()=>setLang(l)})),
     ...people.filter(p=>friends.has(p.id)).map(p=>({id:'c'+p.id,ic:'msg',label:`${tr('Message')}: ${p.name}`,run:()=>{setLanding(false);openChat(p.id)}})),
     {id:'about',ic:'star',label:tr('About Studymatch'),run:()=>setLanding(true)}];
-  if(admin)return <Admin db={db} people={people} mats={mats} ess={ess} tests={tests} uinfo={uinfo} onExit={()=>setAdmin(false)}/>;
-  if(landing)return <><Landing onAdmin={goAdmin} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onEnter={t=>{setTab(t);setLanding(false)}}/><Palette open={palOpen} setOpen={setPalOpen} items={palItems}/></>;
+  if(admin)return <Admin db={db} people={members} mats={mats} ess={ess} tests={tests} uinfo={uinfo} onExit={()=>setAdmin(false)}/>;
+  if(landing)return <><Landing signed={joined||!!(auth&&!auth.anon)} onAdmin={goAdmin} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onEnter={t=>{setTab(t);setLanding(false)}}/><Palette open={palOpen} setOpen={setPalOpen} items={palItems}/></>;
   return <div className="min-h-screen" onClick={()=>nOpen&&togglePanel()}>
     {(()=>{const rd=lsGet('sm-read-'+myId,{});const um=all.filter(m=>m.to===myId&&m.ts>(rd[m.from]||0)&&!(tab==='messages'&&active===m.from)).length;return <Sidebar nav={nav} tab={tab} setTab={setTab} c={side} setC={setSide} me={me} joined={joined} tok={tok} badges={{messages:um,discover:received.size||0}} dark={dark} setDark={setDark} lang={lang} setLang={setLang} onSearch={()=>setPalOpen(true)} onInvite={()=>setInv(true)} onLogo={()=>setLanding(true)} onTokens={()=>{setProfTab('tokens');setTab('profile')}} unread={unread} nOpen={nOpen} togglePanel={togglePanel} panel={<NotifPanel pos="absolute left-full top-0 ml-3" items={N} onClose={togglePanel} go={goN} answerReq={answerReq} answerSess={answerSess} askDesktop={askDesktop}/>}/>})()}
     <div className={side?'lg:pl-[100px]':'lg:pl-[17.5rem]'}>
@@ -2205,11 +2227,13 @@ function App(){
     <main className="max-w-6xl mx-auto px-4 lg:px-8 py-8 pb-28 lg:pb-12" key={tab}>
       {window.__SM_DEMO&&tab==='dashboard'&&<div className="mb-4 text-xs text-slate-500 flex items-center gap-2"><span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 font-bold">DEMO</span>{tr('Sample students, and your data stays in this browser.')}</div>}
       {!joined&&tab!=='profile'&&<div className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-violet-100 dark:bg-violet-500/15 text-violet-900 dark:text-violet-200 text-sm up"><span>{tr('Create your profile to appear in Discover and start chatting.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>}
+      {tab==='dashboard'&&<ScholarTeaser open={()=>setTab('scholarships')}/>}
       {tab==='dashboard'&&<Dashboard me={me} myId={myId} joined={joined} friends={friends} all={all} sess={sess} deadlines={deadlines} received={received} connect={connect} accept={answerReq} openChat={openChat} setTab={setTab} invite={()=>setInv(true)} openTimer={()=>setTimerOpen(true)} seen={seen}/>}
       {tab==='discover'&&<Discover me={me} joined={joined} myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
       {tab==='majors'&&<Majors goMajor={m=>{setMf(m);setTab('discover')}}/>}
       {tab==='institutions'&&<Institutions uinfo={uinfo}/>}
       {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests} people={people} friends={friends} duels={duels} duelp={duelp}/>}
+      {tab==='scholarships'&&<Scholarships age={joined?+me.age:0} askAi={()=>setTab('ai')}/>}
       {tab==='calendar'&&<Calendar myId={myId} friends={friends} deadlines={deadlines} sessions={sess} addDeadline={addDeadline} toggleDeadline={toggleDeadline} delDeadline={delDeadline} book={book} answer={answerSess} cancel={cancelSess} call={startCall}/>}
       {tab==='ai'&&<AiTutor me={me} myId={myId} flash={flash} goProfile={()=>setTab('profile')}/>}
       {tab==='settings'&&<Settings lang={lang} setLang={setLang} setTheme={setTheme} flash={flash} myId={myId}/>}

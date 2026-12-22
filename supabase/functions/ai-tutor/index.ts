@@ -12,6 +12,21 @@ const MAX_TURNS = 24;            // history sent to the model
 const MAX_CHARS = 8000;          // per message
 const MAX_IMAGE_B64 = 2_800_000; // ~2 MB image after base64
 
+// The same list the Scholarships page shows, so the assistant knows about new entries without a redeploy.
+const SCHOLAR_URL = "https://studymatch.website/scholarships.json";
+let scholarCache = { at: 0, text: "" };
+async function scholarshipList(): Promise<string> {
+  if (Date.now() - scholarCache.at < 3_600_000) return scholarCache.text;
+  try {
+    const r = await fetch(SCHOLAR_URL, { signal: AbortSignal.timeout(4000) });
+    const d = await r.json();
+    const lines = d.items.map((x: Record<string, unknown>) =>
+      `- ${x.name} (${x.country}; ${x.level}; age ${x.minAge}${x.maxAge ? "-" + x.maxAge : "+"}): ${x.cover}. Deadline: ${x.deadline}. ${x.url}`);
+    scholarCache = { at: Date.now(), text: `Scholarship list from the Studymatch Scholarships page (updated ${d.updated}). Prefer it, give the official link, and remind the student to confirm dates there:\n${lines.join("\n")}` };
+  } catch { scholarCache = { at: Date.now() - 3_300_000, text: scholarCache.text }; }
+  return scholarCache.text;
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -69,7 +84,7 @@ Deno.serve(async (req: Request) => {
   if (messages[0].role !== "user") messages.shift();
 
   const p = body.profile || {};
-  const about = [p.major && `Field of study: ${String(p.major).slice(0, 80)}`, p.goal && `Goal: ${String(p.goal).slice(0, 200)}`, p.target && `Target university: ${String(p.target).slice(0, 120)}`].filter(Boolean).join("\n");
+  const about = [p.major && `Field of study: ${String(p.major).slice(0, 80)}`, p.goal && `Goal: ${String(p.goal).slice(0, 200)}`, p.target && `Target university: ${String(p.target).slice(0, 120)}`].concat(await scholarshipList()).filter(Boolean).join("\n");
 
   const enc = new TextEncoder();
   const send = (c: ReadableStreamDefaultController, o: unknown) => c.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
