@@ -14,3 +14,4 @@ Rules: only real site features and facts; no user profiles or personal data; no 
 |---|---|
 | 2026-12-23 | Overview of all features |
 | 2026-12-23 | How-to with Uzbek female voiceover (Gapiring, voice f1, CC BY 4.0: credit required in caption), 32 s |
+| 2026-12-24 | SAT word quiz (mitigate, ephemeral, ubiquitous), 16 s |
