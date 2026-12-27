@@ -8,6 +8,7 @@ import { SAT_MOCK, SAT_MOCK_MINS, IELTS_MOCK, IELTS_MOCK2, SAT_TESTS, WRITING_PR
 import { SCHOL, SCHOL_ALL, VISA_INFO, UNI_NOTES, NOTES_CHECKED } from './abroad';
 import {qhash,TOKEN_ITEMS} from './tokens';
 import { VOCAB_SETS } from './vocab';
+import { Admission } from './admission';
 import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
 import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
 import { Scholarships, ScholarTeaser } from './scholar';
@@ -852,7 +853,7 @@ function Exams(){
     <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{list.map((d,i)=>{const b=best[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col`}><p className="text-xs text-slate-500">{i+1} / {list.length}</p><h4 className="font-semibold mt-1 leading-snug">{d.name}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')}{b!=null?` · ${tr('Best')}: ${b}/${d.qs.length}`:''}</p><button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setCur(d.id)}>{b!=null?tr('Try again'):tr('Start')}</button></div>})}</div></div>;
 }
 
-function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','guides'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['exams','DTM · CEFR · Milliy','trophy'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='exams'?<Exams/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
+function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','admission'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['admission','Admission','home'],['exams','DTM · CEFR · Milliy','trophy'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='admission'?<Admission openTests={()=>pick('exams')}/>:m==='exams'?<Exams/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
 
 
 // Shrink photos before sending: faster uploads and far less storage. GIFs and small files are kept as they are.

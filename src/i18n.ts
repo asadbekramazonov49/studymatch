@@ -194,6 +194,7 @@ const T: [string, string, string][] = [
 ["Send file","Отправить файл","Fayl yuborish"],
 ["Send invitation","Отправить приглашение","Taklifnoma yuborish"],
 ["Send photo","Отправить фото","Rasm yuborish"],
+["Admission","Поступление","Qabul"],
 ["SAT vocabulary","Словарь SAT","SAT so‘zlari"],
 ["Study plan","План","O‘quv reja"],
 ["Formulas and tips","Формулы и советы","Formulalar va maslahatlar"],
