@@ -11,6 +11,7 @@ import { VOCAB_SETS } from './vocab';
 import { Admission } from './admission';
 import { Lessons } from './lessons';
 import LESSONS from './lessons.data';
+import SAT_LESSONS from './satlessons.data';
 import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
 import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
 import { Scholarships, ScholarTeaser } from './scholar';
@@ -337,9 +338,9 @@ const Av=({p,s,x=''})=>{const f=p&&p.look&&p.look.frame;if(!f||f==='f-none')retu
 const Chip=({children,c=''})=><span className={`px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 ${c}`}>{children}</span>;
 const card='rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 transition-colors hover:border-slate-300 dark:hover:border-white/25';
 const inp='w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-violet-500/60 transition';
-const btn='inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all active:scale-95';
-const prim=`${btn} text-white bg-violet-600 hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed`;
-const ghost=`${btn} border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10`;
+const btn='inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold select-none transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[.97] disabled:hover:translate-y-0';
+const prim=`${btn} text-white bg-gradient-to-b from-violet-500 to-violet-600 hover:to-violet-700 shadow-sm shadow-violet-600/30 hover:shadow-md hover:shadow-violet-600/30 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none`;
+const ghost=`${btn} border border-slate-200 dark:border-white/15 shadow-sm hover:border-violet-400 dark:hover:border-violet-400/60 hover:bg-violet-50 dark:hover:bg-violet-500/10`;
 
 // Rendered into <body> so a transformed parent (cards with hover/animation) cannot move it off screen.
 const Modal=({onClose,children})=>{useEffect(()=>{const k=e=>{if(e.key==='Escape')onClose&&onClose()};addEventListener('keydown',k);return()=>removeEventListener('keydown',k)},[onClose]);return createPortal(<div className="fixed inset-0 z-50 grid place-items-center p-4 bg-slate-950/60 backdrop-blur-sm" onClick={onClose}><div className="pop relative w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-white/10 p-6 shadow-2xl" onClick={e=>e.stopPropagation()}><button onClick={onClose} className="absolute z-20 right-4 top-4 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-white/10"><I n="x" c="w-4 h-4"/></button>{children}</div></div>,document.body)};
@@ -701,13 +702,16 @@ function Flashcards(){
 }
 
 function SatPrep(){
-  const [drill,setDrill]=useState(null),[rev,setRev]=useState(null),[stats,setStats]=useState(()=>lsGet('sm-drills',{})),[sec,setSec]=useState('Math'),[view,setView]=useState(()=>lsGet('sm-sat-view','vocab'));
+  const [drill,setDrill]=useState(null),[rev,setRev]=useState(null),[stats,setStats]=useState(()=>lsGet('sm-drills',{})),[sec,setSec]=useState('Math'),[view,setView]=useState(()=>lsGet('sm-sat-view2','video'));
   if(drill){const d=SAT_DRILLS.find(x=>x.id===drill);
     return <QuizRun key={drill+(rev?'r':'')} review={!!rev} init={rev||{}} title={d.name} sub={`SAT · ${tr(d.sec)} · ${tr('Drill')}`} qs={d.qs} mins={d.sec==='Math'?8:6}
       onBack={()=>{setDrill(null);setRev(null)}} onFinish={a=>{const c=countRight(d.qs,a);const v={...stats,[d.id]:Math.max(stats[d.id]||0,c)};setStats(v);lsSet('sm-drills',v);setRev(a);if(c===d.qs.length)confetti()}}/>}
   return <div>
     <Head t="SAT prep" s="A study plan, drills for every skill on the test, the formulas to know, and words to learn."/>
-    <div className="mb-6"><Tabs v={view} set={v=>{setView(v);lsSet('sm-sat-view',v)}} opts={[['vocab','Vocabulary','book'],['drills','Skill drills','target'],['plan','Study plan','calendar'],['sheet','Formulas and tips','bulb']]}/></div>
+    <div className="mb-6"><Tabs v={view} set={v=>{setView(v);lsSet('sm-sat-view2',v)}} opts={[['video','Video walkthroughs','play'],['vocab','Vocabulary','book'],['drills','Skill drills','target'],['plan','Study plan','calendar'],['sheet','Formulas and tips','bulb']]}/></div>
+    {view==='video'&&<section><Tabs v={sec} set={setSec} opts={[['Math','Math'],['Reading and Writing','English']]}/>
+      <p className="text-sm text-slate-500 my-3">{tr('Walkthroughs of official College Board practice tests. The test after each video uses our own practice questions from the same section.')}</p>
+      <Lessons key={sec} lessons={SAT_LESSONS[sec]} sets={SAT_DRILLS} Quiz={QuizRun}/></section>}
     {view==='vocab'&&<Flashcards/>}
     {view==='plan'&&<StudyPlan/>}
     {view==='drills'&&<section><div className="flex flex-wrap items-end justify-between gap-3 mb-4"><div><h3 className="font-display text-xl">{tr('Skill drills')}</h3><p className="text-sm text-slate-500">{tr('Five questions per skill, grouped like the official SAT domains, with explanations.')}</p></div><Tabs v={sec} set={setSec} opts={[['Math','Math'],['Reading and Writing','Reading and Writing']]}/></div>

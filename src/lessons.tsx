@@ -6,6 +6,8 @@ import { LANG } from './i18n';
 import { Player } from './player';
 
 const L=(uz,ru,en)=>LANG==='ru'?ru:LANG==='en'?en:uz;
+const B='inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all hover:-translate-y-px active:translate-y-0 active:scale-[.97] ';
+const line=B+'border border-slate-200 dark:border-white/15 shadow-sm hover:border-violet-400';
 const card='rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900';
 const load=()=>{try{return JSON.parse(localStorage.getItem('sm-lessons'))||{}}catch(e){return {}}};
 
@@ -20,14 +22,14 @@ export function Lessons({lessons,sets,Quiz}){
   if(cur!=null&&lessons[cur]){const l=lessons[cur],s=state[l.yt]||{},qs=qsOf(l);
     if(quiz)return <Quiz key={l.yt+(result?'r':'')} review={!!result} init={result||{}} title={l.title} qs={qs} mins={0} onBack={()=>{setQuiz(false);setResult(null)}}
       onFinish={a=>{const c=qs.filter((q,i)=>a[i]===q.ans).length;mark(l.yt,{score:Math.max(s.score||0,c)});setResult(a)}}/>;
-    return <div className="max-w-3xl"><button className="text-sm font-semibold text-violet-600 dark:text-violet-300 mb-3" onClick={()=>setCur(null)}>← {L('Barcha darslar','Все уроки','All lessons')}</button>
+    return <div className="max-w-3xl"><button className={line+' mb-3 !py-2'} onClick={()=>setCur(null)}>← {L('Barcha darslar','Все уроки','All lessons')}</button>
       <p className="text-xs text-slate-500">{l.unit} · {cur+1} / {lessons.length}</p><h3 className="font-semibold text-lg mb-3">{l.title}</h3>
       <Player key={l.yt} id={l.yt} title={l.title} onEnded={()=>mark(l.yt,{watched:true})}/>
       <p className="text-xs text-slate-500 mt-2">{L('Video muallifi','Автор видео','Video by')}: {l.by} · <a className="underline" href={`https://www.youtube.com/watch?v=${l.yt}`} target="_blank" rel="noopener noreferrer">YouTube</a></p>
       <div className="flex flex-wrap gap-2 mt-4">
-        <button aria-pressed={!!s.watched} onClick={()=>mark(l.yt,{watched:!s.watched})} className={`rounded-xl px-4 py-2.5 text-sm font-semibold border ${s.watched?'bg-emerald-600 border-emerald-600 text-white':'border-slate-200 dark:border-white/10 hover:border-emerald-500'}`}>{s.watched?'✓ '+L('Ko‘rildi','Просмотрено','Watched'):L('Ko‘rdim deb belgilash','Отметить просмотренным','Mark as watched')}</button>
-        {qs.length>0&&<button onClick={()=>{mark(l.yt,{watched:true});setQuiz(true)}} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700">{L('Testni yechish','Пройти тест','Take the test')} ({qs.length})</button>}
-        {cur+1<lessons.length&&<button onClick={()=>open(cur+1)} className="rounded-xl px-4 py-2.5 text-sm font-semibold border border-slate-200 dark:border-white/10">{L('Keyingi dars','Следующий урок','Next lesson')} →</button>}
+        <button aria-pressed={!!s.watched} onClick={()=>mark(l.yt,{watched:!s.watched})} className={s.watched?B+'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm':line}>{s.watched?'✓ '+L('Ko‘rildi','Просмотрено','Watched'):L('Ko‘rdim deb belgilash','Отметить просмотренным','Mark as watched')}</button>
+        {qs.length>0&&<button onClick={()=>{mark(l.yt,{watched:true});setQuiz(true)}} className={B+'text-white bg-gradient-to-b from-violet-500 to-violet-600 hover:to-violet-700 shadow-sm shadow-violet-600/30'}>{L('Testni yechish','Пройти тест','Take the test')} ({qs.length})</button>}
+        {cur+1<lessons.length&&<button onClick={()=>open(cur+1)} className={line}>{L('Keyingi dars','Следующий урок','Next lesson')} →</button>}
       </div>
       {s.score!=null&&<p className="text-sm mt-3">{L('Eng yaxshi natija','Лучший результат','Best score')}: <b>{s.score}/{qs.length}</b></p>}</div>}
 
