@@ -1,0 +1,250 @@
+#Oila
+die Mutter|ona
+der Vater|ota
+der Bruder|aka-uka
+die Schwester|opa-singil
+#Qarindoshlar
+die Großmutter|buvi
+der Großvater|bobo
+der Onkel|amaki/tog‘a
+die Tante|amma/xola
+#Uy
+das Haus|uy
+das Zimmer|xona
+die Küche|oshxona
+das Fenster|deraza
+#Jihozlar
+der Tisch|stol
+der Stuhl|stul
+das Bett|karavot
+der Schrank|shkaf
+#Maktab
+die Schule|maktab
+der Lehrer|o‘qituvchi
+der Schüler|o‘quvchi
+die Klasse|sinf
+#O‘quv qurollari
+das Buch|kitob
+das Heft|daftar
+der Bleistift|qalam
+die Tasche|sumka
+#Ovqat
+das Brot|non
+der Käse|pishloq
+das Fleisch|go‘sht
+das Ei|tuxum
+#Ichimliklar
+das Wasser|suv
+die Milch|sut
+der Saft|sharbat
+der Tee|choy
+#Mevalar
+der Apfel|olma
+die Birne|nok
+die Traube|uzum
+die Kirsche|olcha
+#Sabzavotlar
+die Kartoffel|kartoshka
+die Zwiebel|piyoz
+die Möhre|sabzi
+die Gurke|bodring
+#Ranglar
+rot|qizil
+blau|ko‘k
+grün|yashil
+gelb|sariq
+#Sonlar
+eins|bir
+zwei|ikki
+drei|uch
+vier|to‘rt
+#Sonlar 2
+sieben|yetti
+acht|sakkiz
+neun|to‘qqiz
+zehn|o‘n
+#Hafta kunlari
+Montag|dushanba
+Dienstag|seshanba
+Freitag|juma
+Sonntag|yakshanba
+#Fasllar
+der Frühling|bahor
+der Sommer|yoz
+der Herbst|kuz
+der Winter|qish
+#Vaqt
+heute|bugun
+morgen|ertaga
+gestern|kecha
+jetzt|hozir
+#Tana
+der Kopf|bosh
+die Hand|qo‘l
+das Auge|ko‘z
+das Ohr|quloq
+#Kiyim
+das Hemd|ko‘ylak
+die Hose|shim
+der Schuh|poyabzal
+der Mantel|palto
+#Shahar
+die Straße|ko‘cha
+der Bahnhof|vokzal
+die Apotheke|dorixona
+das Krankenhaus|kasalxona
+#Transport
+der Bus|avtobus
+der Zug|poyezd
+das Flugzeug|samolyot
+das Fahrrad|velosiped
+#Kasblar
+der Arzt|shifokor
+der Koch|oshpaz
+der Fahrer|haydovchi
+der Bauer|dehqon
+#Hayvonlar
+der Hund|it
+die Katze|mushuk
+das Pferd|ot
+die Kuh|sigir
+#Tabiat
+der Baum|daraxt
+der Berg|tog‘
+der Fluss|daryo
+der Himmel|osmon
+#Ob-havo
+der Regen|yomg‘ir
+der Schnee|qor
+der Wind|shamol
+die Sonne|quyosh
+#Fe’llar 1
+gehen|bormoq
+kommen|kelmoq
+essen|yemoq
+trinken|ichmoq
+#Fe’llar 2
+lesen|o‘qimoq
+schreiben|yozmoq
+hören|eshitmoq
+sprechen|gapirmoq
+#Fe’llar 3
+schlafen|uxlamoq
+laufen|yugurmoq
+kaufen|sotib olmoq
+geben|bermoq
+#Sifatlar
+groß|katta
+klein|kichik
+neu|yangi
+alt|eski
+#Sifatlar 2
+schön|chiroyli
+schnell|tez
+teuer|qimmat
+billig|arzon
+#Savol so‘zlari
+wer|kim
+was|nima
+wo|qayerda
+wann|qachon
+#Olmoshlar
+ich|men
+du|sen
+er|u (erkak)
+wir|biz
+#Salomlashish
+Guten Morgen|xayrli tong
+Gute Nacht|xayrli tun
+Danke|rahmat
+Entschuldigung|kechirasiz
+#sein fe’li
+ich ___|bin
+du ___|bist
+er ___|ist
+ihr ___|seid
+#haben fe’li
+ich ___|habe
+du ___|hast
+er ___|hat
+wir ___|haben
+#Präsens: machen
+ich ___|mache
+du ___|machst
+er ___|macht
+wir ___|machen
+#Modal fe’llar
+qila olmoq|können
+shart, majbur|müssen
+istamoq|wollen
+ruxsat bor|dürfen
+#Artikllar
+___ Tisch|der
+___ Lampe|die
+___ Buch|das
+___ Kinder (ko‘plik)|die (ko‘plik)
+#Akkusativ va Dativ
+Ich sehe ___ Mann.|den
+Ich helfe ___ Mann.|dem
+Ich sehe ___ Frau.|die
+Ich helfe ___ Frau.|der
+#Predloglar
+bilan|mit
+uchun|für
+-siz|ohne
+-dan keyin|nach
+#Perfekt
+gehen (er ist ___)|gegangen
+machen (er hat ___)|gemacht
+essen (er hat ___)|gegessen
+kommen (er ist ___)|gekommen
+#Präteritum
+sein (ich ___)|war
+haben (ich ___)|hatte
+gehen (ich ___)|ging
+kommen (ich ___)|kam
+#Ko‘plik
+das Kind|die Kinder
+das Buch|die Bücher
+der Mann|die Männer
+die Frau|die Frauen
+#Qiyosiy daraja
+gut|besser
+viel|mehr
+gern|lieber
+hoch|höher
+#Bog‘lovchilar
+chunki|weil
+lekin|aber
+yoki|oder
+agar|wenn
+#Antonimlar
+heiß|kalt
+hell|dunkel
+früh|spät
+voll|leer
+#Kundalik ishlar
+aufstehen|o‘rnidan turmoq
+frühstücken|nonushta qilmoq
+arbeiten|ishlamoq
+einkaufen|xarid qilmoq
+#Sayohat
+der Koffer|chamadon
+der Pass|pasport
+die Fahrkarte|chipta
+das Hotel|mehmonxona
+#Sog‘liq
+gesund|sog‘lom
+krank|kasal
+das Fieber|isitma
+die Tablette|tabletka
+#Ta’lim va ish
+die Prüfung|imtihon
+die Universität|universitet
+die Arbeit|ish
+das Zeugnis|shahodatnoma
+#Davlat va tillar
+Deutschland|Germaniya
+Österreich|Avstriya
+die Schweiz|Shveytsariya
+Frankreich|Fransiya

@@ -1,0 +1,250 @@
+#Oila
+la mère|ona
+le père|ota
+le frère|aka-uka
+la sœur|opa-singil
+#Qarindoshlar
+la grand-mère|buvi
+le grand-père|bobo
+l’oncle|amaki/tog‘a
+la tante|amma/xola
+#Uy
+la maison|uy
+la chambre|yotoqxona
+la cuisine|oshxona
+la fenêtre|deraza
+#Jihozlar
+la table|stol
+la chaise|stul
+le lit|karavot
+l’armoire|shkaf
+#Maktab
+l’école|maktab
+le professeur|o‘qituvchi
+l’élève|o‘quvchi
+la classe|sinf
+#O‘quv qurollari
+le livre|kitob
+le cahier|daftar
+le crayon|qalam
+le sac|sumka
+#Ovqat
+le pain|non
+le fromage|pishloq
+la viande|go‘sht
+l’œuf|tuxum
+#Ichimliklar
+l’eau|suv
+le lait|sut
+le jus|sharbat
+le thé|choy
+#Mevalar
+la pomme|olma
+la poire|nok
+le raisin|uzum
+la cerise|olcha
+#Sabzavotlar
+la pomme de terre|kartoshka
+l’oignon|piyoz
+la carotte|sabzi
+le concombre|bodring
+#Ranglar
+rouge|qizil
+bleu|ko‘k
+vert|yashil
+jaune|sariq
+#Sonlar
+un|bir
+deux|ikki
+trois|uch
+quatre|to‘rt
+#Sonlar 2
+sept|yetti
+huit|sakkiz
+neuf|to‘qqiz
+dix|o‘n
+#Hafta kunlari
+lundi|dushanba
+mardi|seshanba
+vendredi|juma
+dimanche|yakshanba
+#Fasllar
+le printemps|bahor
+l’été|yoz
+l’automne|kuz
+l’hiver|qish
+#Vaqt
+aujourd’hui|bugun
+demain|ertaga
+hier|kecha
+maintenant|hozir
+#Tana
+la tête|bosh
+la main|qo‘l
+l’œil|ko‘z
+l’oreille|quloq
+#Kiyim
+la chemise|ko‘ylak
+le pantalon|shim
+la chaussure|poyabzal
+le manteau|palto
+#Shahar
+la rue|ko‘cha
+la gare|vokzal
+la pharmacie|dorixona
+l’hôpital|kasalxona
+#Transport
+l’autobus|avtobus
+le train|poyezd
+l’avion|samolyot
+le vélo|velosiped
+#Kasblar
+le médecin|shifokor
+le cuisinier|oshpaz
+le chauffeur|haydovchi
+l’agriculteur|dehqon
+#Hayvonlar
+le chien|it
+le chat|mushuk
+le cheval|ot
+la vache|sigir
+#Tabiat
+l’arbre|daraxt
+la montagne|tog‘
+la rivière|daryo
+le ciel|osmon
+#Ob-havo
+la pluie|yomg‘ir
+la neige|qor
+le vent|shamol
+le soleil|quyosh
+#Fe’llar 1
+aller|bormoq
+venir|kelmoq
+manger|yemoq
+boire|ichmoq
+#Fe’llar 2
+lire|o‘qimoq
+écrire|yozmoq
+écouter|tinglamoq
+parler|gapirmoq
+#Fe’llar 3
+dormir|uxlamoq
+courir|yugurmoq
+acheter|sotib olmoq
+donner|bermoq
+#Sifatlar
+grand|katta
+petit|kichik
+nouveau|yangi
+vieux|eski
+#Sifatlar 2
+beau|chiroyli
+rapide|tez
+cher|qimmat
+bon marché|arzon
+#Savol so‘zlari
+qui|kim
+quoi|nima
+où|qayerda
+quand|qachon
+#Olmoshlar
+je|men
+tu|sen
+il|u (erkak)
+nous|biz
+#Salomlashish
+Bonjour|salom (kunduzi)
+Bonne nuit|xayrli tun
+Merci|rahmat
+Pardon|kechirasiz
+#être fe’li
+je ___|suis
+tu ___|es
+il ___|est
+nous ___|sommes
+#avoir fe’li
+j’___|ai
+tu ___|as
+il ___|a
+nous ___|avons
+#-er fe’llari: parler
+je ___|parle
+tu ___|parles
+nous ___|parlons
+vous ___|parlez
+#aller fe’li
+je ___|vais
+tu ___|vas
+il ___|va
+nous ___|allons
+#Artikllar
+___ livre (aniq)|le
+___ table (aniq)|la
+___ amis (aniq)|les
+___ homme (aniq)|l’
+#Noaniq artikl va partitiv
+___ garçon|un
+___ fille|une
+___ enfants|des
+___ pain (ozgina)|du
+#Predloglar
+bilan|avec
+uchun|pour
+-siz|sans
+-da (uyida)|chez
+#Passé composé
+manger (j’ai ___)|mangé
+finir (j’ai ___)|fini
+prendre (j’ai ___)|pris
+faire (j’ai ___)|fait
+#Futur simple
+être (je ___)|serai
+avoir (j’___)|aurai
+aller (j’___)|irai
+faire (je ___)|ferai
+#Ko‘plik
+le journal|les journaux
+l’œil|les yeux
+le bateau|les bateaux
+le fils|les fils
+#Inkor
+hech qachon|ne… jamais
+hech narsa|ne… rien
+endi emas|ne… plus
+emas|ne… pas
+#Bog‘lovchilar
+chunki|parce que
+lekin|mais
+yoki|ou
+agar|si
+#Antonimlar
+chaud|froid
+clair|sombre
+tôt|tard
+plein|vide
+#Kundalik ishlar
+se lever|o‘rnidan turmoq
+se laver|yuvinmoq
+travailler|ishlamoq
+étudier|o‘rganmoq
+#Sayohat
+la valise|chamadon
+le passeport|pasport
+le billet|chipta
+l’hôtel|mehmonxona
+#Sog‘liq
+en bonne santé|sog‘lom
+malade|kasal
+la fièvre|isitma
+le comprimé|tabletka
+#Ta’lim va ish
+l’examen|imtihon
+l’université|universitet
+le travail|ish
+le diplôme|diplom
+#Frankofon davlatlar
+la France|Fransiya
+la Belgique|Belgiya
+la Suisse|Shveytsariya
+le Canada|Kanada

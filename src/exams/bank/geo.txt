@@ -1,0 +1,250 @@
+#Markaziy Osiyo poytaxtlari
+Qozog‘iston|Astana
+Qirg‘iziston|Bishkek
+Tojikiston|Dushanbe
+Turkmaniston|Ashxobod
+#Yevropa poytaxtlari 1
+Fransiya|Parij
+Germaniya|Berlin
+Italiya|Rim
+Ispaniya|Madrid
+#Yevropa poytaxtlari 2
+Polsha|Varshava
+Avstriya|Vena
+Gretsiya|Afina
+Portugaliya|Lissabon
+#Yevropa poytaxtlari 3
+Norvegiya|Oslo
+Shvetsiya|Stokgolm
+Finlandiya|Xelsinki
+Daniya|Kopengagen
+#Osiyo poytaxtlari 1
+Yaponiya|Tokio
+Janubiy Koreya|Seul
+Xitoy|Pekin
+Hindiston|Nyu-Dehli
+#Osiyo poytaxtlari 2
+Eron|Tehron
+Iroq|Bag‘dod
+Saudiya Arabistoni|Ar-Riyod
+Turkiya|Anqara
+#Osiyo poytaxtlari 3
+Tailand|Bangkok
+Vyetnam|Xanoy
+Malayziya|Kuala-Lumpur
+Afg‘oniston|Qobul
+#Amerika poytaxtlari
+AQSh|Vashington
+Kanada|Ottava
+Meksika|Mexiko
+Argentina|Buenos-Ayres
+#Afrika va Okeaniya poytaxtlari
+Misr|Qohira
+Keniya|Nayrobi
+Avstraliya|Kanberra
+Yangi Zelandiya|Vellington
+#O‘zbekiston viloyat markazlari 1
+Farg‘ona viloyati|Farg‘ona
+Qashqadaryo viloyati|Qarshi
+Surxondaryo viloyati|Termiz
+Xorazm viloyati|Urganch
+#O‘zbekiston viloyat markazlari 2
+Sirdaryo viloyati|Guliston
+Qoraqalpog‘iston Respublikasi|Nukus
+Toshkent viloyati|Nurafshon
+Andijon viloyati|Andijon
+#O‘zbekiston tabiati
+O‘zbekistonning eng baland cho‘qqisi|Hazrati Sulton
+Eng katta cho‘l|Qizilqum
+Eng sersuv daryolardan biri, janubiy chegarada|Amudaryo
+Norin va Qoradaryo qo‘shilib hosil qiladi|Sirdaryo
+#O‘zbekiston suvlari
+Qurib borayotgan yopiq dengiz-ko‘l|Orol dengizi
+Chirchiq daryosidagi yirik suv ombori|Chorvoq
+Jizzax va Navoiy hududidagi yirik ko‘llar tizimi|Aydar-Arnasoy
+Samarqand va Buxoroni suv bilan ta’minlaydigan daryo|Zarafshon
+#O‘zbekiston qazilmalari
+Muruntov nima bilan mashhur?|Oltin
+Sho‘rtan koni|Tabiiy gaz
+Angren koni|Ko‘mir
+Olmaliq koni|Mis
+#Chegaralar
+O‘zbekistonning eng uzun chegarasi qaysi davlat bilan?|Qozog‘iston
+Eng qisqa chegara qaysi davlat bilan?|Afg‘oniston
+Zarafshon boshlanadigan davlat|Tojikiston
+Norin boshlanadigan davlat|Qirg‘iziston
+#Materiklar
+Eng katta materik|Yevrosiyo
+Eng kichik materik|Avstraliya
+Eng sovuq materik|Antarktida
+Eng issiq materik|Afrika
+#Okeanlar
+Eng katta okean|Tinch okeani
+Ikkinchi yirik okean|Atlantika okeani
+Eng kichik okean|Shimoliy Muz okeani
+Hindiston janubidagi okean|Hind okeani
+#Tog‘ cho‘qqilari
+Osiyoning eng baland cho‘qqisi|Everest
+Afrikaning eng baland cho‘qqisi|Kilimanjaro
+Janubiy Amerikaning eng baland cho‘qqisi|Akonkagua
+Shimoliy Amerikaning eng baland cho‘qqisi|Denali
+#Tog‘ tizmalari
+Yevropa va Osiyo chegarasidagi tog‘|Ural
+Janubiy Amerika g‘arbidagi tog‘|And
+Hindiston shimolidagi tog‘|Himolay
+Shimoliy Amerika g‘arbidagi tog‘|Kordilyera
+#Daryolar
+Afrikadagi eng uzun daryo|Nil
+Suvi eng ko‘p daryo|Amazonka
+Xitoydagi eng uzun daryo|Yanszi
+Yevropadagi eng uzun daryo|Volga
+#Ko‘llar va dengizlar
+Eng chuqur ko‘l|Baykal
+Eng katta ko‘l|Kaspiy
+Eng sho‘r ko‘llardan biri, quruqlikdagi eng past joy|O‘lik dengiz
+Afrikadagi eng katta ko‘l|Viktoriya
+#Cho‘llar
+Eng katta issiq cho‘l|Sahroi Kabir
+Mo‘g‘ulistondagi cho‘l|Gobi
+Eng quruq cho‘llardan biri, Chilida|Atakama
+Janubiy Afrikadagi cho‘l|Kalaxari
+#Orollar va yarimorollar
+Eng katta orol|Grenlandiya
+Eng katta yarimorol|Arabiston
+Afrika sharqidagi yirik orol|Madagaskar
+Sharqiy Osiyodagi orol davlati|Yaponiya
+#Bo‘g‘oz va kanallar
+Yevropa va Afrikani ajratadi|Gibraltar
+Osiyo va Amerikani ajratadi|Bering
+O‘rta va Qizil dengizni bog‘laydi|Suvaysh kanali
+Atlantika va Tinch okeanni bog‘laydi|Panama kanali
+#Geografik kashfiyotlar
+1492-yilda Amerikaga yetgan|X. Kolumb
+Birinchi dunyo aylana ekspeditsiyasi rahbari|F. Magellan
+Hindistonga dengiz yo‘lini ochgan|Vasko da Gama
+Antarktidani kashf etgan ekspeditsiya rahbarlaridan|F. Bellinsgauzen
+#Yer tuzilishi
+Yerning eng tashqi qattiq qavati|Yer po‘sti
+Po‘st ostidagi qalin qavat|Mantiya
+Yerning markazi|Yadro
+Po‘st va yuqori mantiyaning qattiq qismi|Litosfera
+#Yer qobiqlari
+Suv qobig‘i|Gidrosfera
+Havo qobig‘i|Atmosfera
+Hayot qobig‘i|Biosfera
+Muz qobig‘i|Kriosfera
+#Atmosfera qatlamlari
+Ob-havo hosil bo‘ladigan quyi qatlam|Troposfera
+Ozon qatlami joylashgan|Stratosfera
+Meteorlar yonadigan qatlam|Mezosfera
+Harorati yuqori, qutb yog‘dulari kuzatiladi|Termosfera
+#Iqlim va ob-havo asboblari
+Yog‘in miqdorini o‘lchaydi|Yog‘in o‘lchagich
+Shamol yo‘nalishini ko‘rsatadi|Flyuger
+Bosimni o‘lchaydi|Barometr
+Shamol tezligini o‘lchaydi|Anemometr
+#Shamollar
+Quruqlik va dengiz o‘rtasida sutkalik|Briz
+Fasliy yo‘nalishini o‘zgartiradi|Musson
+Tropikdan ekvatorga doimiy|Passat
+Tog‘dan esadigan iliq quruq shamol|Fyon
+#Xarita va koordinata
+Ekvatordan shimol-janubga masofa (gradus)|Geografik kenglik
+Bosh meridiandan masofa (gradus)|Geografik uzunlik
+Bosh meridian o‘tadigan joy|Grinvich
+0° kenglik chizig‘i|Ekvator
+#Masshtab va chiziqlar
+1:100 000 da 1 sm|1 km
+1:50 000 da 1 sm|500 m
+1:1 000 000 da 1 sm|10 km
+1:25 000 da 1 sm|250 m
+#Yer harakati
+Yer o‘z o‘qi atrofida aylanish davri|24 soat
+Quyosh atrofida aylanish davri|365 kun 6 soat
+Kun va tun teng (bahor)|21-mart
+Shimoliy yarimsharda eng uzun kun|22-iyun
+#Tog‘ jinslari
+Magmadan hosil bo‘lgan qattiq jins|Granit
+Cho‘kindi karbonat jins|Ohaktosh
+Ohaktoshdan metamorfizm bilan hosil bo‘ladi|Marmar
+Yonuvchi cho‘kindi jins|Toshko‘mir
+#Davlatlar rekordi
+Maydoni eng katta davlat|Rossiya
+Eng kichik davlat|Vatikan
+Maydoni bo‘yicha ikkinchi davlat|Kanada
+Orollari eng ko‘plardan, Janubi-Sharqiy Osiyoda|Indoneziya
+#Dunyo mashhurliklari
+Eng baland sharshara|Anxel
+Eng yirik marjon rifi|Katta to‘siq rifi
+Eng chuqur okean botig‘i|Mariana botig‘i
+Zambezi daryosidagi mashhur sharshara|Viktoriya sharsharasi
+#Valyutalar
+Yaponiya|iyena
+Buyuk Britaniya|funt sterling
+Xitoy|yuan
+Turkiya|lira
+#Aholi va shaharlar
+Aholisi eng ko‘p davlat (2023 dan)|Hindiston
+Braziliya poytaxti|Brazilia
+Afrikaning aholisi eng ko‘p davlati|Nigeriya
+Janubiy Amerikaning eng katta davlati|Braziliya
+#Xalqaro tashkilotlar
+BMTning qisqartmasi inglizcha|UN
+Jahon savdo tashkiloti|WTO
+Jahon sog‘liqni saqlash tashkiloti|WHO
+Ta’lim, fan va madaniyat tashkiloti|UNESCO
+#Qutblar va iqlim mintaqalari
+Yil bo‘yi issiq va nam mintaqa|Ekvatorial
+Yozi quruq issiq, qishi iliq nam|O‘rta dengiz (subtropik)
+To‘rt fasl aniq ko‘rinadi|Mo‘tadil
+Yil bo‘yi juda sovuq|Arktik
+#Tabiat zonalari
+Ignabargli o‘rmon|Tayga
+Daraxtsiz sovuq zona|Tundra
+Afrikadagi o‘tloqli, siyrak daraxtli zona|Savanna
+Shimoliy Amerikadagi dasht|Preriya
+#Hodisalar
+Yer po‘stining silkinishi|Zilzila
+Magmaning yer yuziga chiqishi|Vulqon otilishi
+Suv ostidagi zilziladan ulkan to‘lqin|Sunami
+Tog‘dan loy-toshli oqim|Sel
+#Relyef
+Atrofdan baland, usti tekis hudud|Plato
+Balandligi 200 m gacha tekislik|Pasttekislik
+Tog‘lar orasidagi cho‘ziq pastlik|Vodiy
+Muzliklardan qolgan jins uyumi|Morena
+#Vaqt
+Yer sutkada necha gradus buriladi?|360°
+1 soatda necha gradus?|15°
+Toshkent vaqt mintaqasi|UTC+5
+Yerning o‘q qiyaligi (ekliptikaga)|66,5°
+#Yana poytaxtlar
+Ukraina|Kiyev
+Belarus|Minsk
+Ozarbayjon|Boku
+Gruziya|Tbilisi
+#Mashhur yodgorliklar
+Ehromlar|Misr
+Toj Mahal|Hindiston
+Kolizey|Italiya
+Machu-Pikchu|Peru
+#Sharqiy Osiyo va Kavkaz poytaxtlari
+Mo‘g‘uliston|Ulan-Bator
+Nepal|Katmandu
+Pokiston|Islomobod
+Armaniston|Yerevan
+#Orol davlatlari poytaxtlari
+Kuba|Gavana
+Irlandiya|Dublin
+Islandiya|Reykyavik
+Filippin|Manila
+#Ichki dengizlar va qo‘ltiqlar
+Eron va Arabiston orasidagi qo‘ltiq|Fors qo‘ltig‘i
+Meksika va AQSh janubidagi qo‘ltiq|Meksika qo‘ltig‘i
+Hindiston sharqidagi qo‘ltiq|Bengal qo‘ltig‘i
+Yevropa va Afrika orasidagi dengiz|O‘rta dengiz
+#Aholi ko‘rsatkichlari
+1 km² ga to‘g‘ri keladigan aholi soni|Aholi zichligi
+Tug‘ilish va o‘lim farqi|Tabiiy o‘sish
+Aholining boshqa joyga ko‘chishi|Migratsiya
+Shahar aholisi ulushining ortishi|Urbanizatsiya

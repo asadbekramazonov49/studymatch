@@ -1,0 +1,250 @@
+#Hujayra organoidlari
+Hujayraning energiya stansiyasi?|Mitoxondriya
+Oqsil sintezlanadigan organoid?|Ribosoma
+Fotosintez boradigan plastida?|Xloroplast
+Hujayra ichida hazm qiluvchi organoid?|Lizosoma
+#Hujayra tuzilishi
+Irsiy axborot asosan qayerda saqlanadi?|Yadro
+Hujayrani tashqi muhitdan ajratib turadi?|Plazmatik membrana
+O‘simlik hujayrasiga shakl va mustahkamlik beradi?|Sellyulozali qobiq
+Organoidlar joylashgan suyuq muhit?|Sitoplazma
+#Yana organoidlar
+Moddalarni to‘plab, o‘rab chiqaradi?|Golji majmuasi
+Moddalar tashiladigan kanalchalar to‘ri?|Endoplazmatik to‘r
+O‘simlikda hujayra shirasi to‘planadi?|Vakuola
+Hayvon hujayrasi bo‘linishida duk hosil qilishda qatnashadi?|Sentriola
+#Nuklein kislotalar
+DNKda adeninga komplementar asos?|Timin
+RNKda timin o‘rniga keladigan asos?|Uratsil
+DNKda guaninga komplementar asos?|Sitozin
+DNKda timinga komplementar asos?|Adenin
+#RNK turlari va jarayonlar
+Axborotni yadrodan ribosomaga olib boradi?|iRNK
+Aminokislotani ribosomaga olib keladi?|tRNK
+Ribosoma tarkibiga kiradi?|rRNK
+Irsiy axborotni saqlaydigan qo‘sh zanjirli molekula?|DNK
+#Irsiy axborot jarayonlari
+DNKning ikki hissa ko‘payishi?|Replikatsiya
+DNKdan iRNKga axborot ko‘chirilishi?|Transkripsiya
+iRNK asosida oqsil sintezi?|Translatsiya
+DNK tuzilmasidagi shikastni tiklash?|Reparatsiya
+#Oqsillar va fermentlar
+Oqsil monomeri?|Aminokislota
+Nuklein kislota monomeri?|Nukleotid
+Kraxmal monomeri?|Glyukoza
+Biologik katalizator oqsil?|Ferment
+#Uglevodlar
+Qondagi asosiy shakar?|Glyukoza
+Hayvonlarda zaxira uglevod?|Glikogen
+O‘simliklarda zaxira uglevod?|Kraxmal
+Hasharot tashqi skeletidagi uglevod?|Xitin
+#Mitoz bosqichlari
+Xromosomalar spirallashib, yadro qobig‘i yo‘qoladi?|Profaza
+Xromosomalar ekvator tekisligiga tiziladi?|Metafaza
+Xromatidalar qutblarga tarqaladi?|Anafaza
+Yadro qobig‘i qayta hosil bo‘ladi?|Telofaza
+#Hujayra bo‘linishi
+Somatik hujayralar bo‘linish usuli?|Mitoz
+Jinsiy hujayralar hosil bo‘lishidagi bo‘linish?|Meyoz
+Bakteriyalarning asosiy ko‘payishi?|Binar (ikkiga) bo‘linish
+Xromosomalar ikkilanadigan davr?|Interfaza
+#Xromosomalar
+Odam somatik hujayrasida nechta xromosoma?|46
+Odam jinsiy hujayrasida nechta xromosoma?|23
+Odamda autosomalar soni (diploid)?|44
+Daun sindromida somatik hujayradagi xromosomalar soni?|47
+#Genetika atamalari
+Belgining tashqi namoyon bo‘lishi?|Fenotip
+Organizmning genlar to‘plami?|Genotip
+Allellari bir xil organizm?|Gomozigota
+Allellari har xil organizm?|Geterozigota
+#Mendel va irsiyat
+Birinchi avlod duragaylarida namoyon bo‘ladigan belgi?|Dominant
+Birinchi avlodda yashirin qoladigan belgi?|Retsessiv
+Genning to‘satdan o‘zgarishi?|Mutatsiya
+Bir xromosomadagi genlarning birga o‘tishi?|Birikkan irsiylanish
+#Chatishtirish nisbatlari
+Aa x Aa da fenotip nisbati (to‘liq dominantlik)?|3:1
+Aa x Aa da genotip nisbati?|1:2:1
+Aa x aa da fenotip nisbati?|1:1
+Digibrid chatishtirishda F2 fenotip nisbati?|9:3:3:1
+#Olimlar
+Genetika qonunlarini no‘xatda ochgan?|Gregor Mendel
+Tabiiy tanlanish nazariyasi asoschisi?|Charlz Darvin
+DNK qo‘sh spirali modelini 1953-yilda taklif qilganlar?|Uotson va Krik
+Xromosoma nazariyasi asoschisi?|Tomas Morgan
+#Kashfiyotlar
+Penitsillinni kashf etgan?|Aleksandr Fleming
+Hujayrani birinchi bo‘lib ko‘rib, nomlagan?|Robert Guk
+Vaksinatsiya (chechakka qarshi) asoschisi?|Edvard Jenner
+Sistematikada qo‘sh nomlashni joriy etgan?|Karl Linney
+#Fotosintez
+Fotosintezda ajraladigan gaz?|Kislorod
+Fotosintezda yutiladigan gaz?|Karbonat angidrid
+Yashil pigment?|Xlorofill
+Yorug‘lik bosqichi boradigan joy?|Tilakoidlar
+#Nafas va energiya
+Kislorodsiz glyukoza parchalanishi?|Glikoliz
+Hujayraning universal energiya molekulasi?|ATF
+Krebs sikli boradigan organoid?|Mitoxondriya
+Achitqida kislorodsiz jarayon?|Spirtli bijg‘ish
+#O‘simlik organlari
+Suv va mineral tuzlarni so‘radi?|Ildiz
+Fotosintezning asosiy organi?|Barg
+Barg va gullarni ko‘tarib turadi?|Poya
+Jinsiy ko‘payish organi?|Gul
+#O‘simlik to‘qimalari
+Suv va minerallarni yuqoriga o‘tkazadi?|Ksilema
+Organik moddalarni o‘tkazadi?|Floema
+Doimo bo‘linib turadigan to‘qima?|Meristema
+Sirtni qoplab himoya qiladi?|Epidermis
+#Gul tuzilishi
+Changchining chang hosil qiluvchi qismi?|Changdon
+Urug‘chining changni qabul qiluvchi qismi?|Tumshuqcha
+Urug‘ hosil bo‘ladigan joy?|Urug‘kurtak
+Mevaga aylanadigan qism?|Tuguncha
+#O‘simlik bo‘limlari
+Urug‘i meva ichida bo‘ladi?|Yopiq urug‘lilar
+Urug‘i qubbada ochiq yotadi?|Ochiq urug‘lilar
+Ildizi yo‘q, rizoidli, sporali?|Yo‘sinlar
+Yirik bargi (vayya) bor, sporali?|Paporotniklar
+#O‘simlik oilalari
+Bug‘doy qaysi oilaga kiradi?|Boshoqdoshlar
+Kartoshka qaysi oilaga kiradi?|Ituzumdoshlar
+Loviya qaysi oilaga kiradi?|Dukkakdoshlar
+Olma qaysi oilaga kiradi?|Ra’noguldoshlar
+#Yana o‘simlik oilalari
+Karam qaysi oilaga kiradi?|Karamdoshlar
+Kungaboqar qaysi oilaga kiradi?|Murakkabguldoshlar
+G‘o‘za qaysi oilaga kiradi?|Gulxayridoshlar
+Piyoz qaysi oilaga kiradi?|Piyozdoshlar
+#Sodda hayvonlar
+Soxta oyoqlari bilan harakatlanadi?|Amyoba
+Yashil evglena nima yordamida suzadi?|Xivchin
+Infuzoriya-tufelka nima bilan harakatlanadi?|Kiprikchalar
+Bezgak qo‘zg‘atuvchisi?|Bezgak paraziti (plazmodiy)
+#Umurtqasizlar tiplari
+Gidra qaysi tipga kiradi?|Bo‘shliqichlilar
+Jigar qurti qaysi tipga kiradi?|Yassi chuvalchanglar
+Yomg‘ir chuvalchangi qaysi tipga kiradi?|Halqali chuvalchanglar
+Shilliqqurt qaysi tipga kiradi?|Mollyuskalar
+#Bo‘g‘imoyoqlilar
+O‘rgimchakning yurish oyoqlari soni?|4 juft
+Hasharotning yurish oyoqlari soni?|3 juft
+Daryo qisqichbaqasining yurish oyoqlari?|5 juft
+Hasharot qanotlari ko‘pchiligida nechta juft?|2 juft
+#Umurtqalilar sinflari
+Baqa qaysi sinfga kiradi?|Suvda va quruqda yashovchilar
+Kaltakesak qaysi sinfga kiradi?|Sudralib yuruvchilar
+Delfin qaysi sinfga kiradi?|Sutemizuvchilar
+Pingvin qaysi sinfga kiradi?|Qushlar
+#Yurak kameralari
+Baliq yuragi necha kamerali?|2
+Baqa yuragi necha kamerali?|3
+Odam yuragi necha kamerali?|4
+Baliqda nechta qon aylanish doirasi bor?|1
+#Qon tarkibi
+Kislorod tashiydigan qon hujayrasi?|Eritrotsit
+Immun himoyada qatnashadi?|Leykotsit
+Qon ivishida qatnashadi?|Trombotsit
+Qonning suyuq qismi?|Plazma
+#Qon guruhlari va oqsillar
+Universal donor qon guruhi?|O (I)
+Universal retsipiyent qon guruhi?|AB (IV)
+Eritrotsitda kislorod biriktiruvchi oqsil?|Gemoglobin
+Qon ivishida ip hosil qiluvchi oqsil?|Fibrin
+#Qon aylanishi
+Kichik qon aylanish doirasi qaysi bo‘lmadan boshlanadi?|O‘ng qorincha
+Katta qon aylanish doirasi qayerdan boshlanadi?|Chap qorincha
+Kichik doira qaysi bo‘lmada tugaydi?|Chap bo‘lmacha
+Katta doira qayerda tugaydi?|O‘ng bo‘lmacha
+#Ovqat hazm qilish fermentlari
+So‘lakda kraxmalni parchalaydi?|Amilaza
+Me’dada oqsilni parchalaydi?|Pepsin
+Yog‘larni parchalaydi?|Lipaza
+Ingichka ichakda faol oqsil fermenti (me’da osti bezi)?|Tripsin
+#Hazm a’zolari
+O‘t suyuqligini ishlab chiqaradi?|Jigar
+Insulin ajratadigan a’zo?|Me’da osti bezi
+Oziqaning asosiy so‘rilishi qayerda?|Ingichka ichak
+Suvning asosiy so‘rilishi qayerda?|Yo‘g‘on ichak
+#Vitaminlar
+Yetishmasa singa (skorbut) kasalligi?|C vitamini
+Yetishmasa raxit?|D vitamini
+Yetishmasa shabko‘rlik?|A vitamini
+Yetishmasa beri-beri?|B1 vitamini
+#Gormonlar
+Qondagi qandni kamaytiradi?|Insulin
+Qondagi qandni ko‘taradi (me’da osti bezi)?|Glyukagon
+Qo‘rquv va hayajonda ajraladi?|Adrenalin
+Qalqonsimon bez gormoni?|Tiroksin
+#Ichki sekretsiya bezlari
+Bosh miya ostida, boshqa bezlarni boshqaradi?|Gipofiz
+Bo‘yin sohasida joylashgan, yod talab qiladi?|Qalqonsimon bez
+Buyrak ustida joylashgan?|Buyrak usti bezi
+Ham tashqi, ham ichki sekretsiya bezi?|Me’da osti bezi
+#Nerv sistemasi
+Muvozanat va harakat uyg‘unligi markazi?|Miyacha
+Nafas va yurak markazi joylashgan?|Uzunchoq miya
+Ong va tafakkur markazi?|Katta yarimsharlar po‘stlog‘i
+Harorat va ochlik markazlari joylashgan?|Gipotalamus
+#Sezgi a’zolari
+Ko‘zning yorug‘lik sezuvchi qavati?|To‘r parda
+Qorachiq joylashgan rangli parda?|Kamalak parda
+Ichki quloqdagi eshitish a’zosi?|Chig‘anoq
+Ko‘zda nurni yig‘uvchi shaffof tana?|Gavhar
+#Skelet
+Odamdagi eng uzun suyak?|Son suyagi
+Yelka kamarining yassi suyagi?|Kurak
+Bosh suyagining harakatchan suyagi?|Pastki jag‘
+Ko‘krak qafasining old qismidagi suyak?|To‘sh suyagi
+#Umurtqa pog‘onasi
+Bo‘yin umurtqalari soni?|7
+Ko‘krak umurtqalari soni?|12
+Bel umurtqalari soni?|5
+Dum umurtqalari odatda nechta?|4–5
+#Ayirish va nafas
+Siydik hosil qiluvchi a’zo?|Buyrak
+Buyrakning tuzilish-ish birligi?|Nefron
+Gaz almashinuvi boradigan o‘pka pufakchasi?|Alveola
+Ovoz boylamlari joylashgan a’zo?|Hiqildoq
+#Kasallik qo‘zg‘atuvchilari
+Gripp qo‘zg‘atuvchisi?|Virus
+Sil qo‘zg‘atuvchisi?|Bakteriya
+Temiratki qo‘zg‘atuvchisi?|Zamburug‘
+Lyamblioz qo‘zg‘atuvchisi?|Sodda hayvon
+#Immunitet
+Tayyor antitanalar yuboriladi?|Zardob
+Kuchsizlantirilgan mikrob yuboriladi?|Vaksina
+Organizmga kirgan yot modda?|Antigen
+Antigenga qarshi hosil bo‘ladigan oqsil?|Antitana
+#Ekologiya atamalari
+Bir turning ma’lum hududdagi individlari?|Populyatsiya
+Turli populyatsiyalar jamoasi?|Biotsenoz
+Jamoa va anorganik muhit birligi?|Biogeotsenoz
+Yerning hayot tarqalgan qobig‘i?|Biosfera
+#Oziq zanjiri
+Organik modda hosil qiluvchilar?|Produtsentlar
+Tayyor organik modda bilan oziqlanuvchi iste’molchilar?|Konsumentlar
+Qoldiqlarni parchalovchilar?|Redutsentlar
+Biosfera ta’limotini yaratgan olim?|V. I. Vernadskiy
+#Organizmlar munosabati
+Ikkala tomonga foydali yashash?|Simbioz (mutualizm)
+Biri boshqasi hisobiga zarar yetkazib yashaydi?|Parazitizm
+Bir xil resurs uchun kurash?|Raqobat
+Biri boshqasini tutib yeydi?|Yirtqichlik
+#Evolyutsiya omillari
+Moslashgan individlarning yashab qolishi?|Tabiiy tanlanish
+Inson tomonidan foydali belgilarni tanlash?|Sun’iy tanlash
+Populyatsiya sonining to‘lqinsimon o‘zgarishi?|Populyatsiya to‘lqinlari
+Turli populyatsiyalarning chatishmay qolishi?|Alohidalanish (izolyatsiya)
+#Seleksiya va biotexnologiya
+Xromosoma to‘plamining karrali ortishi?|Poliploidiya
+F1 duragayning ota-onadan kuchli bo‘lishi?|Geterozis
+Qarindosh organizmlarni chatishtirish?|Inbriding
+Genetik jihatdan bir xil nusxa olish?|Klonlash
+#Hujayra nazariyasi va tiplari
+Yadrosi shakllanmagan organizmlar?|Prokariotlar
+Yadrosi shakllangan organizmlar?|Eukariotlar
+Hujayrasiz hayot shakli?|Viruslar
+Hujayra nazariyasi asoschilaridan, botanik?|M. Shleyden

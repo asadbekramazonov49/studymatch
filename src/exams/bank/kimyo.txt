@@ -1,0 +1,250 @@
+#Element belgilari 1
+Natriy|Na
+Kaliy|K
+Kalsiy|Ca
+Magniy|Mg
+#Element belgilari 2
+Temir|Fe
+Mis|Cu
+Kumush|Ag
+Oltin|Au
+#Element belgilari 3
+Qo‘rg‘oshin|Pb
+Qalay|Sn
+Simob|Hg
+Rux|Zn
+#Element belgilari 4
+Fosfor|P
+Oltingugurt|S
+Kremniy|Si
+Xlor|Cl
+#Tartib raqami
+Vodorod|1
+Uglerod|6
+Kislorod|8
+Natriy|11
+#Yana tartib raqami
+Azot|7
+Aluminiy|13
+Kalsiy|20
+Temir|26
+#Nisbiy atom massa
+Uglerod|12
+Kislorod|16
+Natriy|23
+Oltingugurt|32
+#Molyar massa (g/mol)
+H₂O|18
+CO₂|44
+NaOH|40
+H₂SO₄|98
+#Yana molyar massa
+NaCl|58,5
+CaCO₃|100
+NH₃|17
+CH₄|16
+#Formulalar: kislotalar
+Sulfat kislota|H₂SO₄
+Nitrat kislota|HNO₃
+Xlorid kislota|HCl
+Fosfat kislota|H₃PO₄
+#Formulalar: asos va tuzlar
+Natriy gidroksid|NaOH
+Kalsiy karbonat|CaCO₃
+Natriy xlorid|NaCl
+Mis(II) sulfat|CuSO₄
+#Formulalar: oksidlar
+Karbonat angidrid|CO₂
+Is gazi|CO
+Kalsiy oksid (so‘ndirilmagan ohak)|CaO
+Aluminiy oksid|Al₂O₃
+#Trivial nomlar
+Osh tuzi|NaCl
+Ichimlik sodasi|NaHCO₃
+Kir sodasi (suvsiz)|Na₂CO₃
+So‘ndirilgan ohak|Ca(OH)₂
+#Tuz nomlari
+H₂SO₄ tuzlari|Sulfatlar
+HNO₃ tuzlari|Nitratlar
+HCl tuzlari|Xloridlar
+H₂CO₃ tuzlari|Karbonatlar
+#Oksid turlari
+Na₂O qanday oksid?|Asosli
+SO₃ qanday oksid?|Kislotali
+Al₂O₃ qanday oksid?|Amfoter
+CO qanday oksid?|Befarq (tuz hosil qilmaydigan)
+#Indikator ranglari
+Lakmus kislotali muhitda|Qizil
+Lakmus ishqoriy muhitda|Ko‘k
+Fenolftalein ishqoriy muhitda|Pushti (to‘q pushti)
+Fenolftalein kislotali muhitda|Rangsiz
+#Muhit va pH
+pH < 7|Kislotali
+pH = 7|Neytral
+pH > 7|Ishqoriy
+Kislota + asos → tuz + suv|Neytrallanish
+#Reaksiya turlari
+2H₂O → 2H₂ + O₂|Parchalanish
+CaO + H₂O → Ca(OH)₂|Birikish
+Zn + 2HCl → ZnCl₂ + H₂|O‘rin olish
+NaOH + HCl → NaCl + H₂O|Almashinish
+#Issiqlik va tezlik
+Issiqlik ajraladigan reaksiya|Ekzotermik
+Issiqlik yutiladigan reaksiya|Endotermik
+Reaksiyani tezlatib, o‘zi sarflanmaydigan modda|Katalizator
+Reaksiyani sekinlatuvchi modda|Ingibitor
+#Oksidlanish-qaytarilish
+Elektron berish jarayoni|Oksidlanish
+Elektron olish jarayoni|Qaytarilish
+Elektron beruvchi modda|Qaytaruvchi
+Elektron oluvchi modda|Oksidlovchi
+#Oksidlanish darajasi
+H₂SO₄ da S|+6
+SO₂ da S|+4
+H₂S da S|−2
+Erkin S da|0
+#Yana oksidlanish darajasi
+KMnO₄ da Mn|+7
+MnO₂ da Mn|+4
+HNO₃ da N|+5
+NH₃ da N|−3
+#Kimyoviy bog‘
+NaCl|Ion bog‘
+H₂|Qutbsiz kovalent
+HCl|Qutbli kovalent
+Cu|Metall bog‘
+#Kristall panjara
+Olmos|Atom panjara
+Quruq muz (CO₂)|Molekulyar panjara
+Osh tuzi|Ion panjara
+Temir|Metall panjara
+#Atom tuzilishi
+Musbat zaryadli zarracha|Proton
+Zaryadsiz zarracha|Neytron
+Manfiy zaryadli zarracha|Elektron
+Proton + neytron soni|Massa soni
+#Izotop va davr
+Protoni bir xil, neytroni har xil atomlar|Izotoplar
+Massa soni bir xil, elementi har xil|Izobarlar
+Davriy jadvalda gorizontal qator|Davr
+Davriy jadvalda vertikal ustun|Guruh
+#Elementlar oilalari
+Li, Na, K|Ishqoriy metallar
+Ca, Sr, Ba|Ishqoriy-yer metallari
+F, Cl, Br|Galogenlar
+He, Ne, Ar|Inert gazlar
+#Olimlar va qonunlar
+Davriy qonunni kashf etgan|D. I. Mendeleyev
+Massaning saqlanish qonuni|M. V. Lomonosov
+Teng hajmli gazlarda molekulalar soni teng|A. Avogadro
+Atom yadrosini kashf etgan|E. Rezerford
+#Kimyoviy doimiylar
+Avogadro soni|6,02·10²³
+Normal sharoitda gaz molyar hajmi (l/mol)|22,4
+Vodorodga nisbatan zichlik formulasi|M/2
+Havoga nisbatan zichlik formulasi|M/29
+#Mol hisoblari
+36 g suv necha mol?|2 mol
+132 g CO₂ necha mol?|3 mol
+20 g NaOH necha mol?|0,5 mol
+8 g H₂ necha mol?|4 mol
+#Hajm hisoblari (n.sh.)
+1 mol O₂ hajmi|22,4 l
+2 mol N₂ hajmi|44,8 l
+0,5 mol CO₂ hajmi|11,2 l
+0,25 mol H₂ hajmi|5,6 l
+#Eritmalar
+100 g eritmada 10 g tuz: massa ulushi|10%
+200 g eritmada 10 g tuz: massa ulushi|5%
+50 g tuz + 150 g suv: massa ulushi|25%
+80 g suv + 20 g shakar: massa ulushi|20%
+#Allotropiya
+Kislorodning allotropi|Ozon
+Uglerodning eng qattiq shakli|Olmos
+Qalamda ishlatiladigan uglerod shakli|Grafit
+To‘p shaklidagi C₆₀ molekulasi|Fulleren
+#Metallar
+Xona haroratida suyuq metall|Simob
+Eng yengil metall|Litiy
+Eng qiyin suyuqlanadigan metall|Volfram
+Yer po‘stida eng ko‘p metall|Aluminiy
+#Qotishmalar
+Mis + qalay|Bronza
+Mis + rux|Latun
+Temir + 2% gacha uglerod|Po‘lat
+Temir + 2% dan ko‘p uglerod|Cho‘yan
+#Gazlar
+Havoda eng ko‘p gaz|Azot
+Yonishga yordam beradi|Kislorod
+Eng yengil gaz|Vodorod
+Ohak suvini loyqalantiradi|Karbonat angidrid
+#Sifat reaksiyalari
+Xlorid ioni uchun reaktiv|AgNO₃
+Sulfat ioni uchun reaktiv|BaCl₂
+Kraxmal uchun reaktiv|Yod eritmasi
+Karbonatni aniqlash uchun|Kuchli kislota (HCl)
+#Alanga ranglari
+Natriy tuzi alangasi|Sariq
+Kaliy tuzi alangasi|Binafsha
+Mis tuzi alangasi|Yashil
+Stronsiy tuzi alangasi|Qizil
+#Uglevodorod sinflari
+CnH2n+2|Alkanlar
+CnH2n (ochiq zanjir)|Alkenlar
+CnH2n−2|Alkinlar
+CnH2n−6|Arenlar
+#Organik moddalar formulasi
+Metan|CH₄
+Etilen|C₂H₄
+Atsetilen|C₂H₂
+Benzol|C₆H₆
+#Alkanlar qatori
+Ikkinchi alkan|Etan
+Uchinchi alkan|Propan
+To‘rtinchi alkan|Butan
+Beshinchi alkan|Pentan
+#Funksional guruhlar
+−OH|Spirtlar
+−CHO|Aldegidlar
+−COOH|Karbon kislotalar
+−NH₂|Aminlar
+#Spirt va kislotalar
+C₂H₅OH|Etanol
+CH₃OH|Metanol
+CH₃COOH|Sirka kislota
+HCOOH|Chumoli kislota
+#Organik reaksiyalar
+Spirt + kislota → efir|Eterifikatsiya
+Alkenga H₂ birikishi|Gidrogenlash
+Monomerlardan yirik molekula|Polimerlanish
+Neftni yuqori haroratda parchalash|Kreking
+#Polimerlar
+Etilen polimeri|Polietilen
+Propilen polimeri|Polipropilen
+Vinilxlorid polimeri|Polivinilxlorid
+Glyukozaning tabiiy polimeri (paxta)|Sellyuloza
+#Biomoddalar
+C₆H₁₂O₆|Glyukoza
+C₁₂H₂₂O₁₁|Saxaroza
+Glitserin + yog‘ kislotalari|Yog‘lar
+Aminokislotalar polimeri|Oqsil
+#Elektroliz va korroziya
+Elektrolizda manfiy elektrod|Katod
+Elektrolizda musbat elektrod|Anod
+Metallning muhit ta’sirida yemirilishi|Korroziya
+Temirni rux bilan qoplash|Ruxlash
+#Dissotsilanish
+Eritmasi tok o‘tkazadigan modda|Elektrolit
+Eritmasi tok o‘tkazmaydigan modda|Noelektrolit
+Musbat ion|Kation
+Manfiy ion|Anion
+#Aralashmalarni ajratish
+Qum va suvni ajratish|Filtrlash
+Tuzli suvdan tuz olish|Bug‘latish
+Neftni fraksiyalarga ajratish|Haydash (distillash)
+Temir kukunini ajratish|Magnit yordamida
+#Laboratoriya idishlari
+Suyuqlik hajmini o‘lchash uchun darajalangan silindr|O‘lchov silindri
+Qizdirish uchun uzun ingichka shisha idish|Probirka
+Qattiq moddani maydalash uchun chinni idish|Hovoncha
+Filtrlash uchun konussimon shisha asbob|Voronka

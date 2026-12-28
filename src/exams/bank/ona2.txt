@@ -1,0 +1,200 @@
+#Unli tovushlar
+O‘zbek adabiy tilida unlilar soni|6
+Lab unlisi|u
+Keng lablanmagan unli|a
+Tor lablanmagan unli|i
+#Alifbo
+Lotin alifbosidagi harf va birikmalar soni|29
+Alifbodagi harfiy birikmalar soni|3
+Lotin alifbosi qonuni qabul qilingan yil|1993
+Tutuq belgisi ishlatiladigan so‘z|a’lo
+#Tovush hodisalari
+tuz + siz → [tussiz] talaffuzi|tovushlar moslashuvi
+burun → burni|tovush tushishi
+parvo → parvoyi|tovush orttirilishi
+yurak → yuragi|tovush almashishi
+#So‘z tarkibi
+«ishchilar»da o‘zak|ish
+so‘z yasovchi qo‘shimcha|-chi
+ko‘plik qo‘shimchasi|-lar
+egalik III shaxs|-i
+#Kelishiklar
+-ning|qaratqich
+-ni|tushum
+-ga|jo‘nalish
+-da|o‘rin-payt
+#Yana kelishiklar
+-dan|chiqish
+qo‘shimchasiz shakl|bosh
+Maktabni ko‘rdim|tushum kelishigidagi so‘z
+Bolaning daftari|qaratqichli birikma
+#So‘z turkumlari
+kitob|ot
+chiroyli|sifat
+beshta|son
+yugurdi|fe’l
+#Yana turkumlar
+men|olmosh
+tez (yugurdi)|ravish
+uchun|ko‘makchi
+va|bog‘lovchi
+#Yordamchi va boshqa
+-mi, -chi|yuklama
+oh, voy|undov so‘z
+taq-tuq|taqlid so‘z
+bilan|ko‘makchi
+#Ot turlari
+Toshkent|atoqli ot
+shahar|turdosh ot
+mehr|mavhum ot
+xalq|jamlovchi ot
+#Sifat darajalari
+oq|oddiy daraja
+oqroq|qiyosiy daraja
+eng oq|orttirma daraja
+oppoq|kuchaytirma shakl
+#Son turlari
+besh|sanoq son
+beshinchi|tartib son
+beshtadan|taqsim son
+beshala|jamlovchi son
+#Olmosh turlari
+men, sen|kishilik
+bu, shu|ko‘rsatish
+kim, nima|so‘roq
+hech kim|bo‘lishsizlik
+#Fe’l zamonlari
+o‘qidim|o‘tgan zamon
+o‘qiyapman|hozirgi zamon
+o‘qiyman|kelasi zamon
+o‘qi|buyruq mayli
+#Fe’l nisbatlari
+yozdi|aniq nisbat
+yozildi|majhul nisbat
+yuvindi|o‘zlik nisbat
+yozdirdi|orttirma nisbat
+#Fe’l shakllari
+o‘qigan|sifatdosh
+o‘qib|ravishdosh
+o‘qish|harakat nomi
+o‘qimadi|bo‘lishsiz shakl
+#Ma’nodosh so‘zlar
+yuz|chehra
+chiroyli|go‘zal
+botir|jasur
+katta|ulkan
+#Zid ma’noli so‘zlar
+baland|past
+issiq|sovuq
+do‘st|dushman
+kirish|chiqish
+#Shakldosh so‘zlar
+ot (hayvon)|otmoq bilan shakldosh
+yoz (fasl)|yozmoq bilan shakldosh
+tut (meva)|tutmoq bilan shakldosh
+qo‘y (hayvon)|qo‘ymoq bilan shakldosh
+#Iboralar
+og‘zi qulog‘ida|xursand
+tarvuzi qo‘ltig‘idan tushdi|hafsalasi pir bo‘ldi
+yeng shimarib|astoydil
+kapalagi uchdi|qo‘rqib ketdi
+#Ko‘chma ma’no
+temir iroda|mustahkam
+shirin so‘z|yoqimli
+og‘ir odam|bosiq
+ochiq yuz|xushmuomala
+#Gap bo‘laklari
+Gapning kim/nima haqidaligi|ega
+Ega haqidagi xabar|kesim
+Qanday? qaysi?|aniqlovchi
+Kimni? nimani?|to‘ldiruvchi
+#Hol turlari
+qayerda?|o‘rin holi
+qachon?|payt holi
+qanday qilib?|ravish holi
+nima uchun?|sabab holi
+#Gap turlari (maqsad)
+Bugun havo issiq.|darak gap
+Qayerga borasan?|so‘roq gap
+Kitobni ol.|buyruq gap
+Qanday go‘zal!|undov gap
+#Gap tuzilishi
+«Kitobni o‘qish kerak.»|egasiz gap
+«Bahor.»|atov gap
+Ikki va undan ortiq sodda gap|qo‘shma gap
+Ega va kesimi bor bitta asos|sodda gap
+#Qo‘shma gap turlari
+Keldi, lekin gapirmadi.|bog‘langan qo‘shma gap
+Kelsang, aytaman.|ergashgan qo‘shma gap
+Kun chiqdi, qushlar sayradi.|bog‘lovchisiz qo‘shma gap
+U: «Kelaman», dedi.|ko‘chirma gapli qurilma
+#Tinish belgilari
+Darak gap oxirida|nuqta
+Uyushiq bo‘laklar orasida|vergul
+Ko‘chirma gapdan oldin muallif gapidan keyin|ikki nuqta
+Ega va ot-kesim orasida|tire
+#Imlo
+to‘g‘ri yozilgan|mas’ul
+to‘g‘ri yozilgan (ravish)|birdaniga
+juft so‘z imlosi|ota-ona
+qo‘shma so‘z imlosi|belbog‘
+#Uslublar
+ilmiy maqola|ilmiy uslub
+ariza|rasmiy uslub
+gazeta maqolasi|publitsistik uslub
+roman|badiiy uslub
+#Mumtoz adabiyot
+«Lison ut-tayr» muallifi|Alisher Navoiy
+«Qutadg‘u bilig»|Yusuf Xos Hojib
+«Devonu lug‘otit turk»|Mahmud Koshg‘ariy
+«Hibatul haqoyiq»|Ahmad Yugnakiy
+#Navoiy «Xamsa»si
+Birinchi doston|Hayrat ul-abror
+Muhabbat qahramonlari sevgisi: tosh teshgan|Farhod va Shirin
+Qays haqidagi doston|Layli va Majnun
+Iskandar haqidagi doston|Saddi Iskandariy
+#XIX asr adabiyoti
+«Zarbulmasal» muallifi|Gulxaniy
+«Tanobchilar» hajviyasi muallifi|Muqimiy
+Zokirjon Xolmuhammad o‘g‘lining taxallusi|Furqat
+Xorazmlik shoir va tarixchi|Ogahiy
+#XX asr nasri
+«Mehrobdan chayon»|Abdulla Qodiriy
+«Sarob»|Abdulla Qahhor
+«Yulduzli tunlar»|Pirimqul Qodirov
+«Ulug‘bek xazinasi»|Odil Yoqubov
+#XX asr she’riyati
+«O‘zbegim» muallifi|Erkin Vohidov
+«O‘zbekiston» madhiyasi matni muallifi|Abdulla Oripov
+«Zaynab va Omon»|Hamid Olimjon
+«Sen yetim emassan»|G‘afur G‘ulom
+#Zamonaviy nasr
+«Shum bola»|G‘afur G‘ulom
+«Sariq devni minib»|Xudoyberdi To‘xtaboyev
+«Dunyoning ishlari»|O‘tkir Hoshimov
+«Kapalaklar o‘yini»|Erkin A’zam
+#Adabiy janrlar
+14 misrali she’r|sonet
+Qofiyasi a-a-b-a to‘rtlik|ruboiy
+Turkiy to‘rtlik, qofiyadoshlik o‘yini|tuyuq
+Sevgi haqidagi an’anaviy lirik janr|g‘azal
+#Badiiy san’atlar
+o‘xshatish|tashbeh
+qarama-qarshi qo‘yish|tazod
+mubolag‘a|lof
+jonsizga jonlilik berish|tashxis
+#Xalq og‘zaki ijodi
+«Alpomish»|doston
+«Boychechak»|marosim qo‘shig‘i
+«Zumrad va Qimmat»|ertak
+«Ko‘p o‘qigan ko‘p bilar»|maqol
+#Alisher Navoiy
+Tug‘ilgan yili|1441
+Tug‘ilgan shahri|Hirot
+Forsiy she’rlardagi taxallusi|Foniy
+Tilshunoslikka oid asari|Muhokamat ul-lug‘atayn
+#Leksika
+eskirgan so‘z|arxaizm
+yangi paydo bo‘lgan so‘z|neologizm
+bir hududga xos so‘z|sheva so‘zi
+soha atamasi|termin

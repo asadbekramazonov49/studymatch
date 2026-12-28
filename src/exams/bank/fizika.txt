@@ -1,0 +1,250 @@
+#SI birliklari: asosiy
+Uzunlik|metr
+Massa|kilogramm
+Vaqt|sekund
+Tok kuchi|amper
+#Mexanik birliklar
+Kuch|nyuton
+Energiya|joul
+Quvvat|vatt
+Bosim|paskal
+#Elektr birliklari
+Kuchlanish|volt
+Qarshilik|om
+Elektr zaryadi|kulon
+Elektr sig‘imi|farad
+#Yana birliklar
+Chastota|gers
+Magnit induksiyasi|tesla
+Magnit oqimi|veber
+Induktivlik|genri
+#Harakat formulalari
+Tekis harakatda yo‘l|s = vt
+Tezlanish|a = (v − v₀)/t
+Tekis tezlanuvchan yo‘l (v₀=0)|s = at²/2
+Markazga intilma tezlanish|a = v²/R
+#Dinamika
+Nyutonning ikkinchi qonuni|F = ma
+Og‘irlik kuchi|F = mg
+Guk qonuni|F = −kx
+Ishqalanish kuchi|F = μN
+#Ish va energiya
+Kinetik energiya|E = mv²/2
+Potensial energiya|E = mgh
+Mexanik ish|A = Fs·cosα
+Quvvat|N = A/t
+#Impuls va moment
+Impuls|p = mv
+Kuch impulsi|Ft
+Kuch momenti|M = Fl
+Prujina energiyasi|E = kx²/2
+#Gidrostatika
+Bosim|p = F/S
+Suyuqlik ustuni bosimi|p = ρgh
+Arximed kuchi|F = ρgV
+Zichlik|ρ = m/V
+#Tok qonunlari
+Om qonuni|I = U/R
+Tok quvvati|P = UI
+Joul–Lens qonuni|Q = I²Rt
+O‘tkazgich qarshiligi|R = ρl/S
+#Ulanishlar
+Ketma-ket ulashda umumiy qarshilik|R = R₁ + R₂
+Parallel ulashda (ikki qarshilik)|R = R₁R₂/(R₁+R₂)
+Ketma-ket ulashda hamma joyda bir xil|Tok kuchi
+Parallel ulashda bir xil|Kuchlanish
+#Issiqlik
+Qizdirishga ketgan issiqlik|Q = cmΔt
+Erish issiqligi|Q = λm
+Bug‘lanish issiqligi|Q = rm
+Yoqilg‘i yonishi|Q = qm
+#Gaz qonunlari
+T o‘zgarmas: pV = const|Boyl–Mariott qonuni
+p o‘zgarmas: V/T = const|Gey-Lyussak qonuni
+V o‘zgarmas: p/T = const|Sharl qonuni
+pV = νRT|Mendeleyev–Klapeyron tenglamasi
+#Izojarayonlar
+Harorat o‘zgarmas|Izotermik
+Bosim o‘zgarmas|Izobarik
+Hajm o‘zgarmas|Izoxorik
+Issiqlik almashinuvisiz|Adiabatik
+#Issiqlik uzatilishi
+Qoshiq choyda qiziydi|Issiqlik o‘tkazuvchanlik
+Iliq havo yuqoriga ko‘tariladi|Konveksiya
+Quyoshdan Yerga energiya keladi|Nurlanish
+Suyuqlikning sirtidan bug‘ga aylanishi|Bug‘lanish
+#Agregat holat o‘zgarishi
+Qattiqdan suyuqqa|Erish
+Suyuqdan qattiqqa|Qotish
+Bug‘dan suyuqqa|Kondensatsiya
+Qattiqdan to‘g‘ridan-to‘g‘ri bug‘ga|Sublimatsiya
+#Temperatura
+Suvning muzlash harorati (K)|273 K
+Suvning qaynash harorati (K)|373 K
+Absolyut nol (°C)|−273 °C
+Odam tana harorati (°C)|36,6 °C
+#Fizik doimiylar
+Yorug‘lik tezligi|3·10⁸ m/s
+Erkin tushish tezlanishi|9,8 m/s²
+Elektron zaryadi moduli|1,6·10⁻¹⁹ Kl
+Tovushning havodagi tezligi|≈340 m/s
+#Tebranish va to‘lqin
+To‘lqin uzunligi|λ = v/ν
+Davr va chastota|T = 1/ν
+Matematik mayatnik davri|T = 2π√(l/g)
+Prujinali mayatnik davri|T = 2π√(m/k)
+#Optika
+Yorug‘likning sirtdan qaytishi|Qaytish
+Bir muhitdan boshqasiga o‘tganda sinishi|Refraksiya
+Oq nurning ranglarga ajralishi|Dispersiya
+To‘lqinning to‘siqni aylanib o‘tishi|Difraksiya
+#Linzalar va ko‘zgu
+Nurni yig‘uvchi linza|Qavariq linza
+Nurni sochuvchi linza|Botiq linza
+Linza optik kuchi birligi|dioptriya
+Yassi ko‘zgudagi tasvir|Mavhum va o‘ziga teng
+#Elektromagnetizm
+Induksion tok hodisasini kashf etgan|M. Faradey
+Tokning magnit ta’sirini kashf etgan|X. Ersted
+Induksion tok yo‘nalishi qoidasi|Lens qoidasi
+Magnit maydonda zaryadga ta’sir kuchi|Lorens kuchi
+#Kuchlar
+Magnit maydonda tokli o‘tkazgichga ta’sir|Amper kuchi
+Zaryadlar orasidagi ta’sir qonuni|Kulon qonuni
+Jismlarning o‘zaro tortishishi qonuni|Butun olam tortishish qonuni
+Aylanayotgan sanoq sistemasidagi “qochiruvchi” kuch|Markazdan qochma inersiya kuchi
+#Nyuton qonunlari va inersiya
+Kuch bo‘lmasa jism tinch yoki tekis harakatda qoladi|1-qonun
+F = ma|2-qonun
+Ta’sir aks ta’sirga teng|3-qonun
+Impulslar yig‘indisi saqlanadi (yopiq sistema)|Impulsning saqlanish qonuni
+#O‘lchov asboblari
+Tok kuchini o‘lchaydi|Ampermetr
+Kuchlanishni o‘lchaydi|Voltmetr
+Atmosfera bosimini o‘lchaydi|Barometr
+Kuchni o‘lchaydi|Dinamometr
+#Yana asboblar
+Haroratni o‘lchaydi|Termometr
+Zichlikni o‘lchaydi|Areometr
+Namlikni o‘lchaydi|Psixrometr
+Tezlikni ko‘rsatadi|Spidometr
+#Atom fizikasi
+Elektronni kashf etgan|J. Tomson
+Radioaktivlikni kashf etgan|A. Bekkerel
+Neytronni kashf etgan|J. Chedvik
+Kvant gipotezasini kiritgan|M. Plank
+#Radioaktiv nurlar
+Geliy yadrosi oqimi|α-nurlanish
+Elektronlar oqimi|β-nurlanish
+Qisqa to‘lqinli elektromagnit nur|γ-nurlanish
+Yadroning bo‘laklarga ajralishi|Yadro bo‘linishi
+#Kvant va yadro
+Foton energiyasi|E = hν
+Massa–energiya bog‘lanishi|E = mc²
+Fotoeffekt tenglamasi|hν = A + mv²/2
+Yarim yemirilish qonuni|N = N₀·2^(−t/T)
+#Elektr maydon
+Maydon kuchlanganligi|E = F/q
+Kondensator sig‘imi|C = q/U
+Kondensator energiyasi|W = CU²/2
+Elektr maydon ishi|A = qU
+#Kosmik tezliklar va orbita
+Birinchi kosmik tezlik|≈7,9 km/s
+Ikkinchi kosmik tezlik|≈11,2 km/s
+Uchinchi kosmik tezlik|≈16,7 km/s
+Yerning Quyosh atrofidagi tezligi|≈30 km/s
+#O‘tkazuvchanlik
+Tokni yaxshi o‘tkazadi|Metallar
+Tokni o‘tkazmaydi|Dielektriklar
+Qizdirilganda o‘tkazuvchanligi ortadi|Yarimo‘tkazgichlar
+Juda past haroratda qarshilik nolga tushadi|O‘ta o‘tkazuvchanlik
+#Metallar va eritmalarda tok
+Metallda zaryad tashuvchi|Erkin elektronlar
+Elektrolitda|Ionlar
+Gazda|Ionlar va elektronlar
+Yarimo‘tkazgichda|Elektron va kovaklar
+#Masalalar: kinematika
+72 km/soat = ? m/s|20 m/s
+v=10 m/s, t=6 s, yo‘l|60 m
+v₀=0, a=2 m/s², t=5 s, tezlik|10 m/s
+h=20 m dan erkin tushish vaqti (g=10)|2 s
+#Masalalar: dinamika
+m=5 kg, a=3 m/s², kuch|15 N
+m=2 kg og‘irligi (g=10)|20 N
+F=40 N, m=8 kg, tezlanish|5 m/s²
+F=12 N, x=0,04 m, bikrlik|300 N/m
+#Masalalar: energiya
+m=2 kg, v=3 m/s, kinetik energiya|9 J
+m=1 kg, h=5 m (g=10), potensial energiya|50 J
+A=600 J, t=20 s, quvvat|30 W
+F=25 N, s=4 m, ish|100 J
+#Masalalar: elektr
+U=12 V, R=4 Om, tok|3 A
+I=2 A, U=220 V, quvvat|440 W
+6 Om va 3 Om parallel, umumiy|2 Om
+8 Om va 7 Om ketma-ket, umumiy|15 Om
+#Masalalar: zichlik va bosim
+m=540 g, V=200 cm³, zichlik|2,7 g/cm³
+F=100 N, S=0,5 m², bosim|200 Pa
+Suvda 2 m chuqurlikda bosim (g=10)|20 000 Pa
+0,001 m³ jismga suvda Arximed kuchi (g=10)|10 N
+#Yorug‘lik va ko‘z
+Yaqinni yaxshi, uzoqni yomon ko‘rish|Miopiya
+Uzoqni yaxshi, yaqinni yomon ko‘rish|Gipermetropiya
+Ko‘rinadigan spektrda eng uzun to‘lqin|Qizil
+Ko‘rinadigan spektrda eng qisqa to‘lqin|Binafsha
+#Tovush
+Chastotasi 20 Gs dan past|Infratovush
+Chastotasi 20 000 Gs dan yuqori|Ultratovush
+Tovush balandligi (yuqori-pastligi) bog‘liq|Chastota
+Tovush qattiqligi bog‘liq|Amplituda
+#Olimlar
+Jismlar suyuqlikda itarib chiqarilishi|Arximed
+Butun olam tortishish qonuni|I. Nyuton
+Elektromagnit maydon tenglamalari|J. Maksvell
+Nisbiylik nazariyasi|A. Eynshteyn
+#Mexanizmlar
+Tayanch atrofida aylanuvchi qattiq jism|Richag
+Arqon o‘tadigan ariqchali g‘ildirak|Blok
+Qiya joylashgan tekis sirt|Qiya tekislik
+Foydali ishning to‘liq ishga nisbati|FIK
+#Harakat turlari
+Trayektoriyasi to‘g‘ri chiziq|To‘g‘ri chiziqli
+Teng vaqtda teng yo‘l|Tekis harakat
+Tezligi teng miqdorda o‘zgaradi|Tekis o‘zgaruvchan
+Takrorlanib turadigan harakat|Tebranma harakat
+#Kosmos
+Quyoshga eng yaqin sayyora|Merkuriy
+Eng katta sayyora|Yupiter
+Halqalari bilan mashhur|Saturn
+“Qizil sayyora”|Mars
+#Karrali old qo‘shimchalar
+kilo|10³
+mega|10⁶
+giga|10⁹
+tera|10¹²
+#Ulushli old qo‘shimchalar
+milli|10⁻³
+mikro|10⁻⁶
+nano|10⁻⁹
+santi|10⁻²
+#Birliklarni o‘tkazish
+1 km|1000 m
+1 soat|3600 s
+1 tonna|1000 kg
+1 litr|1000 cm³
+#Skalyar va vektor
+Vektor kattalik|Kuch
+Skalyar kattalik|Massa
+Yo‘nalishli siljishni ifodalaydi|Ko‘chish
+Trayektoriya uzunligi|Yo‘l
+#Molekulyar fizika
+Molekulalarning tartibsiz harakati tufayli aralashish|Diffuziya
+Suyuqlikdagi zarrachaning tinimsiz harakati|Broun harakati
+Suyuqlik sirtining qisqarishga intilishi|Sirt taranglik
+Ingichka naychada suyuqlik ko‘tarilishi|Kapillyarlik
+#Termodinamika
+Molekulalar kinetik va potensial energiyasi yig‘indisi|Ichki energiya
+Q = ΔU + A|Termodinamikaning 1-qonuni
+Issiqlik o‘z-o‘zidan sovuqdan issiqqa o‘tmaydi|2-qonun
+Issiqlik mashinasining maksimal FIK sikli|Karno sikli
