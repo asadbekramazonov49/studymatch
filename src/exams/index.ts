@@ -34,7 +34,7 @@ export const EXAM_SETS=[
   ...build('cefr',CEFR),...bank('cefr',CEFR2),
   ...bank('rus',RUS),...bank('nemis',NEMIS),...bank('fransuz',FRANSUZ),
 ];
-export const EXAM_CATS=[['tarix','O‘zbekiston tarixi'],['math','Matematika'],['ona','Ona tili va adabiyot'],['bio','Biologiya'],['kimyo','Kimyo'],['fizika','Fizika'],['geo','Geografiya'],['huquq','Huquq'],['cefr','Ingliz tili (CEFR)'],['rus','Rus tili'],['nemis','Nemis tili'],['fransuz','Fransuz tili']];
+export const EXAM_CATS=[['tarix','History of Uzbekistan'],['math','Mathematics'],['ona','Uzbek language and literature'],['bio','Biology'],['kimyo','Chemistry'],['fizika','Physics'],['geo','Geography'],['huquq','Law'],['cefr','English (CEFR)'],['rus','Russian'],['nemis','German'],['fransuz','French']];
 const U='https://gov.uz/oz/uzbmb';
 const nat=n=>({t:`DTM va Milliy sertifikat: ${n}`,u:U,d:'Mavzu bo‘yicha mashq savollari. Bular o‘tgan yillardagi rasmiy test savollari emas. Imtihon tartibi, sanalar va sertifikat talablarini rasmiy saytdan tekshiring.'});
 const lang=n=>({t:`${n}: til sertifikatiga tayyorgarlik`,u:U,d:'Asosiy so‘z boyligi va grammatika mashqlari. To‘liq imtihonda tinglash, o‘qish, yozish va gapirish ham bor. Tartibni rasmiy saytdan tekshiring.'});

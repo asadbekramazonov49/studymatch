@@ -15,6 +15,8 @@ export default {
   {
    "yt": "OCpKj2rpjTE",
    "title": "Bluebook Practice Test 1 ishlanishi",
+   "en": "Bluebook Practice Test 1: solutions",
+   "ru": "Bluebook Practice Test 1: решения",
    "unit": "O‘zbek tilida tahlil",
    "by": "SAT Islomxon Saidov",
    "cards": [
@@ -25,6 +27,8 @@ export default {
   {
    "yt": "blmPmFSjqg0",
    "title": "DCB Test 1 ishlanishi, 1-qism",
+   "en": "DCB Test 1: solutions, part 1",
+   "ru": "DCB Test 1: решения, часть 1",
    "unit": "O‘zbek tilida tahlil",
    "by": "SAT Islomxon Saidov",
    "cards": [
@@ -35,6 +39,8 @@ export default {
   {
    "yt": "0FO2J_8WpBk",
    "title": "DCB Test 1 ishlanishi, 2-qism",
+   "en": "DCB Test 1: solutions, part 2",
+   "ru": "DCB Test 1: решения, часть 2",
    "unit": "O‘zbek tilida tahlil",
    "by": "SAT Islomxon Saidov",
    "cards": [
@@ -45,6 +51,8 @@ export default {
   {
    "yt": "voLuDZKQGlA",
    "title": "Bluebook Practice Test 8 ishlanishi",
+   "en": "Bluebook Practice Test 8: solutions",
+   "ru": "Bluebook Practice Test 8: решения",
    "unit": "O‘zbek tilida tahlil",
    "by": "SAT Islomxon Saidov",
    "cards": [
@@ -55,6 +63,8 @@ export default {
   {
    "yt": "CduNvbCA9gs",
    "title": "Bluebook 1-modul: 22 savol yechimi",
+   "en": "Bluebook Module 1: all 22 questions solved",
+   "ru": "Bluebook, модуль 1: решения 22 вопросов",
    "unit": "O‘zbek tilida tahlil",
    "by": "Baxtiyor Abidjanov",
    "cards": [
@@ -65,6 +75,8 @@ export default {
   {
    "yt": "1Jx-lKALoa8",
    "title": "Bluebook 2-modul: 22 savol yechimi",
+   "en": "Bluebook Module 2: all 22 questions solved",
+   "ru": "Bluebook, модуль 2: решения 22 вопросов",
    "unit": "O‘zbek tilida tahlil",
    "by": "Baxtiyor Abidjanov",
    "cards": [
