@@ -3,6 +3,7 @@
 // src/lessons.data.ts holds the list: { cat: [ { yt, title, unit, by, cards:[names of topic cards] } ] }
 import React,{useState} from 'react';
 import { LANG } from './i18n';
+import { Player } from './player';
 
 const L=(uz,ru,en)=>LANG==='ru'?ru:LANG==='en'?en:uz;
 const card='rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900';
@@ -10,7 +11,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem('sm-lessons'))||{}}ca
 
 export function Lessons({lessons,sets,Quiz}){
   const [state,setState]=useState(load),[cur,setCur]=useState(null),[quiz,setQuiz]=useState(false),[result,setResult]=useState(null);
-  const mark=(yt,patch)=>{const v={...state,[yt]:{...state[yt],...patch}};setState(v);try{localStorage.setItem('sm-lessons',JSON.stringify(v))}catch(e){}};
+  const mark=(yt,patch)=>setState(old=>{const v={...old,[yt]:{...old[yt],...patch}};try{localStorage.setItem('sm-lessons',JSON.stringify(v))}catch(e){}return v});
   const done=lessons.filter(l=>state[l.yt]?.watched).length;
   // a lesson has its own four questions, or borrows the topic cards with the same subject
   const qsOf=l=>l.own?l.own.map(([q,a],j)=>{const opts=l.own.filter((_,k)=>k!==j).map(r=>r[1]),ans=(q.length+j*3)%4;opts.splice(ans,0,a);return {q,opts,ans,ex:`${q} → ${a}`}}):sets.filter(s=>l.cards.includes(s.name)).flatMap(s=>s.qs);
@@ -21,7 +22,7 @@ export function Lessons({lessons,sets,Quiz}){
       onFinish={a=>{const c=qs.filter((q,i)=>a[i]===q.ans).length;mark(l.yt,{score:Math.max(s.score||0,c)});setResult(a)}}/>;
     return <div className="max-w-3xl"><button className="text-sm font-semibold text-violet-600 dark:text-violet-300 mb-3" onClick={()=>setCur(null)}>← {L('Barcha darslar','Все уроки','All lessons')}</button>
       <p className="text-xs text-slate-500">{l.unit} · {cur+1} / {lessons.length}</p><h3 className="font-semibold text-lg mb-3">{l.title}</h3>
-      <div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{aspectRatio:'16/9'}}><iframe key={l.yt} className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${l.yt}?rel=0`} title={l.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
+      <Player key={l.yt} id={l.yt} title={l.title} onEnded={()=>mark(l.yt,{watched:true})}/>
       <p className="text-xs text-slate-500 mt-2">{L('Video muallifi','Автор видео','Video by')}: {l.by} · <a className="underline" href={`https://www.youtube.com/watch?v=${l.yt}`} target="_blank" rel="noopener noreferrer">YouTube</a></p>
       <div className="flex flex-wrap gap-2 mt-4">
         <button aria-pressed={!!s.watched} onClick={()=>mark(l.yt,{watched:!s.watched})} className={`rounded-xl px-4 py-2.5 text-sm font-semibold border ${s.watched?'bg-emerald-600 border-emerald-600 text-white':'border-slate-200 dark:border-white/10 hover:border-emerald-500'}`}>{s.watched?'✓ '+L('Ko‘rildi','Просмотрено','Watched'):L('Ko‘rdim deb belgilash','Отметить просмотренным','Mark as watched')}</button>

@@ -109,3 +109,8 @@ body{font-feature-settings:'ss01'}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .sheet-up{animation:sheetUp .22s cubic-bezier(.2,.8,.2,1)}
 .reduce-motion .sheet-up{animation:none}
+
+/* video player */
+.sm-screen iframe{width:100%;height:100%;display:block;border:0}
+.sm-player:fullscreen{border-radius:0;justify-content:center}
+.sm-player:fullscreen .sm-screen{flex:1;min-height:0;aspect-ratio:auto!important}
