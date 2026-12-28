@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "items": [
   {
    "id": "techyouth",
@@ -602,6 +602,45 @@
    "cover_ru": "Оплата MBA и проживания для социальных предпринимателей; подаётся вместе с заявкой на Oxford MBA",
    "deadline_uz": "2027-yil 6-yanvar, 23:59 (Britaniya vaqti)",
    "deadline_ru": "6 января 2027, 23:59 по Великобритании"
+  },
+  {
+   "id": "sfi-ucr",
+   "name": "Santa Fe Institute Undergraduate Complexity Research",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduate students",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Fully funded 10-week research summer, 30 May – 7 August 2027, for enrolled undergraduates; you must be eligible to work in the US (check the visa rules)",
+   "cover_uz": "AQShda 10 haftalik to‘liq moliyalashtirilgan ilmiy yoz, 30-may – 7-avgust 2027, hozir o‘qiyotgan bakalavr talabalari uchun. AQShda ishlashga ruxsat talab qilinadi, viza shartini tekshiring",
+   "cover_ru": "10 недель оплачиваемого научного лета в США, 30 мая – 7 августа 2027, для действующих студентов бакалавриата. Нужно право работать в США, проверьте визовые условия",
+   "deadline": "13 January 2027, 4:00 pm Mountain Time",
+   "deadline_uz": "2027-yil 13-yanvar, 16:00 (AQSh tog‘ vaqti)",
+   "deadline_ru": "13 января 2027, 16:00 (горное время США)",
+   "url": "https://www.santafe.edu/engage/learn/programs/undergraduate-complexity-research"
+  },
+  {
+   "id": "vbc-summer",
+   "name": "Vienna BioCenter Summer School (life sciences)",
+   "country": "Austria",
+   "levels": [
+    "summer",
+    "bachelor",
+    "master"
+   ],
+   "level": "Students with 2+ years of university study",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Paid lab summer in Vienna, 1 July – 31 August 2027: monthly stipend, housing and travel; no application fee. Any country, after at least 2 full years of university study",
+   "cover_uz": "Venada biologiya laboratoriyasida yoz, 1-iyul – 31-avgust 2027: oylik stipendiya, turar joy va yo‘l puli, ariza bepul. Istalgan davlatdan, universitetda kamida 2 yil o‘qiganlar uchun",
+   "cover_ru": "Лето в лаборатории в Вене, 1 июля – 31 августа 2027: стипендия, жильё и дорога, заявка бесплатна. Из любой страны, после минимум 2 лет учёбы в вузе",
+   "deadline": "11 January 2027, 23:00 CET",
+   "deadline_uz": "2027-yil 11-yanvar, 23:00 (CET)",
+   "deadline_ru": "11 января 2027, 23:00 (CET)",
+   "url": "https://training.vbc.ac.at/summer-school/"
   }
  ]
 }
