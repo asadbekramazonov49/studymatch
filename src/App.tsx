@@ -348,10 +348,11 @@ const Head=({t,s})=><div className="mb-6 up"><h2 className="text-2xl sm:text-3xl
 const Tabs=({v,set,opts})=><div className="inline-flex p-1 rounded-2xl bg-slate-200/70 dark:bg-white/10 max-w-full overflow-x-auto">{opts.map(([k,l,ic])=><button key={k} onClick={()=>set(k)} className={`flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold transition-all ${v===k?'bg-white dark:bg-slate-800 shadow text-violet-600 dark:text-violet-300':'text-slate-500 dark:text-slate-400'}`}>{ic&&<I n={ic} c="w-4 h-4"/>}{tr(l)}</button>)}</div>;
 
 const mj=en=>{const m=MAJORS.find(x=>x.en===en);return m?L3(m.name):en};
-function Discover({me,joined,myId,friends,sent,received,connect,accept,openChat,invite,initMajor}){
+function Discover({otherAge,me,joined,myId,friends,sent,received,connect,accept,openChat,invite,initMajor}){
   const [sort,setSort]=useState('match'),[mode,setMode]=useState('partner'),[q,setQ]=useState(''),[maxAge,setMaxAge]=useState(30),[major,setMajor]=useState(initMajor||''),[type,setType]=useState('All'),[sel,setSel]=useState(null);
   const extra=[...new Set(PEOPLE.map(p=>p.major))].filter(x=>x&&!MAJORS.some(m=>m.en===x));
-  const list=useMemo(()=>PEOPLE.filter(p=>p.id!==myId&&(p.mode===mode||p.mode==='both')&&p.age<=maxAge&&(!major||p.major===major)&&(type==='All'||p.type===type)&&(`${p.name} ${p.inst} ${p.target||''} ${p.major} ${(p.skills||[]).join(' ')} ${p.goal}`).toLowerCase().includes(q.toLowerCase())).map(p=>({...p,_s:matchScore(me,p)})).sort((a,b)=>sort==='match'&&joined?b._s-a._s:sort==='young'?a.age-b.age:0),[mode,q,maxAge,major,type,PEOPLE,sort,me,joined]);
+  const list=useMemo(()=>PEOPLE.filter(p=>p.id!==myId&&(received.has(p.id)||(p.mode===mode||p.mode==='both')&&(maxAge>=30||p.age<=maxAge)&&(!major||p.major===major)&&(type==='All'||p.type===type)&&(`${p.name} ${p.inst} ${p.target||''} ${p.major} ${(p.skills||[]).join(' ')} ${p.goal}`).toLowerCase().includes(q.toLowerCase()))).map(p=>({...p,_s:matchScore(me,p)})).sort((a,b)=>sort==='match'&&joined?b._s-a._s:sort==='young'?a.age-b.age:0),[mode,q,maxAge,major,type,PEOPLE,sort,me,joined,received.size]);
+  const filtered=PEOPLE.filter(p=>p.id!==myId).length-list.length;
   const act=(p,cls='')=>friends.has(p.id)?<button onClick={e=>{e.stopPropagation();openChat(p.id);setSel(null)}} className={`${ghost} ${cls}`}><I n="msg" c="w-4 h-4"/>{tr('Message')}</button>
     :received.has(p.id)?<button onClick={e=>{e.stopPropagation();accept(received.get(p.id),'accepted')}} className={`${prim} ${cls}`}><I n="check" c="w-4 h-4"/>{tr('Accept request')}</button>
     :sent.has(p.id)?<button disabled className={`${ghost} ${cls} opacity-60`}>{tr('Request sent')}</button>
@@ -363,8 +364,11 @@ function Discover({me,joined,myId,friends,sent,received,connect,accept,openChat,
     <div className={`${card} p-4 mb-6 grid gap-3 md:grid-cols-4 up`}>
       <div className="relative md:col-span-2"><span className="absolute left-3 top-3 text-slate-400"><I n="search" c="w-4 h-4"/></span><input className={inp+' pl-9'} placeholder={tr('Search name, skills, interests, institution…')} value={q} onChange={e=>setQ(e.target.value)}/></div>
       <select className={inp} value={major} onChange={e=>setMajor(e.target.value)}><option value="">{tr('All majors')}</option>{MAJORS.map(m=><option key={m.en} value={m.en}>{L3(m.name)}</option>)}{extra.map(x=><option key={x} value={x}>{x}</option>)}</select>
-      <label className="text-xs text-slate-500 flex flex-col gap-1">{tr('Max age')}: <b className="text-slate-900 dark:text-white">{maxAge}</b><input type="range" min="12" max="30" value={maxAge} onChange={e=>setMaxAge(+e.target.value)} className="accent-violet-600"/></label>
+      <label className="text-xs text-slate-500 flex flex-col gap-1">{tr('Max age')}: <b className="text-slate-900 dark:text-white">{maxAge>=30?'30+':maxAge}</b><input type="range" min="12" max="30" value={maxAge} onChange={e=>setMaxAge(+e.target.value)} className="accent-violet-600"/></label>
     </div>
+    {(filtered>0||otherAge>0)&&<div className="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-sm text-slate-500">
+      {filtered>0&&<span>{tr('Hidden by the tabs and filters above')}: <b>{filtered}</b></span>}
+      {otherAge>0&&<span>{tr('In the other age group')}: <b>{otherAge}</b></span>}</div>}
     {!list.length&&(PEOPLE.length?<div className="text-center py-16 text-slate-500">{tr('No matches yet. Try loosening your filters.')}</div>:<div className={`${card} p-10 text-center up`}><h3 className="font-display text-xl">{tr('No one in your age group yet')}</h3><p className="text-slate-500 mt-2 max-w-md mx-auto">{tr('Students appear here once they join through your invite link and create a profile.')}</p><button className={prim+' mt-5'} onClick={invite}><I n="plus" c="w-4 h-4"/>{tr('Get invite link')}</button></div>)}
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">{list.map((p,i)=><div key={p.id} className={`${card} p-5 up cursor-pointer overflow-hidden`} style={{animationDelay:`${i*40}ms`,...(p.look?lookTint(lookOf(p)):{})}} onClick={()=>setSel(p)}>
       {p.look&&<div className="relative -mx-5 -mt-5 mb-4 h-16 overflow-hidden" style={{background:bannerBg(lookOf(p))}}><FxLayer fx={lookOf(p).fx}/><div className="absolute inset-x-0 bottom-0 h-0.5" style={{background:lookOf(p).accent}}/></div>}
@@ -2254,7 +2258,7 @@ function App(){
       {!joined&&tab!=='profile'&&<div className="mb-6 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-violet-100 dark:bg-violet-500/15 text-violet-900 dark:text-violet-200 text-sm up"><span>{tr('Create your profile to appear in Discover and start chatting.')}</span><button className={prim+' !py-2'} onClick={()=>setTab('profile')}>{tr('Create profile')}</button></div>}
       {tab==='dashboard'&&<ScholarTeaser open={()=>setTab('scholarships')}/>}
       {tab==='dashboard'&&<Dashboard me={me} myId={myId} joined={joined} friends={friends} all={all} sess={sess} deadlines={deadlines} received={received} connect={connect} accept={answerReq} openChat={openChat} setTab={setTab} invite={()=>setInv(true)} openTimer={()=>setTimerOpen(true)} seen={seen}/>}
-      {tab==='discover'&&<Discover me={me} joined={joined} myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
+      {tab==='discover'&&<Discover otherAge={members.length-people.length} me={me} joined={joined} myId={myId} friends={friends} sent={sent} received={received} connect={connect} accept={answerReq} openChat={openChat} invite={()=>setInv(true)} initMajor={mf}/>}
       {tab==='majors'&&<Majors goMajor={m=>{setMf(m);setTab('discover')}}/>}
       {tab==='institutions'&&<Institutions uinfo={uinfo}/>}
       {tab==='materials'&&<Materials db={db} myId={myId} me={me} flash={flash} send={send} tests={tests} people={people} friends={friends} duels={duels} duelp={duelp}/>}

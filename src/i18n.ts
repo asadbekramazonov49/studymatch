@@ -214,6 +214,8 @@ const T: [string, string, string][] = [
 ["Russian","Русский язык","Rus tili"],
 ["German","Немецкий язык","Nemis tili"],
 ["French","Французский язык","Fransuz tili"],
+["Hidden by the tabs and filters above","Скрыто вкладками и фильтрами выше","Yuqoridagi tab va filtrlar yashirganlar"],
+["In the other age group","В другой возрастной группе","Boshqa yosh guruhida"],
 ["Video lessons","Видеоуроки","Video darslar"],
 ["Topic tests","Тесты по темам","Mavzuli testlar"],
 ["SAT vocabulary","Словарь SAT","SAT so‘zlari"],
