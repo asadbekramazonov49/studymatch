@@ -524,6 +524,84 @@
    "cover_ru": "Магистратура в вузах-партнёрах; граждане стран АБР с опытом работы от 2 лет",
    "deadline_uz": "Har bir hamkor universitetda har xil",
    "deadline_ru": "Зависит от вуза-партнёра"
+  },
+  {
+   "id": "riken-cbs",
+   "name": "RIKEN CBS Summer Program (neuroscience)",
+   "country": "Japan",
+   "levels": [
+    "summer",
+    "master",
+    "phd"
+   ],
+   "level": "summer program",
+   "minAge": 20,
+   "maxAge": 35,
+   "cover": "2-month brain science internship or 5-day course in Japan, mainly for graduate students. School pupils cannot apply",
+   "deadline": "8 January 2027, 9:00 am JST",
+   "url": "https://cbs.riken.jp/en/summer/apply.html",
+   "cover_uz": "Yaponiyada 2 oylik miya fani amaliyoti yoki 5 kunlik kurs, asosan magistr va PhD talabalari uchun. Maktab o‘quvchilari topshira olmaydi",
+   "cover_ru": "Двухмесячная стажировка или 5-дневный курс по нейронаукам в Японии, в основном для магистрантов и аспирантов. Школьникам нельзя",
+   "deadline_uz": "2027-yil 8-yanvar, 9:00 (Yaponiya vaqti)",
+   "deadline_ru": "8 января 2027, 9:00 по Японии"
+  },
+  {
+   "id": "aalto-asci",
+   "name": "Aalto Science Institute Summer Research (paid)",
+   "country": "Finland",
+   "levels": [
+    "summer",
+    "bachelor",
+    "master"
+   ],
+   "level": "summer program",
+   "minAge": 18,
+   "maxAge": 30,
+   "cover": "12-week paid research internship in Finland for bachelor’s and master’s students worldwide",
+   "deadline": "31 January 2027, 23:59 Finland time (opens 7 January)",
+   "url": "https://www.aalto.fi/en/aalto-university-science-institute-asci/aalto-university-science-institute-international-summer-research-programme",
+   "cover_uz": "Finlyandiyada 12 haftalik haq to‘lanadigan ilmiy amaliyot, butun dunyodagi bakalavr va magistr talabalari uchun",
+   "cover_ru": "Оплачиваемая 12-недельная исследовательская стажировка в Финляндии для бакалавров и магистров со всего мира",
+   "deadline_uz": "2027-yil 31-yanvar (ariza 7-yanvarda ochiladi)",
+   "deadline_ru": "31 января 2027 (приём с 7 января)"
+  },
+  {
+   "id": "fusep",
+   "name": "USTC Future Scientist Exchange Program",
+   "country": "China",
+   "levels": [
+    "summer",
+    "bachelor",
+    "master"
+   ],
+   "level": "summer program",
+   "minAge": 19,
+   "maxAge": 30,
+   "cover": "Summer research in Hefei for students who have finished at least two years of undergraduate study",
+   "deadline": "20 March 2027",
+   "url": "https://fusep.ustc.edu.cn/",
+   "cover_uz": "Xefeyda yozgi ilmiy amaliyot: bakalavrning kamida 2 kursini tugatgan talabalar uchun",
+   "cover_ru": "Летняя исследовательская программа в Хэфэе для окончивших минимум 2 курса",
+   "deadline_uz": "2027-yil 20-mart",
+   "deadline_ru": "20 марта 2027"
+  },
+  {
+   "id": "skoll",
+   "name": "Skoll Scholarship (Oxford MBA)",
+   "country": "United Kingdom",
+   "levels": [
+    "master"
+   ],
+   "level": "master",
+   "minAge": 23,
+   "maxAge": 40,
+   "cover": "Full MBA funding and living support for social entrepreneurs; apply together with the Oxford MBA",
+   "deadline": "6 January 2027, 23:59 UK time",
+   "url": "https://www.sbs.ox.ac.uk/oxford-experience/scholarships-and-funding/skoll-scholarships",
+   "cover_uz": "Ijtimoiy tadbirkorlar uchun MBA to‘lovi va yashash xarajati; Oxford MBA arizasi bilan birga topshiriladi",
+   "cover_ru": "Оплата MBA и проживания для социальных предпринимателей; подаётся вместе с заявкой на Oxford MBA",
+   "deadline_uz": "2027-yil 6-yanvar, 23:59 (Britaniya vaqti)",
+   "deadline_ru": "6 января 2027, 23:59 по Великобритании"
   }
  ]
 }
