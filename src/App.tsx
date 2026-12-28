@@ -9,6 +9,8 @@ import { SCHOL, SCHOL_ALL, VISA_INFO, UNI_NOTES, NOTES_CHECKED } from './abroad'
 import {qhash,TOKEN_ITEMS} from './tokens';
 import { VOCAB_SETS } from './vocab';
 import { Admission } from './admission';
+import { Lessons } from './lessons';
+import LESSONS from './lessons.data';
 import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
 import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
 import { Scholarships, ScholarTeaser } from './scholar';
@@ -842,6 +844,7 @@ function Duels({db,myId,me,flash,people=[],friends=new Set(),duels=[],duelp=[]})
 }
 
 function Exams(){
+  const [view,setView]=useState(()=>lsGet('sm-exam-view','video'));
   const [cat,setCat]=useState('tarix'),[cur,setCur]=useState(null),[rev,setRev]=useState(null),[best,setBest]=useState(()=>lsGet('sm-exams',{}));
   if(cur){const d=EXAM_SETS.find(x=>x.id===cur);
     return <div><div className={`${card} p-5 mb-5 max-w-3xl`}><h3 className="font-semibold flex items-center gap-2"><I n="bulb" c="w-4 h-4 text-amber-500"/>{tr('Key points')}</h3><ul className="mt-2 space-y-1.5 text-sm list-disc pl-5">{d.pts.map(x=><li key={x}>{x}</li>)}</ul></div>
@@ -849,8 +852,10 @@ function Exams(){
   const info=EXAM_INFO[cat],list=EXAM_SETS.filter(x=>x.cat===cat);
   return <div><Head t="DTM, CEFR and National Certificate" s="Short notes and tests by topic, for exams in Uzbekistan."/>
     <Tabs v={cat} set={setCat} opts={EXAM_CATS.map(([k,l])=>[k,l])}/>
+    <div className="mt-3"><Tabs v={view} set={v=>{setView(v);lsSet('sm-exam-view',v)}} opts={[['video','Video lessons','play'],['tests','Topic tests','file']]}/></div>
+    {view==='video'?<div className="mt-4"><Lessons key={cat} lessons={LESSONS[cat]||[]} sets={EXAM_SETS.filter(x=>x.cat===cat)} Quiz={QuizRun}/></div>:<>
     <div className={`${card} p-4 mt-4 text-sm`}><b>{info.t}</b><p className="text-slate-500 mt-1">{info.d}</p><a className="underline text-violet-600 dark:text-violet-300 mt-2 inline-block" href={info.u} target="_blank" rel="noopener noreferrer">gov.uz/oz/uzbmb</a></div>
-    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{list.map((d,i)=>{const b=best[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col`}><p className="text-xs text-slate-500">{i+1} / {list.length}</p><h4 className="font-semibold mt-1 leading-snug">{d.name}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')}{b!=null?` · ${tr('Best')}: ${b}/${d.qs.length}`:''}</p><button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setCur(d.id)}>{b!=null?tr('Try again'):tr('Start')}</button></div>})}</div></div>;
+    <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{list.map((d,i)=>{const b=best[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col`}><p className="text-xs text-slate-500">{i+1} / {list.length}</p><h4 className="font-semibold mt-1 leading-snug">{d.name}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')}{b!=null?` · ${tr('Best')}: ${b}/${d.qs.length}`:''}</p><button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setCur(d.id)}>{b!=null?tr('Try again'):tr('Start')}</button></div>})}</div></>}</div>;
 }
 
 function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','admission'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['admission','Admission','home'],['exams','DTM · CEFR · Milliy','trophy'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='admission'?<Admission openTests={()=>pick('exams')}/>:m==='exams'?<Exams/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
