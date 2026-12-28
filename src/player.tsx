@@ -17,7 +17,17 @@ const P={play:'M8 5v14l11-7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',vol:'M4 9v6h4l5
 const Icon=({n})=><svg viewBox="0 0 24 24" className="w-5 h-5" fill={n==='play'||n==='pause'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P[n]}/></svg>;
 const RATES=[0.75,1,1.25,1.5,2];
 
+// Until the student presses play, only our own cover is shown; YouTube is not loaded at all.
 export function Player({id,title,onEnded}){
+  const [on,setOn]=useState(false);
+  if(!on)return <button type="button" onClick={()=>setOn(true)} aria-label={L('Darsni boshlash','Начать урок','Start the lesson')+': '+title} className="relative w-full overflow-hidden rounded-2xl text-left text-white bg-gradient-to-br from-violet-600 to-slate-900 group cursor-pointer" style={{aspectRatio:'16/9'}}>
+    <span className="absolute left-4 top-3 text-sm font-bold">Studymatch</span>
+    <span className="absolute inset-0 grid place-items-center"><span className="w-16 h-16 rounded-full bg-white text-violet-700 grid place-items-center shadow-xl group-hover:scale-110 transition"><svg viewBox="0 0 24 24" className="w-8 h-8 ml-1" fill="currentColor" aria-hidden="true"><path d={P.play}/></svg></span></span>
+    <span className="absolute inset-x-4 bottom-3 font-display text-base sm:text-2xl leading-snug">{title}</span></button>;
+  return <Screen id={id} title={title} onEnded={()=>{setOn(false);onEnded&&onEnded()}}/>;
+}
+
+function Screen({id,title,onEnded}){
   const box=useRef(null),wrap=useRef(null),pl=useRef(null),ended=useRef(onEnded);ended.current=onEnded;
   const [st,setSt]=useState({ready:false,playing:false,t:0,d:0,muted:false,vol:100,rate:1}),[failed,setFailed]=useState(false);
   const set=patch=>setSt(s=>({...s,...patch}));
@@ -26,13 +36,13 @@ export function Player({id,title,onEnded}){
     loadApi().then(YT=>{if(dead||!box.current)return;
       const el=document.createElement('div');box.current.appendChild(el);
       pl.current=new YT.Player(el,{videoId:id,width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
-        playerVars:{controls:0,rel:0,fs:0,playsinline:1,iv_load_policy:3,origin:location.origin},
+        playerVars:{autoplay:1,controls:0,rel:0,fs:0,playsinline:1,iv_load_policy:3,origin:location.origin},
         events:{
           onReady:e=>{clearTimeout(slow);if(dead)return;e.target.getIframe().title=title;set({ready:true,d:e.target.getDuration(),muted:e.target.isMuted(),vol:e.target.getVolume()});
             timer=setInterval(()=>{const p=pl.current;if(p?.getCurrentTime)set({t:p.getCurrentTime(),d:p.getDuration()})},400)},
           onStateChange:e=>{if(dead)return;set({playing:e.data===1||e.data===3});
             // at the end show the cover again instead of a wall of other videos
-            if(e.data===0){ended.current&&ended.current();e.target.stopVideo();set({t:0,playing:false})}},
+            if(e.data===0){e.target.stopVideo();if(document.fullscreenElement)document.exitFullscreen();ended.current&&ended.current()}},
           onPlaybackRateChange:e=>set({rate:e.data}),
           onError:()=>setFailed(true)}});
     }).catch(()=>setFailed(true));
@@ -45,7 +55,7 @@ export function Player({id,title,onEnded}){
   const volume=v=>{p().setVolume(v);if(v>0)p().unMute();set({vol:v,muted:v===0})};
   const full=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else wrap.current.requestFullscreen?.()};
   const btn='h-10 min-w-10 px-2 rounded-xl grid place-items-center text-sm font-semibold text-white hover:bg-white/15 disabled:opacity-40';
-  if(failed)return <div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{aspectRatio:'16/9'}}><iframe className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/></div>;
+  if(failed)return <div className="relative w-full overflow-hidden rounded-2xl bg-black" style={{aspectRatio:'16/9'}}><iframe className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1`} title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/></div>;
   return <div ref={wrap} className="sm-player rounded-2xl overflow-hidden bg-slate-950 flex flex-col">
     <div ref={box} className="sm-screen w-full bg-black" style={{aspectRatio:'16/9'}}/>
     <div className="px-2 py-2 text-white">

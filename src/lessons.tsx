@@ -34,6 +34,11 @@ export function Lessons({lessons,sets,Quiz}){
   const units=[...new Set(lessons.map(l=>l.unit))];
   return <div>
     <div className={`${card} p-4 mb-4`}><p className="text-sm font-semibold">{L('Ko‘rilgan darslar','Просмотрено уроков','Lessons watched')}: {done} / {lessons.length}</p><div className="h-2 rounded-full bg-slate-100 dark:bg-white/10 mt-2 overflow-hidden"><div className="h-full bg-emerald-500 transition-all" style={{width:`${done/lessons.length*100}%`}}/></div></div>
+    {lessons.some(l=>l.unit.startsWith('B2'))&&<div className={`${card} p-4 mb-4 text-sm`}><p className="font-semibold mb-1">{L('B2 ga yetish rejasi','План до B2','Plan to reach B2')}</p><ul className="list-disc pl-5 space-y-1">
+      <li>{L('Kuniga 1–2 ta dars ko‘ring va testini kamida 3/4 ga yeching.','1–2 урока в день, тест минимум на 3/4.','1–2 lessons a day, at least 3/4 on each test.')}</li>
+      <li>{L('Har kuni 30 daqiqa inglizcha tinglang va o‘qing.','Каждый день 30 минут аудирования и чтения.','30 minutes of listening and reading every day.')}</li>
+      <li>{L('Haftada 2 ta insho yozing va 3 marta gapirishni mashq qiling (o‘qish sherigi bilan).','2 эссе и 3 разговорные практики в неделю (с партнёром).','2 essays and 3 speaking sessions a week (with a study partner).')}</li></ul>
+      <p className="text-slate-500 mt-2">{L('Videolarning o‘zi B2 ni kafolatlamaydi: natija mashqqa bog‘liq. Ko‘nikma darslari IELTS formatida.','Одни видео не гарантируют B2: нужна практика. Уроки навыков в формате IELTS.','Videos alone do not guarantee B2: practice matters. The skills lessons use the IELTS format.')}</p></div>}
     {units.map(u=><section key={u} className="mb-5"><h3 className="font-semibold mb-2">{u}</h3><ol className={`${card} divide-y divide-slate-100 dark:divide-white/5`}>
       {lessons.map((l,i)=>{if(l.unit!==u)return null;const s=state[l.yt]||{};return <li key={l.yt}><button onClick={()=>open(i)} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-white/5">
         <span aria-label={s.watched?L('Ko‘rildi','Просмотрено','Watched'):''} className={`w-7 h-7 shrink-0 rounded-full grid place-items-center text-xs font-bold ${s.watched?'bg-emerald-600 text-white':'border border-slate-300 dark:border-white/20 text-slate-500'}`}>{s.watched?'✓':i+1}</span>
