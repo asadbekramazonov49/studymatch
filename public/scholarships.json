@@ -1,25 +1,529 @@
 {
  "updated": "2026-12-28",
  "items": [
-  {"id": "techyouth", "name": "Tech Youth (AQSh elchixonasi)", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 15, "maxAge": 18, "cover": "US exchange on innovation and technology, 12–31 July 2027: Virginia Tech, homestay, Washington DC", "deadline": "12 January 2027", "url": "https://uz.usembassy.gov/techyouth/", "cover_uz": "Innovatsiya va texnologiya bo‘yicha AQShga almashinuv, 2027-yil 12–31-iyul: Virginia Tech, mezbon oila, Vashington", "cover_ru": "Обмен в США по инновациям и технологиям, 12–31 июля 2027: Virginia Tech, семья, Вашингтон", "deadline_uz": "2027-yil 12-yanvar", "deadline_ru": "12 января 2027"},
-  {"id": "yygs", "name": "Yale Young Global Scholars (YYGS)", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 16, "maxAge": 18, "cover": "Two-week summer session at Yale. Paid; need-based aid can cover up to 100% of tuition", "deadline": "6 January 2027, 11:59 pm ET", "url": "https://globalscholars.yale.edu/application-deadlines", "cover_uz": "Yale universitetida 2 haftalik yozgi dastur. Pullik, lekin moddiy yordam o‘qish to‘lovining 100% gacha qoplashi mumkin", "cover_ru": "Двухнедельная летняя программа в Yale. Платная, но помощь может покрыть до 100% стоимости", "deadline_uz": "2027-yil 6-yanvar, 23:59 (AQSh Sharqiy vaqti)", "deadline_ru": "6 января 2027, 23:59 (по восточному времени США)"},
-  {"id": "techgirls", "name": "TechGirls", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 15, "maxAge": 17, "cover": "Summer STEM exchange for girls", "deadline": "2027 dates not confirmed yet", "url": "https://techgirlsglobal.org", "cover_uz": "Qizlar uchun yozgi STEM almashinuv dasturi", "cover_ru": "Летний STEM-обмен для девушек", "deadline_uz": "2027 sanalari hali tasdiqlanmagan", "deadline_ru": "Даты 2027 пока не объявлены"},
-  {"id": "rsi", "name": "Research Science Institute (RSI)", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 16, "maxAge": 18, "cover": "Free summer science research programme, very competitive", "deadline": "2027 closed 11 December 2026; next round later in 2027", "url": "https://www.cee.org/programs/research-science-institute", "cover_uz": "Bepul yozgi ilmiy tadqiqot dasturi, raqobat juda kuchli", "cover_ru": "Бесплатная летняя научная программа, очень высокий конкурс", "deadline_uz": "2027 yopildi (2026-yil 11-dekabr); keyingisi 2027-yil davomida", "deadline_ru": "Набор 2027 закрыт 11 декабря 2026; следующий позже в 2027"},
-  {"id": "mathcamp", "name": "Canada/USA Mathcamp", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 13, "maxAge": 18, "cover": "Five-week maths summer camp, 27 June – 1 August 2027. Need-based aid is open to international students", "deadline": "Applications open 11 January; deadline 17 February 2027", "url": "https://www.mathcamp.org/admission/", "cover_uz": "Matematika yozgi lageri, 2027-yil 27-iyun – 1-avgust. Chet ellik o‘quvchilarga ehtiyojga qarab moliyaviy yordam beriladi", "cover_ru": "Летний математический лагерь, 27 июня – 1 августа 2027. Иностранцам доступна финансовая помощь по нуждаемости", "deadline_uz": "Ariza 11-yanvarda ochiladi, muddati 2027-yil 17-fevral", "deadline_ru": "Приём открывается 11 января, срок: 17 февраля 2027"},
-  {"id": "ssp", "name": "Summer Science Program (SSP)", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 16, "maxAge": 18, "cover": "Summer research programme for current high school juniors, open to international students. Need-based aid, limited", "deadline": "Applications open 4 January; deadline 17 February 2027, 11:59 pm PST", "url": "https://summerscience.org/admissions/how-to-apply/how-to-apply-international/", "cover_uz": "11-sinf darajasidagi (AQSh tizimida junior) o‘quvchilar uchun yozgi ilmiy tadqiqot dasturi, chet elliklar ham topshirishi mumkin. Moliyaviy yordam ehtiyojga qarab, cheklangan", "cover_ru": "Летняя исследовательская программа для школьников-юниоров (предпоследний класс), открыта иностранцам. Помощь по нуждаемости, ограничена", "deadline_uz": "Ariza 4-yanvarda ochiladi, muddati 2027-yil 17-fevral", "deadline_ru": "Приём открывается 4 января, срок: 17 февраля 2027"},
-  {"id": "stanford-si", "name": "Stanford Pre-Collegiate Summer Institutes", "country": "United States", "levels": ["summer", "school"], "level": "summer program", "minAge": 13, "maxAge": 18, "cover": "Two-week online summer courses for grades 8–11 (paid; financial aid is open to international students)", "deadline": "4 March 2027, 11:59 pm PT; financial aid application 11 March", "url": "https://summerinstitutes.spcs.stanford.edu/admissions", "cover_uz": "8–11-sinflar uchun 2 haftalik onlayn yozgi kurslar (pullik; chet elliklar moliyaviy yordam so‘rashi mumkin)", "cover_ru": "Двухнедельные онлайн-курсы для 8–11 классов (платные; финансовая помощь доступна и иностранцам)", "deadline_uz": "2027-yil 4-mart; moliyaviy yordam arizasi 11-martgacha", "deadline_ru": "4 марта 2027; заявка на помощь до 11 марта"},
-  {"id": "presidential-schools", "name": "Prezident maktablari (Presidential Schools)", "country": "Uzbekistan", "level": "school", "minAge": 10, "maxAge": 15, "cover": "Free education at a Presidential School", "deadline": "Announced yearly, check the official site", "url": "https://piima.uz", "levels": ["school"], "cover_uz": "Prezident maktabida bepul ta’lim", "cover_ru": "Бесплатное обучение в Президентской школе", "deadline_uz": "Har yili e’lon qilinadi, rasmiy saytdan tekshiring", "deadline_ru": "Объявляется ежегодно, проверьте на сайте"},
-  {"id": "flex", "name": "FLEX — Future Leaders Exchange", "country": "United States", "level": "school", "minAge": 15, "maxAge": 17, "cover": "Fully funded school exchange year in the USA", "deadline": "2027–28: born 15 Jul 2010 – 31 Dec 2011. Check the recruitment dates", "url": "https://uz.usembassy.gov/flex/", "levels": ["school"], "cover_uz": "AQShda bir yillik maktab almashinuvi, to‘liq moliyalashtiriladi", "cover_ru": "Год в школе США, полностью оплачен", "deadline_uz": "2027–28: 2010-yil 15-iyul – 2011-yil 31-dekabrda tug‘ilganlar. Qabul sanalarini tekshiring", "deadline_ru": "2027–28: рождённые 15.07.2010 – 31.12.2011. Проверьте сроки набора"},
-  {"id": "uwc", "name": "UWC — United World Colleges", "country": "Worldwide", "level": "school", "minAge": 16, "maxAge": 18, "cover": "Need-based full or partial scholarship for the IB Diploma", "deadline": "National committee announces yearly", "url": "https://uz.uwc.org", "levels": ["school"], "cover_uz": "IB Diploma uchun ehtiyojga qarab to‘liq yoki qisman grant", "cover_ru": "Полная или частичная стипендия на IB Diploma по нуждаемости", "deadline_uz": "Milliy qo‘mita har yili e’lon qiladi", "deadline_ru": "Национальный комитет объявляет ежегодно"},
-  {"id": "turkiye", "name": "Türkiye Bursları", "country": "Turkey", "level": "bachelor, master, PhD", "minAge": 16, "maxAge": 34, "cover": "Tuition, stipend, housing, flight. Age limits differ by degree", "deadline": "Usually January–February; 2027 dates not confirmed yet", "url": "https://www.turkiyeburslari.gov.tr", "levels": ["bachelor", "master", "phd"], "cover_uz": "O‘qish, stipendiya, yotoqxona va parvoz. Yosh chegarasi darajaga qarab farq qiladi", "cover_ru": "Обучение, стипендия, жильё, перелёт. Возраст зависит от уровня", "deadline_uz": "Odatda yanvar–fevral; 2027 sanalari hali tasdiqlanmagan", "deadline_ru": "Обычно январь–февраль; даты 2027 не подтверждены"},
-  {"id": "hungaricum", "name": "Stipendium Hungaricum", "country": "Hungary", "level": "bachelor, master, PhD", "minAge": 18, "maxAge": null, "cover": "Tuition, monthly stipend, accommodation support", "deadline": "1 February 2027, 14:00 CET (extended); your nominating body may close earlier", "url": "https://stipendiumhungaricum.hu", "levels": ["bachelor", "master", "phd"], "cover_uz": "O‘qish, oylik stipendiya va yashash uchun yordam", "cover_ru": "Обучение, ежемесячная стипендия и помощь с жильём", "deadline_uz": "2027-yil 1-fevral, 14:00 (CET), muddat uzaytirilgan; yuboruvchi tashkilotingiz ertaroq yopishi mumkin", "deadline_ru": "1 февраля 2027, 14:00 (CET), срок продлён; направляющая организация может закрыть приём раньше"},
-  {"id": "gks", "name": "Global Korea Scholarship (GKS)", "country": "South Korea", "level": "bachelor, master, PhD", "minAge": 17, "maxAge": 40, "cover": "Tuition, stipend, flight, Korean language year", "deadline": "Undergraduate 2027 closed 30 Sep 2026; graduate usually February–March", "url": "https://www.studyinkorea.go.kr", "levels": ["bachelor", "master", "phd"], "cover_uz": "O‘qish, stipendiya, parvoz va bir yil koreys tili", "cover_ru": "Обучение, стипендия, перелёт и год корейского языка", "deadline_uz": "Bakalavriat 2027 yopilgan (2026-yil 30-sentabr); magistratura odatda fevral–mart", "deadline_ru": "Бакалавриат 2027 закрыт 30.09.2026; магистратура обычно февраль–март"},
-  {"id": "mext", "name": "MEXT (Japanese Government)", "country": "Japan", "level": "undergraduate, research", "minAge": 17, "maxAge": 34, "cover": "Tuition, stipend, flight", "deadline": "Embassy route usually announced in April–May", "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/", "levels": ["bachelor", "master", "phd"], "cover_uz": "O‘qish, stipendiya va parvoz", "cover_ru": "Обучение, стипендия и перелёт", "deadline_uz": "Elchixona yo‘li odatda aprel–mayda e’lon qilinadi", "deadline_ru": "Набор через посольство обычно в апреле–мае"},
-  {"id": "eyuf", "name": "El-yurt umidi", "country": "Worldwide", "level": "bachelor, master, PhD", "minAge": 17, "maxAge": null, "cover": "State funding for study at leading foreign universities", "deadline": "Competitions announced during the year", "url": "https://eyuf.uz", "levels": ["bachelor", "master", "phd"], "cover_uz": "Xorijdagi yetakchi universitetlarda o‘qish uchun davlat mablag‘i", "cover_ru": "Госфинансирование учёбы в ведущих вузах мира", "deadline_uz": "Tanlovlar yil davomida e’lon qilinadi", "deadline_ru": "Конкурсы объявляются в течение года"},
-  {"id": "erasmus", "name": "Erasmus Mundus Joint Masters", "country": "Europe", "level": "master", "minAge": 20, "maxAge": null, "cover": "Full scholarship", "deadline": "Each programme sets its own, mostly October–January", "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters", "levels": ["master"], "cover_uz": "To‘liq grant", "cover_ru": "Полная стипендия", "deadline_uz": "Har bir dastur muddatni o‘zi belgilaydi, ko‘pincha oktabr–yanvar", "deadline_ru": "Сроки у каждой программы свои, чаще октябрь–январь"},
-  {"id": "chevening", "name": "Chevening", "country": "United Kingdom", "level": "master", "minAge": 21, "maxAge": null, "cover": "Fully funded one-year master’s", "deadline": "2027/28 closed 6 Oct 2026; next round opens about August 2027", "url": "https://www.chevening.org", "levels": ["master"], "cover_uz": "Bir yillik magistratura to‘liq moliyalashtiriladi", "cover_ru": "Годовая магистратура, полностью оплачена", "deadline_uz": "2027/28 yopilgan (2026-yil 6-oktabr); keyingisi 2027-yil avgust atrofida", "deadline_ru": "2027/28 закрыт 06.10.2026; следующий около августа 2027"},
-  {"id": "daad", "name": "DAAD", "country": "Germany", "level": "master, PhD", "minAge": 20, "maxAge": null, "cover": "Monthly stipend and more, depends on programme", "deadline": "Varies by programme; see the DAAD database", "url": "https://www.daad.de/en/studying-in-germany/scholarships/", "levels": ["master", "phd"], "cover_uz": "Oylik stipendiya va boshqalar, dasturga bog‘liq", "cover_ru": "Ежемесячная стипендия и другое, зависит от программы", "deadline_uz": "Dasturga qarab farq qiladi; DAAD bazasini ko‘ring", "deadline_ru": "Зависит от программы; смотрите базу DAAD"},
-  {"id": "gates", "name": "Gates Cambridge", "country": "United Kingdom", "level": "postgraduate", "minAge": 18, "maxAge": null, "cover": "Full cost of study at Cambridge", "deadline": "International: 8 Dec 2026 or 6 Jan 2027, by course", "url": "https://www.gatescambridge.org", "levels": ["master", "phd"], "cover_uz": "Cambridge’da o‘qishning to‘liq xarajati", "cover_ru": "Полная стоимость обучения в Кембридже", "deadline_uz": "Xalqaro: yo‘nalishga qarab 2026-yil 8-dekabr yoki 2027-yil 6-yanvar", "deadline_ru": "Международные: 8.12.2026 или 6.01.2027, по курсу"},
-  {"id": "schwarzman", "name": "Schwarzman Scholars", "country": "China", "level": "master", "minAge": 18, "maxAge": 28, "cover": "Fully funded master’s at Tsinghua", "deadline": "International round usually April–September", "url": "https://www.schwarzmanscholars.org", "levels": ["master"], "cover_uz": "Tsinghua’da to‘liq moliyalashtiriladigan magistratura", "cover_ru": "Полностью оплачиваемая магистратура в Tsinghua", "deadline_uz": "Xalqaro bosqich odatda aprel–sentabr", "deadline_ru": "Международный набор обычно апрель–сентябрь"}
+  {
+   "id": "techyouth",
+   "name": "Tech Youth (AQSh elchixonasi)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 15,
+   "maxAge": 18,
+   "cover": "US exchange on innovation and technology, 12–31 July 2027: Virginia Tech, homestay, Washington DC",
+   "deadline": "12 January 2027",
+   "url": "https://uz.usembassy.gov/techyouth/",
+   "cover_uz": "Innovatsiya va texnologiya bo‘yicha AQShga almashinuv, 2027-yil 12–31-iyul: Virginia Tech, mezbon oila, Vashington",
+   "cover_ru": "Обмен в США по инновациям и технологиям, 12–31 июля 2027: Virginia Tech, семья, Вашингтон",
+   "deadline_uz": "2027-yil 12-yanvar",
+   "deadline_ru": "12 января 2027"
+  },
+  {
+   "id": "yygs",
+   "name": "Yale Young Global Scholars (YYGS)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 16,
+   "maxAge": 18,
+   "cover": "Two-week summer session at Yale. Paid; need-based aid can cover up to 100% of tuition",
+   "deadline": "6 January 2027, 11:59 pm ET",
+   "url": "https://globalscholars.yale.edu/application-deadlines",
+   "cover_uz": "Yale universitetida 2 haftalik yozgi dastur. Pullik, lekin moddiy yordam o‘qish to‘lovining 100% gacha qoplashi mumkin",
+   "cover_ru": "Двухнедельная летняя программа в Yale. Платная, но помощь может покрыть до 100% стоимости",
+   "deadline_uz": "2027-yil 6-yanvar, 23:59 (AQSh Sharqiy vaqti)",
+   "deadline_ru": "6 января 2027, 23:59 (по восточному времени США)"
+  },
+  {
+   "id": "techgirls",
+   "name": "TechGirls",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 15,
+   "maxAge": 17,
+   "cover": "Summer STEM exchange for girls",
+   "deadline": "2027 dates not confirmed yet",
+   "url": "https://techgirlsglobal.org",
+   "cover_uz": "Qizlar uchun yozgi STEM almashinuv dasturi",
+   "cover_ru": "Летний STEM-обмен для девушек",
+   "deadline_uz": "2027 sanalari hali tasdiqlanmagan",
+   "deadline_ru": "Даты 2027 пока не объявлены"
+  },
+  {
+   "id": "rsi",
+   "name": "Research Science Institute (RSI)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 16,
+   "maxAge": 18,
+   "cover": "Free summer science research programme, very competitive",
+   "deadline": "2027 closed 11 December 2026; next round later in 2027",
+   "url": "https://www.cee.org/programs/research-science-institute",
+   "cover_uz": "Bepul yozgi ilmiy tadqiqot dasturi, raqobat juda kuchli",
+   "cover_ru": "Бесплатная летняя научная программа, очень высокий конкурс",
+   "deadline_uz": "2027 yopildi (2026-yil 11-dekabr); keyingisi 2027-yil davomida",
+   "deadline_ru": "Набор 2027 закрыт 11 декабря 2026; следующий позже в 2027"
+  },
+  {
+   "id": "mathcamp",
+   "name": "Canada/USA Mathcamp",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 13,
+   "maxAge": 18,
+   "cover": "Five-week maths summer camp, 27 June – 1 August 2027. Need-based aid is open to international students",
+   "deadline": "Applications open 11 January; deadline 17 February 2027",
+   "url": "https://www.mathcamp.org/admission/",
+   "cover_uz": "Matematika yozgi lageri, 2027-yil 27-iyun – 1-avgust. Chet ellik o‘quvchilarga ehtiyojga qarab moliyaviy yordam beriladi",
+   "cover_ru": "Летний математический лагерь, 27 июня – 1 августа 2027. Иностранцам доступна финансовая помощь по нуждаемости",
+   "deadline_uz": "Ariza 11-yanvarda ochiladi, muddati 2027-yil 17-fevral",
+   "deadline_ru": "Приём открывается 11 января, срок: 17 февраля 2027"
+  },
+  {
+   "id": "ssp",
+   "name": "Summer Science Program (SSP)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 16,
+   "maxAge": 18,
+   "cover": "Summer research programme for current high school juniors, open to international students. Need-based aid, limited",
+   "deadline": "Applications open 4 January; deadline 17 February 2027, 11:59 pm PST",
+   "url": "https://summerscience.org/admissions/how-to-apply/how-to-apply-international/",
+   "cover_uz": "11-sinf darajasidagi (AQSh tizimida junior) o‘quvchilar uchun yozgi ilmiy tadqiqot dasturi, chet elliklar ham topshirishi mumkin. Moliyaviy yordam ehtiyojga qarab, cheklangan",
+   "cover_ru": "Летняя исследовательская программа для школьников-юниоров (предпоследний класс), открыта иностранцам. Помощь по нуждаемости, ограничена",
+   "deadline_uz": "Ariza 4-yanvarda ochiladi, muddati 2027-yil 17-fevral",
+   "deadline_ru": "Приём открывается 4 января, срок: 17 февраля 2027"
+  },
+  {
+   "id": "stanford-si",
+   "name": "Stanford Pre-Collegiate Summer Institutes",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "summer program",
+   "minAge": 13,
+   "maxAge": 18,
+   "cover": "Two-week online summer courses for grades 8–11 (paid; financial aid is open to international students)",
+   "deadline": "4 March 2027, 11:59 pm PT; financial aid application 11 March",
+   "url": "https://summerinstitutes.spcs.stanford.edu/admissions",
+   "cover_uz": "8–11-sinflar uchun 2 haftalik onlayn yozgi kurslar (pullik; chet elliklar moliyaviy yordam so‘rashi mumkin)",
+   "cover_ru": "Двухнедельные онлайн-курсы для 8–11 классов (платные; финансовая помощь доступна и иностранцам)",
+   "deadline_uz": "2027-yil 4-mart; moliyaviy yordam arizasi 11-martgacha",
+   "deadline_ru": "4 марта 2027; заявка на помощь до 11 марта"
+  },
+  {
+   "id": "presidential-schools",
+   "name": "Prezident maktablari (Presidential Schools)",
+   "country": "Uzbekistan",
+   "level": "school",
+   "minAge": 10,
+   "maxAge": 15,
+   "cover": "Free education at a Presidential School",
+   "deadline": "Announced yearly, check the official site",
+   "url": "https://piima.uz",
+   "levels": [
+    "school"
+   ],
+   "cover_uz": "Prezident maktabida bepul ta’lim",
+   "cover_ru": "Бесплатное обучение в Президентской школе",
+   "deadline_uz": "Har yili e’lon qilinadi, rasmiy saytdan tekshiring",
+   "deadline_ru": "Объявляется ежегодно, проверьте на сайте"
+  },
+  {
+   "id": "flex",
+   "name": "FLEX — Future Leaders Exchange",
+   "country": "United States",
+   "level": "school",
+   "minAge": 15,
+   "maxAge": 17,
+   "cover": "Fully funded school exchange year in the USA",
+   "deadline": "2027–28: born 15 Jul 2010 – 31 Dec 2011. Check the recruitment dates",
+   "url": "https://uz.usembassy.gov/flex/",
+   "levels": [
+    "school"
+   ],
+   "cover_uz": "AQShda bir yillik maktab almashinuvi, to‘liq moliyalashtiriladi",
+   "cover_ru": "Год в школе США, полностью оплачен",
+   "deadline_uz": "2027–28: 2010-yil 15-iyul – 2011-yil 31-dekabrda tug‘ilganlar. Qabul sanalarini tekshiring",
+   "deadline_ru": "2027–28: рождённые 15.07.2010 – 31.12.2011. Проверьте сроки набора"
+  },
+  {
+   "id": "uwc",
+   "name": "UWC — United World Colleges",
+   "country": "Worldwide",
+   "level": "school",
+   "minAge": 16,
+   "maxAge": 18,
+   "cover": "Need-based full or partial scholarship for the IB Diploma",
+   "deadline": "National committee announces yearly",
+   "url": "https://uz.uwc.org",
+   "levels": [
+    "school"
+   ],
+   "cover_uz": "IB Diploma uchun ehtiyojga qarab to‘liq yoki qisman grant",
+   "cover_ru": "Полная или частичная стипендия на IB Diploma по нуждаемости",
+   "deadline_uz": "Milliy qo‘mita har yili e’lon qiladi",
+   "deadline_ru": "Национальный комитет объявляет ежегодно"
+  },
+  {
+   "id": "turkiye",
+   "name": "Türkiye Bursları",
+   "country": "Turkey",
+   "level": "bachelor, master, PhD",
+   "minAge": 16,
+   "maxAge": 34,
+   "cover": "Tuition, stipend, housing, flight. Age limits differ by degree",
+   "deadline": "Usually January–February; 2027 dates not confirmed yet",
+   "url": "https://www.turkiyeburslari.gov.tr",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "cover_uz": "O‘qish, stipendiya, yotoqxona va parvoz. Yosh chegarasi darajaga qarab farq qiladi",
+   "cover_ru": "Обучение, стипендия, жильё, перелёт. Возраст зависит от уровня",
+   "deadline_uz": "Odatda yanvar–fevral; 2027 sanalari hali tasdiqlanmagan",
+   "deadline_ru": "Обычно январь–февраль; даты 2027 не подтверждены"
+  },
+  {
+   "id": "hungaricum",
+   "name": "Stipendium Hungaricum",
+   "country": "Hungary",
+   "level": "bachelor, master, PhD",
+   "minAge": 18,
+   "maxAge": null,
+   "cover": "Tuition, monthly stipend, accommodation support",
+   "deadline": "1 February 2027, 14:00 CET (extended); your nominating body may close earlier",
+   "url": "https://stipendiumhungaricum.hu",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "cover_uz": "O‘qish, oylik stipendiya va yashash uchun yordam",
+   "cover_ru": "Обучение, ежемесячная стипендия и помощь с жильём",
+   "deadline_uz": "2027-yil 1-fevral, 14:00 (CET), muddat uzaytirilgan; yuboruvchi tashkilotingiz ertaroq yopishi mumkin",
+   "deadline_ru": "1 февраля 2027, 14:00 (CET), срок продлён; направляющая организация может закрыть приём раньше"
+  },
+  {
+   "id": "gks",
+   "name": "Global Korea Scholarship (GKS)",
+   "country": "South Korea",
+   "level": "bachelor, master, PhD",
+   "minAge": 17,
+   "maxAge": 40,
+   "cover": "Tuition, stipend, flight, Korean language year",
+   "deadline": "Undergraduate 2027 closed 30 Sep 2026; graduate usually February–March",
+   "url": "https://www.studyinkorea.go.kr",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "cover_uz": "O‘qish, stipendiya, parvoz va bir yil koreys tili",
+   "cover_ru": "Обучение, стипендия, перелёт и год корейского языка",
+   "deadline_uz": "Bakalavriat 2027 yopilgan (2026-yil 30-sentabr); magistratura odatda fevral–mart",
+   "deadline_ru": "Бакалавриат 2027 закрыт 30.09.2026; магистратура обычно февраль–март"
+  },
+  {
+   "id": "mext",
+   "name": "MEXT (Japanese Government)",
+   "country": "Japan",
+   "level": "undergraduate, research",
+   "minAge": 17,
+   "maxAge": 34,
+   "cover": "Tuition, stipend, flight",
+   "deadline": "Embassy route usually announced in April–May",
+   "url": "https://www.studyinjapan.go.jp/en/planning/scholarships/mext-scholarships/",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "cover_uz": "O‘qish, stipendiya va parvoz",
+   "cover_ru": "Обучение, стипендия и перелёт",
+   "deadline_uz": "Elchixona yo‘li odatda aprel–mayda e’lon qilinadi",
+   "deadline_ru": "Набор через посольство обычно в апреле–мае"
+  },
+  {
+   "id": "eyuf",
+   "name": "El-yurt umidi",
+   "country": "Worldwide",
+   "level": "bachelor, master, PhD",
+   "minAge": 17,
+   "maxAge": null,
+   "cover": "State funding for study at leading foreign universities",
+   "deadline": "Competitions announced during the year",
+   "url": "https://eyuf.uz",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "cover_uz": "Xorijdagi yetakchi universitetlarda o‘qish uchun davlat mablag‘i",
+   "cover_ru": "Госфинансирование учёбы в ведущих вузах мира",
+   "deadline_uz": "Tanlovlar yil davomida e’lon qilinadi",
+   "deadline_ru": "Конкурсы объявляются в течение года"
+  },
+  {
+   "id": "erasmus",
+   "name": "Erasmus Mundus Joint Masters",
+   "country": "Europe",
+   "level": "master",
+   "minAge": 20,
+   "maxAge": null,
+   "cover": "Full scholarship",
+   "deadline": "Each programme sets its own, mostly October–January",
+   "url": "https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students/erasmus-mundus-joint-masters",
+   "levels": [
+    "master"
+   ],
+   "cover_uz": "To‘liq grant",
+   "cover_ru": "Полная стипендия",
+   "deadline_uz": "Har bir dastur muddatni o‘zi belgilaydi, ko‘pincha oktabr–yanvar",
+   "deadline_ru": "Сроки у каждой программы свои, чаще октябрь–январь"
+  },
+  {
+   "id": "chevening",
+   "name": "Chevening",
+   "country": "United Kingdom",
+   "level": "master",
+   "minAge": 21,
+   "maxAge": null,
+   "cover": "Fully funded one-year master’s",
+   "deadline": "2027/28 closed 6 Oct 2026; next round opens about August 2027",
+   "url": "https://www.chevening.org",
+   "levels": [
+    "master"
+   ],
+   "cover_uz": "Bir yillik magistratura to‘liq moliyalashtiriladi",
+   "cover_ru": "Годовая магистратура, полностью оплачена",
+   "deadline_uz": "2027/28 yopilgan (2026-yil 6-oktabr); keyingisi 2027-yil avgust atrofida",
+   "deadline_ru": "2027/28 закрыт 06.10.2026; следующий около августа 2027"
+  },
+  {
+   "id": "daad",
+   "name": "DAAD",
+   "country": "Germany",
+   "level": "master, PhD",
+   "minAge": 20,
+   "maxAge": null,
+   "cover": "Monthly stipend and more, depends on programme",
+   "deadline": "Varies by programme; see the DAAD database",
+   "url": "https://www.daad.de/en/studying-in-germany/scholarships/",
+   "levels": [
+    "master",
+    "phd"
+   ],
+   "cover_uz": "Oylik stipendiya va boshqalar, dasturga bog‘liq",
+   "cover_ru": "Ежемесячная стипендия и другое, зависит от программы",
+   "deadline_uz": "Dasturga qarab farq qiladi; DAAD bazasini ko‘ring",
+   "deadline_ru": "Зависит от программы; смотрите базу DAAD"
+  },
+  {
+   "id": "gates",
+   "name": "Gates Cambridge",
+   "country": "United Kingdom",
+   "level": "postgraduate",
+   "minAge": 18,
+   "maxAge": null,
+   "cover": "Full cost of study at Cambridge",
+   "deadline": "International: 8 Dec 2026 or 6 Jan 2027, by course",
+   "url": "https://www.gatescambridge.org",
+   "levels": [
+    "master",
+    "phd"
+   ],
+   "cover_uz": "Cambridge’da o‘qishning to‘liq xarajati",
+   "cover_ru": "Полная стоимость обучения в Кембридже",
+   "deadline_uz": "Xalqaro: yo‘nalishga qarab 2026-yil 8-dekabr yoki 2027-yil 6-yanvar",
+   "deadline_ru": "Международные: 8.12.2026 или 6.01.2027, по курсу"
+  },
+  {
+   "id": "schwarzman",
+   "name": "Schwarzman Scholars",
+   "country": "China",
+   "level": "master",
+   "minAge": 18,
+   "maxAge": 28,
+   "cover": "Fully funded master’s at Tsinghua",
+   "deadline": "International round usually April–September",
+   "url": "https://www.schwarzmanscholars.org",
+   "levels": [
+    "master"
+   ],
+   "cover_uz": "Tsinghua’da to‘liq moliyalashtiriladigan magistratura",
+   "cover_ru": "Полностью оплачиваемая магистратура в Tsinghua",
+   "deadline_uz": "Xalqaro bosqich odatda aprel–sentabr",
+   "deadline_ru": "Международный набор обычно апрель–сентябрь"
+  },
+  {
+   "id": "dku",
+   "name": "Duke Kunshan University (full and partial scholarships)",
+   "country": "China",
+   "levels": [
+    "bachelor"
+   ],
+   "level": "bachelor",
+   "minAge": 16,
+   "maxAge": 22,
+   "cover": "Merit scholarships up to full cost and need-based aid for a Duke degree taught in English",
+   "deadline": "4 January 2027 (11:59 pm ET); financial aid form 15 January",
+   "url": "https://admissions.dukekunshan.edu.cn/en/how-to-apply/",
+   "cover_uz": "Ingliz tilidagi Duke diplomi: to‘liqgacha yutuqqa asoslangan grant va ehtiyojga qarab yordam",
+   "cover_ru": "Диплом Duke на английском: стипендии за заслуги до полной и помощь по нуждаемости",
+   "deadline_uz": "2027-yil 4-yanvar; moliyaviy yordam anketasi 15-yanvargacha",
+   "deadline_ru": "4 января 2027; заявка на помощь до 15 января"
+  },
+  {
+   "id": "nyuad",
+   "name": "NYU Abu Dhabi (need-based aid)",
+   "country": "United Arab Emirates",
+   "levels": [
+    "bachelor"
+   ],
+   "level": "bachelor",
+   "minAge": 16,
+   "maxAge": 22,
+   "cover": "Grants for international students based on family need (CSS Profile required)",
+   "deadline": "5 January 2027; CSS Profile 1 February 2027",
+   "url": "https://nyuad.nyu.edu/en/apply/undergraduate/scholarships-and-financial-aid.html",
+   "cover_uz": "Xalqaro talabalarga oila ehtiyojiga qarab grant (CSS Profile kerak)",
+   "cover_ru": "Гранты иностранцам по нуждаемости семьи (нужен CSS Profile)",
+   "deadline_uz": "2027-yil 5-yanvar; CSS Profile 1-fevralgacha",
+   "deadline_ru": "5 января 2027; CSS Profile до 1 февраля"
+  },
+  {
+   "id": "kaist",
+   "name": "KAIST Undergraduate Scholarship",
+   "country": "South Korea",
+   "levels": [
+    "bachelor"
+   ],
+   "level": "bachelor",
+   "minAge": 16,
+   "maxAge": 24,
+   "cover": "Full tuition for 8 semesters, 350,000 KRW a month and health insurance, given automatically on admission",
+   "deadline": "14 January 2027, 6:00 pm KST (recommendation 21 January)",
+   "url": "https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist",
+   "cover_uz": "8 semestr o‘qish bepul, oyiga 350 000 von va tibbiy sug‘urta; qabul qilinsangiz avtomatik beriladi",
+   "cover_ru": "Полная оплата 8 семестров, 350 000 вон в месяц и страховка; даётся автоматически при зачислении",
+   "deadline_uz": "2027-yil 14-yanvar, 18:00 KST (tavsiyanoma 21-yanvar)",
+   "deadline_ru": "14 января 2027, 18:00 KST (рекомендация 21 января)"
+  },
+  {
+   "id": "reach-oxford",
+   "name": "Reach Oxford Scholarship",
+   "country": "United Kingdom",
+   "levels": [
+    "bachelor"
+   ],
+   "level": "bachelor",
+   "minAge": 16,
+   "maxAge": 25,
+   "cover": "Course fees, living grant and a yearly flight, for students from low-income countries who already hold an Oxford offer. Check that your country is eligible",
+   "deadline": "26 January 2027, 12:00 UK time (form opens in January)",
+   "url": "https://www.ox.ac.uk/admissions/undergraduate/fees-and-funding/oxford-bursaries-and-scholarships/reach-oxford",
+   "cover_uz": "Kam daromadli mamlakatlardan, Oxforddan taklif olganlar uchun: o‘qish to‘lovi, yashash granti va yillik parvoz. Mamlakatingiz mosligini tekshiring",
+   "cover_ru": "Для студентов из стран с низким доходом с приглашением в Оксфорд: обучение, проживание и перелёт. Проверьте, подходит ли ваша страна",
+   "deadline_uz": "2027-yil 26-yanvar, 12:00 (Britaniya vaqti; anketa yanvarda ochiladi)",
+   "deadline_ru": "26 января 2027, 12:00 по Великобритании (форма откроется в январе)"
+  },
+  {
+   "id": "osce-academy",
+   "name": "OSCE Academy in Bishkek (MA)",
+   "country": "Kyrgyzstan",
+   "levels": [
+    "master"
+   ],
+   "level": "master",
+   "minAge": 20,
+   "maxAge": 35,
+   "cover": "18-month MA in politics, economics or human rights with tuition waiver and stipend for admitted students; citizenship rules differ by programme",
+   "deadline": "31 January 2027, 11:00 pm Bishkek time",
+   "url": "https://osce-academy.net/admission-2/admission-timeline/",
+   "cover_uz": "Siyosat, iqtisod yoki inson huquqlari bo‘yicha 18 oylik magistratura: qabul qilinganlarga bepul o‘qish va stipendiya; fuqarolik talabi dasturga qarab farq qiladi",
+   "cover_ru": "Магистратура 18 месяцев (политика, экономика, права человека): бесплатное обучение и стипендия; требования к гражданству зависят от программы",
+   "deadline_uz": "2027-yil 31-yanvar, 23:00 (Bishkek vaqti)",
+   "deadline_ru": "31 января 2027, 23:00 по Бишкеку"
+  },
+  {
+   "id": "eiffel",
+   "name": "France Excellence Eiffel",
+   "country": "France",
+   "levels": [
+    "master",
+    "phd"
+   ],
+   "level": "master",
+   "minAge": 18,
+   "maxAge": 30,
+   "cover": "Monthly allowance and travel for master’s and PhD. You cannot apply yourself: a French university nominates you",
+   "deadline": "Universities submit by 6 January 2027; their own deadline for you is earlier",
+   "url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+   "cover_uz": "Magistratura va PhD uchun oylik stipendiya va yo‘l xarajati. O‘zingiz topshira olmaysiz: fransuz universiteti sizni tavsiya qiladi",
+   "cover_ru": "Ежемесячная стипендия и дорога. Подать самому нельзя: номинирует французский вуз",
+   "deadline_uz": "Universitetlar 2027-yil 6-yanvargacha topshiradi; sizga muddat undan oldin",
+   "deadline_ru": "Вузы подают до 6 января 2027; ваш срок раньше"
+  },
+  {
+   "id": "jj-wbgsp",
+   "name": "Joint Japan/World Bank Graduate Scholarship",
+   "country": "Various",
+   "levels": [
+    "master"
+   ],
+   "level": "master",
+   "minAge": 21,
+   "maxAge": 45,
+   "cover": "Master’s in development fields; needs work experience and an unconditional admission to a listed programme first",
+   "deadline": "18 January – 26 February 2027, or 29 March – 21 May 2027",
+   "url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+   "cover_uz": "Rivojlanish sohalarida magistratura; ish tajribasi va ro‘yxatdagi dasturdan shartsiz qabul xati kerak",
+   "cover_ru": "Магистратура по развитию; нужны опыт работы и безусловное зачисление на программу из списка",
+   "deadline_uz": "2027-yil 18-yanvar – 26-fevral yoki 29-mart – 21-may",
+   "deadline_ru": "18 января – 26 февраля или 29 марта – 21 мая 2027"
+  },
+  {
+   "id": "adb-japan",
+   "name": "ADB–Japan Scholarship Program",
+   "country": "Asia and Pacific",
+   "levels": [
+    "master"
+   ],
+   "level": "master",
+   "minAge": 22,
+   "maxAge": 35,
+   "cover": "Master’s at partner universities for nationals of ADB member countries with at least two years of work experience",
+   "deadline": "Different for each partner university",
+   "url": "https://www.adb.org/work-with-us/careers/japan-scholarship-program",
+   "cover_uz": "Hamkor universitetlarda magistratura; ADB a’zo davlatlari fuqarolari, kamida 2 yil ish tajribasi bilan",
+   "cover_ru": "Магистратура в вузах-партнёрах; граждане стран АБР с опытом работы от 2 лет",
+   "deadline_uz": "Har bir hamkor universitetda har xil",
+   "deadline_ru": "Зависит от вуза-партнёра"
+  }
  ]
 }
