@@ -1,79 +1,79 @@
 <!doctype html><meta charset="utf-8"><style>
-*{margin:0;padding:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;font-family:'Inter Display',Inter,sans-serif;background:#efe9dd;color:#151311}
-.s{position:absolute;inset:0;overflow:hidden;display:none}
-.a{position:absolute;white-space:nowrap}
-.big{font-weight:900;letter-spacing:-.045em;line-height:.9}
-.ser{font-family:'Bitstream Charter',Charter,serif;font-style:italic;font-weight:400}
-.m{display:block;overflow:hidden;padding:0 8px 40px;margin-bottom:-40px}.m i{display:block;font-style:normal;will-change:transform}
-.rule{position:absolute;left:80px;right:80px;height:3px;background:currentColor;transform-origin:left}
-.tag{font-size:34px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
-.pill{border:4px solid currentColor;border-radius:99px;padding:14px 34px;font-size:36px;font-weight:700}
-svg{position:absolute;overflow:visible}path,circle{fill:none;stroke-linecap:round;stroke-linejoin:round}
-#grain{position:absolute;inset:-100px;opacity:.09;mix-blend-mode:multiply;pointer-events:none}
-.cell{position:absolute;width:118px;height:108px;border:3px solid #151311;border-radius:14px;font-size:44px;font-weight:700;display:grid;place-items:center;background:#efe9dd}
-.x{position:absolute;inset:14px}
+*{margin:0;padding:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#151311;font-family:'Inter Display',Inter,sans-serif;color:#151311}
+:root{--p:#efe9dd;--k:#151311;--o:#f2470f;--b:#2142e8;--y:#ffd23a}
+#cam{position:absolute;inset:0}.s{position:absolute;inset:0;overflow:hidden;display:none}
+.c{position:absolute;left:0;right:0;text-align:center;white-space:nowrap;font-weight:900;letter-spacing:-.045em;line-height:.92}
+.ser{font-family:'Bitstream Charter',serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.row{position:absolute;white-space:nowrap;font-weight:900;font-size:230px;letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:4px currentcolor;-webkit-text-stroke-color:rgba(239,233,221,.35)}
+.tk{position:absolute;left:110px;top:560px;width:860px;height:760px;background:var(--p);border-radius:44px;box-shadow:0 60px 120px #0009}
+.tk i{position:absolute;width:80px;height:80px;border-radius:50%;background:var(--b);top:500px}
+.tag{position:absolute;font-size:36px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.coin{position:absolute;width:120px;height:120px;border-radius:50%;background:var(--y);border:8px solid #b98a00;display:grid;place-items:center;font:900 68px Inter,sans-serif;color:#7a5a00}
+.flap{position:absolute;top:560px;width:440px;height:560px;background:var(--p);border-radius:40px;overflow:hidden;box-shadow:0 40px 90px #0006}
+.flap b{position:absolute;left:0;right:0;top:90px;text-align:center;font-size:310px;font-weight:900;letter-spacing:-.06em}
+.flap:after{content:'';position:absolute;left:0;right:0;top:277px;height:6px;background:#15131155}
+svg{position:absolute;overflow:visible}path,ellipse{fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<!-- 1: hook -->
-<div class="s" style="background:#efe9dd">
- <div class="a tag" style="left:80px;top:250px">Grant · 2027</div><div class="rule" style="top:320px"></div>
- <div class="a big" style="left:72px;top:440px;font-size:176px"><span class="m"><i>KOREYADA</i></span></div>
- <div class="a ser" style="left:88px;top:660px;font-size:150px"><span class="m"><i>o‘qish —</i></span></div>
- <div class="a big" style="left:72px;top:850px;font-size:286px;color:#e8420f"><span class="m"><i>BEPUL</i></span></div>
- <svg style="left:90px;top:1170px" width="880" height="80"><path class="draw" d="M8 50 C220 12 520 70 860 22" stroke="#151311" stroke-width="14"/></svg>
- <div class="a ser" style="left:80px;top:1310px;font-size:66px"><span class="m"><i>KAIST universiteti, bakalavr</i></span></div>
+<div id="cam">
+<!-- 0..3 : one word per beat -->
+<div class="s" style="background:var(--p)"><div class="c w" style="top:790px;font-size:172px">KOREYADA</div><div class="tag" style="left:90px;top:260px">Grant · 2027</div></div>
+<div class="s" style="background:var(--b);color:var(--p)"><div class="c w ser" style="top:720px;font-size:360px">o‘qish</div></div>
+<div class="s" style="background:var(--o)"><div class="c w" style="top:760px;font-size:256px">BEPUL?</div></div>
+<div class="s" style="background:var(--k);color:var(--y)"><div class="c w" style="top:600px;font-size:520px">HA.</div><div class="c ser sub" style="top:1280px;font-size:84px;color:var(--p)">agar qabul qilinsangiz</div></div>
+<!-- 4..8 : ticket -->
+<div class="s" style="background:var(--b)"><div class="rows"></div>
+ <div class="tk"><div class="tag" style="left:70px;top:70px">Koreya · bakalavr</div><div class="c" style="top:200px;font-size:260px">KAIST</div>
+  <div style="position:absolute;left:70px;right:70px;top:540px;border-top:6px dashed #15131166"></div><i style="left:-40px"></i><i style="right:-40px"></i>
+  <div class="c ser" style="top:600px;font-size:90px">to‘liq grant</div></div></div>
+<!-- 8..11 : 8 semesters -->
+<div class="s" style="background:var(--p)"><div class="tag" style="left:90px;top:260px">O‘qish puli: 0 so‘m</div>
+ <div class="c roll" style="top:430px;font-size:720px;color:var(--b)">8</div><div class="c" style="top:1150px;font-size:170px">semestr</div>
+ <div id="dots" style="position:absolute;left:120px;top:1400px"></div></div>
+<!-- 11..14 : stipend -->
+<div class="s" style="background:var(--k);color:var(--p)"><div id="coins"></div><div class="tag" style="left:90px;top:260px">Har oy qo‘lingizga</div>
+ <div class="c money" style="top:720px;font-size:250px;color:var(--y);font-variant-numeric:tabular-nums;text-shadow:0 0 40px #151311">350 000</div>
+ <div class="c" style="top:1000px;font-size:200px;text-shadow:0 0 40px #151311">von</div>
+ <div class="c ser" style="top:1300px;font-size:84px;text-shadow:0 0 30px #151311">+ tibbiy sug‘urta</div></div>
+<!-- 14..19 : flip calendar -->
+<div class="s" style="background:var(--o)"><div class="tag" style="left:90px;top:260px">Ariza muddati</div>
+ <div class="flap" style="left:80px"><b class="d">28</b></div><div class="flap" style="left:560px"><b class="mo" style="font-size:150px;top:180px">DEK</b></div>
+ <svg style="left:40px;top:500px" width="520" height="680"><ellipse class="draw" cx="260" cy="340" rx="290" ry="380" stroke="#151311" stroke-width="18" transform="rotate(-6 260 340)"/></svg>
+ <div class="c ser big" style="top:1270px;font-size:130px">yanvar, 2027</div></div>
+<!-- 19..24 : CTA -->
+<div class="s" style="background:var(--p)">
+ <svg style="left:390px;top:300px" width="300" height="400"><path id="mark" d="M20 20 H280 V370 L150 270 L20 370 Z" stroke="#151311" stroke-width="22"/></svg>
+ <div class="c" style="top:800px;font-size:220px">Saqlang.</div><div class="c ser" style="top:1050px;font-size:104px">do‘stingizga yuboring</div>
+ <div class="url" style="position:absolute;left:120px;right:120px;top:1270px;background:var(--k);color:var(--p);border-radius:36px;padding:44px 0;text-align:center;font-size:66px;font-weight:900">studymatch.website</div>
+ <div class="c" style="top:1470px;font-size:30px;font-weight:500;letter-spacing:0;color:#6b655c">Rasmiy shartlar: admission.kaist.ac.kr</div></div>
 </div>
-<!-- 2: tuition -->
-<div class="s" style="background:#1f3bdb;color:#f4f0e6">
- <div class="a tag" style="left:80px;top:250px">O‘qish puli</div><div class="rule" style="top:320px"></div>
- <div class="a big num" style="left:0;right:0;text-align:center;top:520px;font-size:640px">8</div>
- <div class="a big" style="left:0;right:0;text-align:center;top:1100px;font-size:150px"><span class="m"><i>semestr</i></span></div>
- <div class="a ser" style="left:0;right:0;text-align:center;top:1290px;font-size:110px"><span class="m"><i>to‘liq to‘langan</i></span></div>
-</div>
-<!-- 3: stipend -->
-<div class="s" style="background:#151311;color:#f4f0e6">
- <div class="a tag" style="left:80px;top:250px">Va har oy qo‘lingizga</div><div class="rule" style="top:320px"></div>
- <div class="a big cnt" style="left:0;right:0;text-align:center;top:600px;font-size:250px;color:#ff5a26;font-variant-numeric:tabular-nums">350 000</div>
- <div class="a big" style="left:0;right:0;text-align:center;top:880px;font-size:200px"><span class="m"><i>von</i></span></div>
- <div class="a ser" style="left:0;right:0;text-align:center;top:1150px;font-size:74px"><span class="m"><i>+ tibbiy sug‘urta</i></span></div>
- <div class="a" style="left:0;right:0;top:1330px;display:flex;justify-content:center"><span class="pill pop">qabul qilinsangiz, avtomatik</span></div>
-</div>
-<!-- 4: deadline -->
-<div class="s" style="background:#e8420f;color:#151311">
- <div class="a tag" style="left:80px;top:250px">Ariza muddati</div><div class="rule" style="top:320px"></div>
- <div class="a big" style="left:72px;top:400px;font-size:420px"><span class="m"><i>14</i></span></div>
- <div class="a ser" style="left:590px;top:560px;font-size:130px"><span class="m"><i>yanvar</i></span></div>
- <div class="a tag" style="left:600px;top:710px">2027 · 18:00 KST</div>
- <div id="cal" style="position:absolute;left:92px;top:900px"></div>
-</div>
-<!-- 5: CTA -->
-<div class="s" style="background:#efe9dd">
- <div class="a tag" style="left:80px;top:250px">Yo‘qotib qo‘ymang</div><div class="rule" style="top:320px"></div>
- <div class="a big" style="left:72px;top:470px;font-size:196px"><span class="m"><i>Saqlang.</i></span></div>
- <div class="a ser" style="left:88px;top:700px;font-size:112px"><span class="m"><i>Do‘stingizga</i></span><span class="m"><i>yuboring.</i></span></div>
- <div class="a pop" style="left:80px;top:1080px;background:#151311;color:#efe9dd;border-radius:28px;padding:40px 52px;font-size:66px;font-weight:900">studymatch.website</div>
- <div class="a ser" style="left:88px;top:1280px;font-size:46px"><span class="m"><i>Grantlar bo‘limida rasmiy havola bor</i></span></div>
- <div class="a" style="left:88px;top:1400px;font-size:30px;color:#6b655c">Shartlar: admission.kaist.ac.kr</div>
-</div>
-<svg id="grain" width="1280" height="2120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
 <script>
-const S=[...document.querySelectorAll('.s')],START=[0,2.2,4.2,6.2,8.4],END=10.8;
-const C=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-C(x),4),back=x=>{x=C(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
-const cal=document.getElementById('cal');for(let d=1;d<=14;d++){const e=document.createElement('div');e.className='cell';e.style.left=((d-1)%7)*130+'px';e.style.top=Math.floor((d-1)/7)*122+'px';e.textContent=d;
- if(d<14)e.innerHTML+=`<svg class="x" width="84" height="74"><path d="M6 6 L76 66" stroke="#151311" stroke-width="9"/></svg>`;cal.appendChild(e)}
-document.querySelectorAll('.draw,.x path').forEach(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.dataset.l=l});
-window.draw=t=>{let n=0;START.forEach((v,i)=>{if(t>=v-1e-6)n=i});const u=t-START[n];
- S.forEach((s,i)=>{const show=i===n||(i===n-1&&u<0.35);s.style.display=show?'block':'none';s.style.zIndex=i;s.style.clipPath=i===n&&n?`inset(${(1-out(u/0.35))*100}% 0 0 0)`:'none'});
+const B=.5,START=[0,1,2,3,4,8,11,14,19],END=24; // in beats
+const S=[...document.querySelectorAll('.s')],C=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-C(x),4),io=x=>{x=C(x);return x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2},back=x=>{x=C(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+const rows=document.querySelector('.rows');for(let i=0;i<9;i++){const e=document.createElement('div');e.className='row';e.textContent='KAIST  KAIST  KAIST  KAIST  KAIST';e.style.top=i*220+'px';rows.appendChild(e)}
+const dots=document.getElementById('dots');for(let i=0;i<8;i++){const e=document.createElement('div');e.style.cssText=`position:absolute;left:${i*108}px;width:84px;height:84px;border-radius:20px;border:6px solid var(--k)`;dots.appendChild(e)}
+const coins=document.getElementById('coins');for(let i=0;i<26;i++){const e=document.createElement('div');e.className='coin';e.textContent='₩';coins.appendChild(e)}
+const mark=document.getElementById('mark'),ring=document.querySelector('.draw'),len=ring.getTotalLength();ring.style.strokeDasharray=len;
+const DAYS=['28','29','30','31','01','03','05','07','09','11','12','13','14'];
+window.draw=t=>{const b=t/B;let n=0;START.forEach((v,i)=>{if(b>=v-1e-6)n=i});const u=(b-START[n])*B,len_=((START[n+1]??END)-START[n])*B;
+ // transitions: hard cuts for the words, whip pans between the facts, zoom punch elsewhere
+ const whip=[5,6,7,8].includes(n),p=out(u/.32);
+ S.forEach((s,i)=>{const show=i===n||(whip&&i===n-1&&u<.32);s.style.display=show?'block':'none';s.style.zIndex=i;s.style.filter='none';s.style.transform='none'});
  const s=S[n];
- // the first frame must already read as a headline, so the hook starts half revealed
- s.querySelectorAll('.m i').forEach((e,j)=>e.style.transform=`translateY(${(1-out((u+(n?-0.12:0.55)-j*0.1)/0.45))*135}%)`);
- const r=s.querySelector('.rule');r.style.transform=`scaleX(${out((u-0.1)/0.7)})`;
- s.querySelectorAll('.pop').forEach(e=>e.style.transform=`scale(${back((u-0.55)/0.4)})`);
- s.querySelectorAll('.draw').forEach(p=>p.style.strokeDashoffset=p.dataset.l*(1-out((u-0.6)/0.5)));
- const num=s.querySelector('.num');if(num){num.textContent=Math.max(1,Math.ceil(8*C((u-0.1)/0.7)));num.style.transform=`scale(${1.25-0.25*out((u-0.1)/0.9)})`}
- const c=s.querySelector('.cnt');if(c)c.textContent=(Math.round(350*out((u-0.15)/0.9))*1000).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
- if(n===3)[...cal.children].forEach((e,d)=>{e.style.transform=`scale(${back((u-0.2-d*0.02)/0.3)})`;const p=e.querySelector('path');if(p)p.style.strokeDashoffset=p.dataset.l*(1-C((u-0.65-d*0.07)/0.14));
-  if(d===13){const k=back((u-1.65)/0.35);e.style.background=u>1.65?'#151311':'#efe9dd';e.style.color=u>1.65?'#efe9dd':'#151311';if(u>1.65)e.style.transform=`scale(${1+0.25*k}) rotate(-6deg)`}});
- s.style.transformOrigin='50% 50%';s.style.scale=1+0.018*C(u/2.4);
- document.getElementById('grain').style.transform=`translate(${(Math.floor(t*12)*37)%90}px,${(Math.floor(t*12)*53)%90}px)`};
-draw(0);
+ if(whip&&u<.32){s.style.transform=`translateX(${(1-p)*1080}px)`;S[n-1].style.transform=`translateX(${-p*1080}px)`;s.style.filter=S[n-1].style.filter=`blur(${Math.sin(Math.PI*C(u/.32))*14}px)`}
+ else if(n<=4){s.style.transform=`scale(${1+.35*(1-out(u/.22))+.04*u})`}
+ // camera shake on every beat
+ const since=(b%1)*B,k=Math.exp(-since*18)*(n<4?14:6);document.getElementById('cam').style.transform=`translate(${Math.sin(since*55)*k*.6}px,${Math.sin(since*70)*k}px) scale(1.02)`;
+ if(n===3){s.querySelector('.w').style.transform=`rotate(-7deg) scale(${2.2-1.2*back(u/.3)})`;s.querySelector('.sub').style.transform=`translateY(${(1-out((u-.18)/.25))*120}px)`;s.querySelector('.sub').style.opacity=C((u-.18)/.1)}
+ if(n===4){[...rows.children].forEach((e,i)=>e.style.transform=`translateX(${(i%2?-1:1)*u*260-600}px)`);
+  const tk=s.querySelector('.tk'),f=back(u/.7);tk.style.transform=`perspective(1800px) rotateY(${(1-f)*-100+Math.sin(u*2.4)*7}deg) rotateZ(${-4+2*f}deg) translateY(${(1-f)*500}px) scale(${1+.05*u/2})`}
+ if(n===5){const v=1+Math.min(7,Math.floor(C((u-.1)/.75)*8));const r=s.querySelector('.roll'),frac=(C((u-.1)/.75)*8)%1;r.textContent=v;r.style.transform=`translateY(${u<.85?(1-frac)*40:0}px) scale(${1+.05*u})`;
+  [...dots.children].forEach((e,i)=>{const on=i<v;e.style.background=on?'var(--o)':'transparent';e.style.borderColor=on?'var(--o)':'var(--k)';e.style.transform=`scale(${on?back((u-.1-i*.094)/.2):1})`})}
+ if(n===6){s.querySelector('.money').textContent=(Math.round(350*out(u/.8))*1000).toLocaleString('ru-RU').replace(/\u00a0/g,' ');s.querySelector('.money').style.transform=`scale(${1+.12*Math.exp(-6*Math.max(0,u-.8))*(u>.8)})`;
+  [...coins.children].forEach((e,i)=>{const x=(i*397)%1020-20,d=(i*53%19)/30,y=-200+Math.max(0,u-d)*(1500+(i*89)%700);e.style.transform=`translate(${x}px,${y}px) rotate(${y/4+i*40}deg) scaleX(${Math.abs(Math.cos(y/130+i))*.8+.2})`;e.style.opacity=.9})}
+ if(n===7){const q=C((u-.15)/1.25),j=Math.min(DAYS.length-1,Math.floor(io(q)*(DAYS.length-.01))),d=s.querySelector('.d'),m=s.querySelector('.mo');d.textContent=+DAYS[j];m.textContent=j<4?'DEK':'YAN';
+  const flip=q>0&&q<1?Math.abs(Math.sin(q*40)):1;s.querySelectorAll('.flap').forEach((e,i)=>e.style.transform=`perspective(1200px) rotateX(${(1-flip)*(i?0:35)}deg) scale(${back((u-i*.08)/.35)})`);
+  ring.style.strokeDashoffset=len*(1-io((u-1.45)/.5));const big=s.querySelector('.big');big.style.transform=`translateY(${(1-back((u-1.4)/.4))*700}px)`}
+ if(n===8){mark.style.fill=u>.9?'#f2470f':'none';mark.parentNode.style.transform=`translateY(${(1-back(u/.5))*-700}px) scale(${1+.25*Math.exp(-7*Math.max(0,u-.9))*(u>.9)})`;
+  s.querySelectorAll('.c').forEach((e,i)=>e.style.transform=`translateY(${(1-back((u-.25-i*.14)/.45))*900}px)`);s.querySelector('.url').style.transform=`scale(${back((u-.75)/.4)*(1+.02*Math.sin(u*12.566))})`}
+};draw(0);
 </script>
