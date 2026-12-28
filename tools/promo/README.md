@@ -17,3 +17,4 @@ Rules: only real site features and facts; no user profiles or personal data; no 
 | 2026-12-24 | SAT word quiz (mitigate, ephemeral, ubiquitous), 16 s |
 | 2026-12-26 | Four upcoming deadlines (YYGS, Tech Youth, Stipendium Hungaricum, Mathcamp), 17 s |
 | 2026-12-28 | KAIST scholarship, 3D three.js fly-through (tools/promo/kaist3d*, needs npm i three@0.170 and InterDisplay-Black.otf as f.otf), 12 s |
+| 2026-12-28 | KAIST again, 3D hard-cut edit (tools/promo/kaist3d-cut.html), 12 s |

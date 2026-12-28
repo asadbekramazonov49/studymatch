@@ -1,0 +1,129 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {TTFLoader} from 'three/addons/loaders/TTFLoader.js';
+import {Font} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const W=1080,H=1920,BG=0x03140f;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(BG);sc.fog=new THREE.Fog(BG,30,70);
+sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.55;
+const cam=new THREE.PerspectiveCamera(40,W/H,.1,200);
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.45,.95);comp.addPass(bloom);comp.addPass(new OutputPass());
+const gold=new THREE.MeshStandardMaterial({color:0xffc45e,metalness:1,roughness:.24});
+const ivory=new THREE.MeshStandardMaterial({color:0xd9d3c4,metalness:.25,roughness:.42});
+const navy=new THREE.MeshStandardMaterial({color:0x0f5a45,metalness:.7,roughness:.3});
+const glow=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffb43c,emissiveIntensity:.55,roughness:.4});
+const dim=new THREE.MeshStandardMaterial({color:0x12392e,metalness:.6,roughness:.4});
+const font=new Font(await new Promise((a,b)=>Object.assign(new TTFLoader(),{reversed:true}).load('f.otf',a,undefined,b)));
+const cache={};
+function geo(s){return cache[s]||(cache[s]=(()=>{const g=new TextGeometry(s,{font,size:10,depth:2.2,curveSegments:8,bevelEnabled:true,bevelThickness:.28,bevelSize:.14,bevelSegments:4});g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-1.1);g.userData.w=b.max.x-b.min.x;return g})())}
+function txt(s,width,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo(s),mat);width*=.93;const k=width/m.geometry.userData.w;m.userData={k,width};m.scale.setScalar(k);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+const C=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-C(x),4),io=x=>{x=C(x);return x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2},back=x=>{x=C(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// dust in the whole corridor
+{const n=2600,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(rnd()-.5)*50;p[i*3+1]=(rnd()-.5)*60;p[i*3+2]=30-rnd()*320}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+sc.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffd9a0,size:.09,transparent:true,opacity:.8})))}
+// gold rings the camera flies through between stations
+const rings=[];for(let i=1;i<6;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(11,.14,12,120),gold);m.position.z=-i*55+38;rings.push(m)}
+const st=i=>{const g=new THREE.Group();g.position.z=-i*55;sc.add(g);return g};
+// 0 hook
+const s0=st(0);const w1=txt('KOREYADA',8.6,ivory,s0,0,3.4),w2=txt('O‘QISH',6.6,ivory,s0,0,.7),w3=txt('BEPUL?',8.8,gold,s0,0,-2.6);
+// 1 KAIST with a graduation cap
+const s1=st(1);const kaist=txt('KAIST',8.6,gold,s1,0,-.6),ha=txt('TO‘LIQ GRANT',7.4,ivory,s1,0,-3.4),yes=txt('agar qabul qilinsangiz',6.4,ivory,s1,0,-5.2);
+const cap=new THREE.Group();{const top=new THREE.Mesh(new RoundedBoxGeometry(5,.28,5,3,.1),navy);const base=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.55,1.15,48),navy);base.position.y=-.7;
+const btn=new THREE.Mesh(new THREE.SphereGeometry(.26,24,16),gold);btn.position.y=.25;const cord=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,.25,0),new THREE.Vector3(1.6,.22,1),new THREE.Vector3(2.55,.1,1.7),new THREE.Vector3(2.7,-1.7,1.75)]),60,.075,8),gold);
+const tas=new THREE.Mesh(new THREE.CylinderGeometry(.09,.32,.95,20),gold);tas.position.set(2.7,-2.05,1.75);cap.add(top,base,btn,cord,tas);cap.traverse(o=>o.castShadow=true)}s1.add(cap);
+// 2 eight semesters
+const s2=st(2);const bars=[];for(let i=0;i<8;i++){const h=1.3+i*.72,m=new THREE.Mesh(new RoundedBoxGeometry(.86,h,1.4,4,.14),dim);m.position.set((i-3.5)*1.08,0,0);m.userData.h=h;m.castShadow=m.receiveShadow=true;s2.add(m);bars.push(m)}
+const n8=[1,2,3,4,5,6,7,8].map(v=>{const m=txt(String(v),10,gold,s2,0,3.9);m.scale.setScalar(.62);return m});const sem=txt('SEMESTR BEPUL',8.4,ivory,s2,0,-7);
+// 3 stipend and coin rain
+const s3=st(3);const sums=[];for(let v=0;v<=14;v++){const m=txt((v*25000).toLocaleString('en-US').replace(/,/g,' ')||'0',10,gold,s3,0,1.6,1.5);m.scale.setScalar(8.1/geo('350 000').userData.w);sums.push(m)}
+const von=txt('VON / OY',6.4,ivory,s3,0,-1.3,1.5),med=txt('+ tibbiy sug‘urta',6,ivory,s3,0,-3.1,1.5);
+const coinG=new THREE.CylinderGeometry(.62,.62,.14,40),coins=[];{const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);x.strokeStyle=x.fillStyle='#8a6420';x.lineWidth=7;x.beginPath();x.arc(64,64,48,0,7);x.stroke();x.font='900 66px Inter';x.textAlign='center';x.textBaseline='middle';x.fillText('₩',64,68);
+const face=gold.clone();face.map=new THREE.CanvasTexture(cv);face.map.colorSpace=THREE.SRGBColorSpace;for(let i=0;i<90;i++){const m=new THREE.Mesh(coinG,[gold,face,face]);m.castShadow=true;m.userData={x:(rnd()-.5)*13,z:-7+rnd()*9,y:8+rnd()*22,v:9+rnd()*9,rx:rnd()*6,rz:rnd()*6,s:2+rnd()*5};s3.add(m);coins.push(m)}}
+// 4 calendar wall
+const s4=st(4);const days=[];const num=(t,bg,fg)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,256,256);x.fillStyle=fg==='#101a3c'?'#0b3a2c':fg;x.font='900 128px "Inter Display"';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,136);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;return tx};
+for(let d=0;d<28;d++){const side=navy,m=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,.45),[side,side,side,side,new THREE.MeshStandardMaterial({map:num(d%31+1,'#b9b4a8','#101a3c'),roughness:.5}),side]);
+m.position.set((d%7-3)*1.34,.4-Math.floor(d/7)*1.34,0);m.castShadow=m.receiveShadow=true;s4.add(m);days.push(m)}
+const hit=days[13];hit.material=[gold,gold,gold,gold,new THREE.MeshStandardMaterial({map:num('14','#ffc24d','#0a1030'),emissive:0xffa51f,emissiveIntensity:.04,roughness:.35}),gold];
+const jan=txt('14 YANVAR',8.8,gold,s4,0,4.3),mud=txt('ARIZA MUDDATI 2027',6.8,ivory,s4,0,2.3);
+// 5 call to action
+const s5=st(5);const a=txt('SAQLANG',8.8,gold,s5,0,1.9),b=txt('do‘stingizga yuboring',7.6,ivory,s5,0,-.5),u=txt('studymatch.website',8.4,ivory,s5,0,-3.6),src=txt('admission.kaist.ac.kr',4.2,ivory,s5,0,-5.4);
+const bm=new THREE.Shape();bm.moveTo(-1.1,1.5);bm.lineTo(1.1,1.5);bm.lineTo(1.1,-1.5);bm.lineTo(0,-.6);bm.lineTo(-1.1,-1.5);bm.closePath();
+const mark=new THREE.Mesh(new THREE.ExtrudeGeometry(bm,{depth:.6,bevelSize:.14,bevelThickness:.14,bevelSegments:4}),gold);mark.position.y=5.6;mark.castShadow=true;s5.add(mark);
+const floor=new Reflector(new THREE.PlaneGeometry(90,60),{textureWidth:1080,textureHeight:1920,color:0x6a7a74});floor.rotation.x=-Math.PI/2;floor.position.y=-8.3;sc.add(floor);
+const veil=new THREE.Mesh(new THREE.PlaneGeometry(90,60),new THREE.MeshBasicMaterial({color:BG,transparent:true,opacity:.55,depthWrite:false}));veil.rotation.x=-Math.PI/2;veil.position.y=-8.28;sc.add(veil);
+const neonA=new THREE.MeshBasicMaterial({color:0x35ffc0}),neonB=new THREE.MeshBasicMaterial({color:0xffb640});
+for(const g of [s0,s1,s2,s3,s4,s5])for(let k=0;k<6;k++){const side=k%2?1:-1,m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,34,8),k%3?neonA:neonB);m.position.set(side*(7.2+Math.floor(k/2)*2.6),6,-7-Math.floor(k/2)*3);g.add(m)}
+const key=new THREE.DirectionalLight(0xfff1d8,2.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-14,right:14,top:18,bottom:-18,near:1,far:60});key.shadow.radius=4;sc.add(key,key.target);
+const blue=new THREE.PointLight(0x19e0a0,520,45),warm=new THREE.PointLight(0xff9a3c,260,40);sc.add(blue,warm);
+// timing, in seconds, matched to the music
+const T=[0,2,4,5.5,7,9.5];
+// [start, station, camera from, look from, camera to, look to, roll]
+const S=[
+[0,0,[-6,3.2,18],[0,3.2,0],[-3,3.4,19],[0,3.3,0],-.1],
+[.5,0,[8,-.5,17],[0,1.4,0],[4,.4,18],[0,1.3,0],.08],
+[1,0,[-7,-5,17],[0,-.8,0],[-2,-3,20],[0,-.6,0],-.08],
+[1.5,0,[0,0,25],[0,0,0],[0,.3,22],[0,0,0],0],
+[2,1,[7,6,15],[0,2,0],[-4,5,16],[0,2,0],.14],
+[2.5,1,[-9,-1,10],[0,-.6,0],[-3,-.6,13],[0,-.6,0],-.1],
+[3,1,[5,1,27],[0,-.4,0],[0,0,23],[0,-.4,0],0],
+[4,2,[-12,-2,18],[0,-1.6,0],[-6,0,20],[0,-1.2,0],.1],
+[4.5,2,[1,3.9,13],[0,3.9,0],[-1,3.9,11],[0,3.9,0],-.1],
+[5,2,[6,2,28],[0,-1,0],[0,0,24],[0,-1,0],0],
+[5.5,3,[3,11,13],[0,0,0],[-2,8,14],[0,0,0],.25],
+[6,3,[-6,1,12],[-.5,1.4,1],[1,1.6,13],[0,1.4,1],-.1],
+[6.5,3,[0,-3,26],[0,0,0],[0,0,23],[0,0,0],0],
+[7,4,[-10,3,12],[0,-1,0],[-5,0,15],[0,-1,0],.1],
+[8,4,[8,4,13],[0,4,0],[2,4.4,17],[0,3.4,0],-.12],
+[8.5,4,[0,0,25],[0,0,0],[0,-1,22],[0,-.6,0],0],
+[9.5,5,[-5,7,11],[0,5,0],[2,6,13],[0,5,0],.16],
+[10,5,[8,0,15],[0,0,0],[3,0,19],[0,0,0],-.06],
+[10.5,5,[0,0,26],[0,0,0],[0,0,23],[0,0,0],0]];
+const va=new THREE.Vector3(),vb=new THREE.Vector3();
+window.shotAt=t=>{let k=0;S.forEach((x,j)=>{if(t>=x[0]-1e-6)k=j});return k};
+window.scene=(t,k)=>{const [beg,i,p0,l0,p1,l1,roll]=S[k],end=k+1<S.length?S[k+1][0]:12,x=C((t-beg)/(end-beg)),e=1-Math.pow(1-x,2.2),age=t-beg;
+ const kick=Math.exp(-age*14);
+ va.fromArray(p0).lerp(vb.fromArray(p1),e);cam.position.set(va.x,va.y,va.z-i*55);
+ va.fromArray(l0).lerp(vb.fromArray(l1),e);cam.lookAt(va.x,va.y,va.z-i*55);cam.rotation.z+=roll*(1-e*.6);
+ cam.fov=40-kick*5+Math.sin(t*80)*kick*.25;cam.updateProjectionMatrix();
+ floor.position.z=veil.position.z=-i*55;
+ const zc=-i*55;key.position.set(9+Math.sin(t)*3,12,zc+18);key.target.position.set(0,0,zc);blue.position.set(-10,4+Math.sin(t*2)*3,zc+6);warm.position.set(9,-8,zc+7);
+ [w1,w2,w3].forEach((m,j)=>{const q=t-[-.2,.5,1.0][j],e=back(q/.4);m.visible=q>0;m.position.z=(1-e)*9;m.rotation.x=(1-out(q/.45))*-1.1;m.rotation.y=Math.sin(t*1.8+j)*.09});
+ const q1=t-2;kaist.rotation.y=(1-back((q1+.15)/.7))*-2.4+Math.sin(t*1.7)*.1;kaist.scale.setScalar(kaist.userData.k*back((q1+.2)/.5)+1e-4);
+ ha.position.x=(1-back((q1-.45)/.45))*-14;yes.position.x=(1-back((q1-.75)/.45))*14;
+ cap.position.set(0,3.6+(1-back((q1+.15)/.4))*3+Math.sin(t*2.6)*.18,1);cap.rotation.set(.42+Math.sin(t*2)*.08,q1*2.1+.6,-.12);
+ const q2=t-4,n=Math.max(1,Math.min(8,Math.floor(C((q2-.05)/.85)*8)+1));
+ bars.forEach((m,j)=>{const g=back((q2-.05-j*.105)/.3);m.scale.y=Math.max(.02,g);m.position.y=-5.2+m.userData.h*m.scale.y/2;m.material=j<n&&q2>0?glow:dim});
+ n8.forEach((m,j)=>{m.visible=j===n-1;m.rotation.y=Math.sin(t*3)*.22});sem.scale.setScalar(sem.userData.k*back((q2-.6)/.4)+1e-4);
+ const q3=t-5.5,v=Math.round(14*out((q3-.05)/.9));sums.forEach((m,j)=>{m.visible=j===v;m.rotation.y=Math.sin(t*2)*.1});
+ von.position.x=(1-back((q3-.35)/.45))*14;med.position.x=(1-back((q3-.65)/.45))*-14;
+ coins.forEach(m=>{const d=m.userData,y=d.y-Math.max(0,q3+.5)*d.v*1.5;m.position.set(d.x,((y+14)%30+30)%30-14,d.z);m.rotation.set(d.rx+t*d.s,t*d.s*.4,d.rz+t*d.s*.7)});
+ const q4=t-7;days.forEach((m,d)=>{const g=back((q4+.1-(d%7+Math.floor(d/7))*.05)/.4);m.rotation.y=(1-g)*Math.PI;m.scale.setScalar(g+1e-4);m.position.z=Math.sin(t*5-d*.5)*.16;
+  if(d<13){const x=C((q4-.55-d*.09)/.22);m.rotation.x=x*Math.PI;m.position.z-=x*.5}});
+ {const g=back((q4-1.75)/.4);hit.scale.setScalar(1+g*.95);hit.position.z=g*2.4;hit.position.x=(13%7-3)*1.34*(1-g);hit.position.y=(.4-1.34)*(1-g)-3.2*g;hit.rotation.z=Math.sin(q4*3)*.08*g}
+ jan.position.z=(1-back((q4-.2)/.5))*6;mud.position.x=(1-back((q4-.5)/.45))*-15;
+ const q5=t-9.5;a.position.z=(1-back((q5+.1)/.45))*6;b.position.x=(1-back((q5-.35)/.45))*15;u.position.y=-3.6-(1-back((q5-.65)/.5))*12;src.visible=q5>1;
+ a.rotation.y=Math.sin(t*1.9)*.12;mark.position.y=5.6+(1-back((q5-.1)/.6))*10;mark.rotation.y=Math.sin(q5*3)*.5*1+(1-out(q5/.9))*6.28;
+  [s0,s1,s2,s3,s4,s5].forEach((g,j)=>g.visible=j===i);
+ bloom.strength=.3+kick*.35;};
+// motion blur: average sub-frames into a 2D canvas, only while the camera is flying
+const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
+const vg=ox.createRadialGradient(W/2,H*.47,H*.22,W/2,H*.5,H*.66);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,4,.62)');
+window.frame=t=>{const k=shotAt(t),u=t-S[k][0],n=u<.14?4:1;for(let j=0;j<n;j++){scene(t+j/(30*n)*.9,k);comp.render();ox.globalAlpha=1/(j+1);ox.drawImage(R.domElement,0,0)}
+ ox.globalAlpha=1;ox.fillStyle=vg;ox.fillRect(0,0,W,H);
+ // short flash when the subject changes
+ const c=T.slice(1).find(v=>t>=v-1e-6&&t<v+.12);if(c!==undefined){ox.fillStyle=`rgba(225,255,240,${.55*(1-(t-c)/.12)})`;ox.fillRect(0,0,W,H)}
+ return o.toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>
