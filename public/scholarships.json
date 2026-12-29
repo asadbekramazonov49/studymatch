@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "items": [
   {
    "id": "techyouth",
@@ -661,6 +661,47 @@
    "deadline_ru": "11 января 2027, 23:00 (CET)",
    "url": "https://training.vbc.ac.at/summer-school/",
    "due": "2027-01-11"
+  },
+  {
+   "id": "faspe",
+   "name": "FASPE Fellowship (professional ethics, Germany & Poland)",
+   "country": "Germany and Poland",
+   "levels": [
+    "summer",
+    "master"
+   ],
+   "level": "Graduate students and early-career professionals",
+   "minAge": 20,
+   "maxAge": null,
+   "cover": "Fully funded 2-week fellowship in summer 2027 for law, business, medicine, journalism, design/technology and clergy; open to any citizenship, visa is your own responsibility. Recommendation letters by 10 January",
+   "cover_uz": "2027-yil yozida 2 haftalik to‘liq moliyalashtirilgan dastur: huquq, biznes, tibbiyot, jurnalistika, dizayn va texnologiya, din xodimlari yo‘nalishlari. Istalgan davlatdan; vizani o‘zingiz olasiz. Tavsiyanomalar 10-yanvargacha",
+   "cover_ru": "Полностью оплачиваемая 2-недельная программа летом 2027: право, бизнес, медицина, журналистика, дизайн и технологии, духовенство. Из любой страны, визу оформляете сами. Рекомендации до 10 января",
+   "deadline": "3 January 2027, 11:59 pm ET",
+   "deadline_uz": "2027-yil 3-yanvar, 23:59 (AQSh sharqiy vaqti)",
+   "deadline_ru": "3 января 2027, 23:59 (восточное время США)",
+   "url": "https://www.faspe-ethics.org/how-to-apply/",
+   "due": "2027-01-03"
+  },
+  {
+   "id": "hku-srp",
+   "name": "HKU Summer Research Programme",
+   "country": "Hong Kong",
+   "levels": [
+    "summer",
+    "bachelor",
+    "master"
+   ],
+   "level": "Senior undergraduate and master's students",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "10-week research training, 31 May – 6 August 2027: HK$10,000 on completion plus help with airfare and accommodation; application fee HK$300",
+   "cover_uz": "10 haftalik ilmiy dastur, 2027-yil 31-may – 6-avgust: yakunlaganlarga HK$10 000 hamda yo‘l va turar joyga yordam. Ariza to‘lovi HK$300",
+   "cover_ru": "10-недельная научная программа, 31 мая – 6 августа 2027: HK$10 000 после завершения и помощь с перелётом и жильём. Взнос за заявку HK$300",
+   "deadline": "Applications open 4 January; deadline 3 February 2027, 5:00 pm Hong Kong time",
+   "deadline_uz": "Ariza 4-yanvarda ochiladi, muddati 2027-yil 3-fevral, 17:00 (Gonkong vaqti)",
+   "deadline_ru": "Приём с 4 января, до 3 февраля 2027, 17:00 (время Гонконга)",
+   "url": "https://gradsch.hku.hk/news_and_events/news_and_future_events/summer-research-programme-2027",
+   "due": "2027-02-03"
   }
  ]
 }
