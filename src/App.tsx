@@ -15,6 +15,9 @@ import SAT_LESSONS from './satlessons.data';
 import { EXAM_SETS, EXAM_CATS, EXAM_INFO } from './exams';
 import { UNI_REQ, UNI_REQ_CHECKED } from './unireq';
 import { Scholarships, ScholarTeaser } from './scholar';
+import { Mistakes } from './mistakes';
+import { useStudy, initStudy, syncStudy, recordAnswers } from './study';
+import { daysLeft } from './apps';
 const L3=(o)=>o[LANG]||o.en;
 
 
@@ -536,8 +539,8 @@ const addMock=r=>{const a=getMocks();a.push({...r,ts:Date.now()});lsSet('sm-mock
 // One timed set of questions. In review mode it shows answers and explanations.
 function QuizRun({title,sub,qs,mins,passage,review,init,onFinish,onBack,finishLabel}){
   const [ans,setAns]=useState(init||{}),[left,setLeft]=useState((mins||0)*60),[flag,setFlag]=useState({}),[ask,setAsk]=useState(false);
-  const done=!!review;const ref=useRef(ans);ref.current=ans;const qid=useMemo(()=>qhash(qs),[qs]);useEffect(()=>{if(!done)srvCall(x=>x.start('quiz',qid))},[qid]);
-  const finish=a=>{if(!done){logEarn('quiz',qs.filter((q,i)=>a[i]===q.ans).length,title);srvCall(x=>x.quiz(qid,a,title))}onFinish(a)};const fin=useRef(finish);fin.current=finish;
+  const done=!!review;const [added,setAdded]=useState(()=>review?qs.filter((q,i)=>(init||{})[i]!==undefined&&init[i]!==q.ans).length:0);const ref=useRef(ans);ref.current=ans;const qid=useMemo(()=>qhash(qs),[qs]);useEffect(()=>{if(!done)srvCall(x=>x.start('quiz',qid))},[qid]);
+  const finish=a=>{if(!done){setAdded(recordAnswers(qs.map((q,i)=>[q,a[i]]),sub||title,passage));logEarn('quiz',qs.filter((q,i)=>a[i]===q.ans).length,title);srvCall(x=>x.quiz(qid,a,title))}onFinish(a)};const fin=useRef(finish);fin.current=finish;
   useEffect(()=>{if(done||!mins)return;const id=setInterval(()=>setLeft(x=>{if(x<=1){clearInterval(id);setTimeout(()=>fin.current(ref.current),0);return 0}return x-1}),1000);return()=>clearInterval(id)},[done]);
   useEffect(()=>{window.scrollTo(0,0)},[title]);
   const answered=Object.keys(ans).length,score=qs.filter((q,i)=>ans[i]===q.ans).length;
@@ -550,6 +553,7 @@ function QuizRun({title,sub,qs,mins,passage,review,init,onFinish,onBack,finishLa
     {sub&&<p className="text-sm font-semibold text-violet-600 dark:text-violet-300">{sub}</p>}
     <h2 className="text-2xl mb-4">{title}</h2>
     {passage&&<div className={`${card} p-5 mb-6 whitespace-pre-line text-sm leading-relaxed`}>{passage}</div>}
+    {done&&added>0&&<p className="mb-4 rounded-xl p-3 text-sm bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">{LANG==='ru'?`Ошибки (${added}) сохранены в «Тетради ошибок» (Материалы).`:LANG==='en'?`Your mistakes (${added}) are in the Mistakes notebook (Materials).`:`Xatolaringiz (${added}) “Xatolar daftari”da saqlandi (Materiallar bo‘limi).`}</p>}
     <div className="space-y-4">{qs.map((q,i)=><div key={i} className={`${card} p-5`}>
       <div className="flex gap-2 justify-between"><p className="font-medium mb-3">{i+1}. {q.q}</p>{!done&&<button onClick={()=>setFlag({...flag,[i]:!flag[i]})} title={tr('Mark for review')} className={`shrink-0 h-8 w-8 grid place-items-center rounded-lg ${flag[i]?'text-amber-500 bg-amber-50 dark:bg-amber-500/10':'text-slate-300 hover:text-slate-500'}`}><I n="bookmark" c="w-4 h-4"/></button>}</div>
       <div className="space-y-2">{q.opts.map((o,j)=>{const picked=ans[i]===j,right=q.ans===j;
@@ -783,7 +787,7 @@ function Duels({db,myId,me,flash,people=[],friends=new Set(),duels=[],duelp=[]})
   useEffect(()=>{if(!g||!g.bot||!joined)return;const b=BOTS[g.bot];let at=0;botT.current.forEach(clearTimeout);botT.current=g.qs.map((k,n)=>{const ms=Math.round((b.min+Math.random()*(b.max-b.min))*1000);at+=ms+900;const ok=Math.random()<b.acc;return setTimeout(()=>setBot(a=>[...a,{ok,p:duelPts(ok,ms),ms}]),at)});return()=>botT.current.forEach(clearTimeout)},[g&&g.id,joined]);
   // Push my progress so the friend sees it live.
   const push=(ans,extra={})=>{if(!g||g.bot||!db)return;db.collection('duelp').doc(g.id+'_'+myId).set({duel:g.id,by:myId,ans,score:score(ans),done:ans.length>=DUEL_N,ts:Date.now(),...extra}).catch(()=>{})};
-  const answer=k=>{if(!playing||pick!==null)return;const q=qs[i];const ms=Date.now()-t0;const ok=k===q.ans;const a=[...mine,{k,ok,ms,p:duelPts(ok,ms)}];setPick(k);setMine(a);push(a);
+  const answer=k=>{if(!playing||pick!==null)return;const q=qs[i];recordAnswers([[q,k]],tr('Duels'));const ms=Date.now()-t0;const ok=k===q.ans;const a=[...mine,{k,ok,ms,p:duelPts(ok,ms)}];setPick(k);setMine(a);push(a);
     setTimeout(()=>{setPick(null);setI(n=>n+1);setT0(Date.now());setNow(Date.now())},ok?700:1300)};
   // Time up on a question.
   useEffect(()=>{if(playing&&t0&&pick===null&&left<=0)answer(-1)},[left,playing,pick,t0]);
@@ -867,7 +871,7 @@ function Exams(){
     <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{list.map((d,i)=>{const b=best[d.id];return <div key={d.id} className={`${card} p-5 flex flex-col`}><p className="text-xs text-slate-500">{i+1} / {list.length}</p><h4 className="font-semibold mt-1 leading-snug">{d.name}</h4><p className="text-xs text-slate-500 mt-1">{d.qs.length} {tr('questions')}{b!=null?` · ${tr('Best')}: ${b}/${d.qs.length}`:''}</p><button className={(b!=null?ghost:prim)+' mt-auto !py-2 w-full mt-4'} onClick={()=>setCur(d.id)}>{b!=null?tr('Try again'):tr('Start')}</button></div>})}</div></>}</div>;
 }
 
-function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','admission'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['admission','Admission','home'],['exams','DTM · CEFR · Milliy','trophy'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='admission'?<Admission openTests={()=>pick('exams')}/>:m==='exams'?<Exams/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
+function Materials(p){const [m,setM]=useState(()=>lsGet('sm-mat-tab','admission'));const pick=v=>{setM(v);lsSet('sm-mat-tab',v)};return <div><div className="mb-6"><Tabs v={m} set={pick} opts={[['admission','Admission','home'],['exams','DTM · CEFR · Milliy','trophy'],['mistakes',LANG==='ru'?'Тетрадь ошибок':LANG==='en'?'Mistakes':'Xatolar daftari','reset'],['guides','Guides','cap'],['satprep','SAT prep','target'],['mocks','Mock tests','clock'],['duels','Duels','zap'],['practice','Practice','file'],['files','Files','file'],['essays','Essays','book']]}/></div>{m==='admission'?<Admission openTests={()=>pick('exams')}/>:m==='exams'?<Exams/>:m==='mistakes'?<Mistakes/>:m==='guides'?<Guides/>:m==='satprep'?<SatPrep/>:m==='mocks'?<MockTests/>:m==='duels'?<Duels {...p}/>:m==='practice'?<Practice tests={p.tests||[]}/>:m==='files'?<Files {...p}/>:<Essays {...p}/>}</div>}
 
 
 // Shrink photos before sending: faster uploads and far less storage. GIFs and small files are kept as they are.
@@ -1665,6 +1669,7 @@ function Practice({tests}){
   const list=[...SAMPLE_TESTS,...tests].filter(t=>t.kind===kind);
   const start=t=>{setRun(t);setAns({});setDone(false);setLeft((t.mins||0)*60);window.scrollTo(0,0)};
   useEffect(()=>{if(!run||done||!run.mins)return;const id=setInterval(()=>setLeft(x=>{if(x<=1){setDone(true);return 0}return x-1}),1000);return()=>clearInterval(id)},[run,done]);
+  useEffect(()=>{if(run&&done)recordAnswers(run.questions.map((q,i)=>[q,ans[i]]),run.title,run.passage)},[done]);
   const fmt=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;
   if(run){const n=run.questions.length,score=run.questions.filter((q,i)=>ans[i]===q.ans).length;
     return <div className="max-w-3xl">
@@ -2097,7 +2102,7 @@ function Palette({open,setOpen,items}){
 }
 
 function NotifPanel({items,onClose,go,answerReq,answerSess,askDesktop,pos='absolute right-0 top-12'}){
-  const ic={request:'users',accepted:'check',msg:'msg',session:'calendar',sessionReply:'calendar',upload:'file',deadline:'bell'};
+  const ic={app:'star',request:'users',accepted:'check',msg:'msg',session:'calendar',sessionReply:'calendar',upload:'file',deadline:'bell'};
   return <div className={`${pos} w-[22rem] max-w-[92vw] max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xl pop z-50`} onClick={e=>e.stopPropagation()}>
     <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-white/10"><b>{tr('Notifications')}</b><button onClick={onClose} className="text-slate-400"><I n="x" c="w-4 h-4"/></button></div>
     {!items.length&&<p className="p-6 text-sm text-slate-500 text-center">{tr('You are all caught up.')}</p>}
@@ -2146,6 +2151,7 @@ function App(){
   SRV.set=setSrvTok;
   const [me,setMe]=useState({name:'',age:'',major:'',inst:'',skills:'',goal:'',mode:'both',type:'University',target:''}),[joined,setJoined]=useState(false);
   const [db,setDb]=useState(null),[rt,setRt]=useState(null),[myId,setMyId]=useState('local'),[members,setPeople]=useState([]),[all,setAll]=useState([]),[priv,setPriv]=useState([]),[reqs,setReqs]=useState([]),[sess,setSess]=useState([]),[mats,setMats]=useState([]),[ess,setEss]=useState([]);
+  const study=useStudy();
   const [duels,setDuels]=useState([]),[duelp,setDuelp]=useState([]),[menuOpen,setMenuOpen]=useState(false);
   const [authApi,setAuthApi]=useState(null),[auth,setAuth]=useState(undefined),[tests,setTests]=useState([]),[uinfoArr,setUinfoArr]=useState([]),[admin,setAdmin]=useState(()=>location.hash==='#admin'),[landing,setLanding]=useState(true),[active,setActive]=useState(null),[inv,setInv]=useState(false),[toast,setToast]=useState(''),[cmd,setCmd]=useState(null),[nOpen,setNOpen]=useState(false),[seen,setSeen]=useState(0),[mf,setMf]=useState('');
   const setLang=l=>{setLang0(l);setLangS(l)};
@@ -2161,7 +2167,7 @@ function App(){
     try{const a=await smApi.use('auth');if(a){setAuthApi(a);setAuth(await a.user());if(a.onChange)off.push(a.onChange((u,ev)=>{setAuth(u);if(ev==='SIGNED_IN'&&u&&u.id!==id)location.reload()}))}else setAuth(false)}catch(e){setAuth(false)}
     const sub=(p,f)=>off.push(d.collection(p).onSnapshot(s=>f(s.docs.map(x=>({id:x.id,...x.data()})))));
     sub('members',a=>{setPeople(a.filter(p=>p.id!==id));const mine=a.find(p=>p.id===id);if(mine){setMe(m=>({...m,...mine,skills:(mine.skills||[]).join(', ')}));setJoined(true)}});
-    sub('msgs',setAll);sub('data/users/'+id,setPriv);sub('requests',setReqs);sub('sessions',setSess);sub('materials',setMats);sub('essays',setEss);sub('tests',setTests);sub('uni_info',setUinfoArr);sub('duels',setDuels);sub('duelp',setDuelp);}catch(e){}})();return()=>off.forEach(f=>typeof f==='function'&&f())},[]);
+    sub('msgs',setAll);initStudy(id);sub('data/users/'+id,a=>{setPriv(a);syncStudy(d,a)});sub('requests',setReqs);sub('sessions',setSess);sub('materials',setMats);sub('essays',setEss);sub('tests',setTests);sub('uni_info',setUinfoArr);sub('duels',setDuels);sub('duelp',setDuelp);}catch(e){}})();return()=>off.forEach(f=>typeof f==='function'&&f())},[]);
   useEffect(()=>{try{setSeen(+localStorage.getItem('sm-seen-'+myId)||0)}catch(e){}},[myId]);
   useEffect(()=>{if(auth&&!auth.anon&&auth.name)setMe(m=>m.name?m:{...m,name:auth.name})},[auth]);
   const flash=t=>{setToast(t);setTimeout(()=>setToast(''),3200)};
@@ -2170,7 +2176,7 @@ function App(){
   const saveMe=async f=>{setMe(f);if(!db)return need();
     try{await db.collection('members').doc(myId).set({name:f.name||'Student',age:+f.age||18,major:(f.major||'').trim()||'—',inst:f.type==='School'?'—':(f.inst||'—'),target:f.target||'',type:f.type||'University',skills:f.skills.split(',').map(s=>s.trim()).filter(Boolean),goal:f.goal||'',mode:f.mode||'both',photo:f.photo||'',look:f.look?{...lookOf(f)}:undefined,hue:[...myId].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360});setJoined(true);return true}catch(e){flash(tr('Could not save profile.'));return false}};
   const send=(to,t,extra={})=>{if(!db){need();return Promise.reject(new Error('not signed in'))}return db.collection('msgs').add(clean({from:myId,to,t,ts:Date.now(),...extra}))};
-  const saved=priv.filter(x=>!x.deadline&&x.id!=='chatclear'),deadlines=priv.filter(x=>x.deadline);
+  const saved=priv.filter(x=>!x.deadline&&!['chatclear','apps','mistakes'].includes(x.id)),deadlines=priv.filter(x=>x.deadline);
   const hidden=(priv.find(x=>x.id==='chatclear')||{}).map||{};
   const clearChat=async(peer,alsoMine)=>{if(!db)return;await db.collection('data/users/'+myId).doc('chatclear').set({map:{...hidden,[peer]:Date.now()}});if(alsoMine)await Promise.all(all.filter(m=>m.from===myId&&m.to===peer).map(m=>db.collection('msgs').doc(m.id).delete().catch(()=>{})))};
   const unfriend=async peer=>{if(!db)return;await Promise.all(reqs.filter(r=>(r.from===myId&&r.to===peer)||(r.from===peer&&r.to===myId)).map(r=>db.collection('requests').doc(r.id).delete()))};
@@ -2208,6 +2214,7 @@ function App(){
   sess.forEach(s=>{if(s.to===myId&&s.status==='pending')N.push({k:'s'+s.id,type:'session',ts:s.ts,sess:s,text:`${nm(s.from)} ${tr('invites you to a session')}: ${s.title}, ${s.date} ${s.time}`,unread:true});if(s.from===myId&&s.status!=='pending')N.push({k:'sr'+s.id+s.status,type:'sessionReply',ts:s.ats||s.ts,text:`${nm(s.to)} ${s.status==='accepted'?tr('accepted'):tr('declined')} ${tr('your session')}: ${s.title}`,unread:(s.ats||0)>seen})});
   [...mats.map(x=>['file',x]),...ess.map(x=>['essay',x])].forEach(([k,x])=>{if(x.by!==myId&&x.ts>seen)N.push({k:'u'+k+x.id,type:'upload',ts:x.ts,text:`${x.a} ${k==='file'?tr('shared a file'):tr('shared an essay')}: ${x.t}`,unread:true})});
   deadlines.forEach(d=>{if(!d.done&&d.date<=soon)N.push({k:'d'+d.id,type:'deadline',ts:new Date(d.date+'T12:00').getTime(),text:`${tr('Deadline')}: ${d.title}, ${d.date}`,unread:true})});
+  study.apps.forEach(a=>{const n=daysLeft(a.myDue||a.info?.due);if(!a.sent&&n!=null&&n>=0&&n<=7)N.push({k:'a'+a.k+n,type:'app',ts:Date.now()-n*36e5,text:`${a.info?.name}: ${n===0?L3({uz:'bugun oxirgi kun',ru:'последний день',en:'last day today'}):L3({uz:`${n} kun qoldi`,ru:`осталось дней: ${n}`,en:`${n} days left`})}`,unread:true})});
   N.sort((a,b)=>b.ts-a.ts);
   const unread=N.filter(n=>n.unread).length;
   const known=useRef(null),ready=useRef(false),Nref=useRef(N);Nref.current=N;
@@ -2224,7 +2231,7 @@ function App(){
     return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',f)}catch(e){}}},[]);
   const markSeen=()=>{const t=Date.now();setSeen(t);try{localStorage.setItem('sm-seen-'+myId,String(t))}catch(e){}};
   const togglePanel=()=>{if(nOpen)markSeen();setNOpen(!nOpen)};
-  const goN=n=>{setNOpen(false);markSeen();if(n.type==='msg'||n.type==='accepted')openChat(n.from);else if(n.type==='upload')setTab('materials');else setTab('calendar')};
+  const goN=n=>{setNOpen(false);markSeen();if(n.type==='msg'||n.type==='accepted')openChat(n.from);else if(n.type==='upload')setTab('materials');else if(n.type==='app'){try{localStorage.setItem('sm-sch-view','mine')}catch(e){}setTab('scholarships')}else setTab('calendar')};
   const askDesktop=()=>{try{Notification.requestPermission().then(()=>setNOpen(o=>o))}catch(e){}};
   const copy=()=>{try{navigator.clipboard.writeText(LINK).then(()=>flash(tr('Link copied')),()=>flash(tr('Select the link and copy it')))}catch(e){flash(tr('Select the link and copy it'))}};
   const uinfo=Object.fromEntries(uinfoArr.map(x=>[x.id,x]));

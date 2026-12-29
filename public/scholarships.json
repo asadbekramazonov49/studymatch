@@ -18,7 +18,8 @@
    "cover_uz": "Innovatsiya va texnologiya bo‘yicha AQShga almashinuv, 2027-yil 12–31-iyul: Virginia Tech, mezbon oila, Vashington",
    "cover_ru": "Обмен в США по инновациям и технологиям, 12–31 июля 2027: Virginia Tech, семья, Вашингтон",
    "deadline_uz": "2027-yil 12-yanvar",
-   "deadline_ru": "12 января 2027"
+   "deadline_ru": "12 января 2027",
+   "due": "2027-01-12"
   },
   {
    "id": "yygs",
@@ -37,7 +38,8 @@
    "cover_uz": "Yale universitetida 2 haftalik yozgi dastur. Pullik, lekin moddiy yordam o‘qish to‘lovining 100% gacha qoplashi mumkin",
    "cover_ru": "Двухнедельная летняя программа в Yale. Платная, но помощь может покрыть до 100% стоимости",
    "deadline_uz": "2027-yil 6-yanvar, 23:59 (AQSh Sharqiy vaqti)",
-   "deadline_ru": "6 января 2027, 23:59 (по восточному времени США)"
+   "deadline_ru": "6 января 2027, 23:59 (по восточному времени США)",
+   "due": "2027-01-06"
   },
   {
    "id": "techgirls",
@@ -94,7 +96,8 @@
    "cover_uz": "Matematika yozgi lageri, 2027-yil 27-iyun – 1-avgust. Chet ellik o‘quvchilarga ehtiyojga qarab moliyaviy yordam beriladi",
    "cover_ru": "Летний математический лагерь, 27 июня – 1 августа 2027. Иностранцам доступна финансовая помощь по нуждаемости",
    "deadline_uz": "Ariza 11-yanvarda ochiladi, muddati 2027-yil 17-fevral",
-   "deadline_ru": "Приём открывается 11 января, срок: 17 февраля 2027"
+   "deadline_ru": "Приём открывается 11 января, срок: 17 февраля 2027",
+   "due": "2027-02-17"
   },
   {
    "id": "ssp",
@@ -113,7 +116,8 @@
    "cover_uz": "11-sinf darajasidagi (AQSh tizimida junior) o‘quvchilar uchun yozgi ilmiy tadqiqot dasturi, chet elliklar ham topshirishi mumkin. Moliyaviy yordam ehtiyojga qarab, cheklangan",
    "cover_ru": "Летняя исследовательская программа для школьников-юниоров (предпоследний класс), открыта иностранцам. Помощь по нуждаемости, ограничена",
    "deadline_uz": "Ariza 4-yanvarda ochiladi, muddati 2027-yil 17-fevral",
-   "deadline_ru": "Приём открывается 4 января, срок: 17 февраля 2027"
+   "deadline_ru": "Приём открывается 4 января, срок: 17 февраля 2027",
+   "due": "2027-02-17"
   },
   {
    "id": "stanford-si",
@@ -132,7 +136,8 @@
    "cover_uz": "8–11-sinflar uchun 2 haftalik onlayn yozgi kurslar (pullik; chet elliklar moliyaviy yordam so‘rashi mumkin)",
    "cover_ru": "Двухнедельные онлайн-курсы для 8–11 классов (платные; финансовая помощь доступна и иностранцам)",
    "deadline_uz": "2027-yil 4-mart; moliyaviy yordam arizasi 11-martgacha",
-   "deadline_ru": "4 марта 2027; заявка на помощь до 11 марта"
+   "deadline_ru": "4 марта 2027; заявка на помощь до 11 марта",
+   "due": "2027-03-04"
   },
   {
    "id": "presidential-schools",
@@ -226,7 +231,8 @@
    "cover_uz": "O‘qish, oylik stipendiya va yashash uchun yordam",
    "cover_ru": "Обучение, ежемесячная стипендия и помощь с жильём",
    "deadline_uz": "2027-yil 1-fevral, 14:00 (CET), muddat uzaytirilgan; yuboruvchi tashkilotingiz ertaroq yopishi mumkin",
-   "deadline_ru": "1 февраля 2027, 14:00 (CET), срок продлён; направляющая организация может закрыть приём раньше"
+   "deadline_ru": "1 февраля 2027, 14:00 (CET), срок продлён; направляющая организация может закрыть приём раньше",
+   "due": "2027-02-01"
   },
   {
    "id": "gks",
@@ -360,7 +366,8 @@
    "cover_uz": "Cambridge’da o‘qishning to‘liq xarajati",
    "cover_ru": "Полная стоимость обучения в Кембридже",
    "deadline_uz": "Xalqaro: yo‘nalishga qarab 2026-yil 8-dekabr yoki 2027-yil 6-yanvar",
-   "deadline_ru": "Международные: 8.12.2026 или 6.01.2027, по курсу"
+   "deadline_ru": "Международные: 8.12.2026 или 6.01.2027, по курсу",
+   "due": "2027-01-06"
   },
   {
    "id": "schwarzman",
@@ -396,7 +403,8 @@
    "cover_uz": "Ingliz tilidagi Duke diplomi: to‘liqgacha yutuqqa asoslangan grant va ehtiyojga qarab yordam",
    "cover_ru": "Диплом Duke на английском: стипендии за заслуги до полной и помощь по нуждаемости",
    "deadline_uz": "2027-yil 4-yanvar; moliyaviy yordam anketasi 15-yanvargacha",
-   "deadline_ru": "4 января 2027; заявка на помощь до 15 января"
+   "deadline_ru": "4 января 2027; заявка на помощь до 15 января",
+   "due": "2027-01-04"
   },
   {
    "id": "nyuad",
@@ -414,7 +422,8 @@
    "cover_uz": "Xalqaro talabalarga oila ehtiyojiga qarab grant (CSS Profile kerak)",
    "cover_ru": "Гранты иностранцам по нуждаемости семьи (нужен CSS Profile)",
    "deadline_uz": "2027-yil 5-yanvar; CSS Profile 1-fevralgacha",
-   "deadline_ru": "5 января 2027; CSS Profile до 1 февраля"
+   "deadline_ru": "5 января 2027; CSS Profile до 1 февраля",
+   "due": "2027-01-05"
   },
   {
    "id": "kaist",
@@ -432,7 +441,8 @@
    "cover_uz": "8 semestr o‘qish bepul, oyiga 350 000 von va tibbiy sug‘urta; qabul qilinsangiz avtomatik beriladi",
    "cover_ru": "Полная оплата 8 семестров, 350 000 вон в месяц и страховка; даётся автоматически при зачислении",
    "deadline_uz": "2027-yil 14-yanvar, 18:00 KST (tavsiyanoma 21-yanvar)",
-   "deadline_ru": "14 января 2027, 18:00 KST (рекомендация 21 января)"
+   "deadline_ru": "14 января 2027, 18:00 KST (рекомендация 21 января)",
+   "due": "2027-01-14"
   },
   {
    "id": "reach-oxford",
@@ -450,7 +460,8 @@
    "cover_uz": "Kam daromadli mamlakatlardan, Oxforddan taklif olganlar uchun: o‘qish to‘lovi, yashash granti va yillik parvoz. Mamlakatingiz mosligini tekshiring",
    "cover_ru": "Для студентов из стран с низким доходом с приглашением в Оксфорд: обучение, проживание и перелёт. Проверьте, подходит ли ваша страна",
    "deadline_uz": "2027-yil 26-yanvar, 12:00 (Britaniya vaqti; anketa yanvarda ochiladi)",
-   "deadline_ru": "26 января 2027, 12:00 по Великобритании (форма откроется в январе)"
+   "deadline_ru": "26 января 2027, 12:00 по Великобритании (форма откроется в январе)",
+   "due": "2027-01-26"
   },
   {
    "id": "osce-academy",
@@ -468,7 +479,8 @@
    "cover_uz": "Siyosat, iqtisod yoki inson huquqlari bo‘yicha 18 oylik magistratura: qabul qilinganlarga bepul o‘qish va stipendiya; fuqarolik talabi dasturga qarab farq qiladi",
    "cover_ru": "Магистратура 18 месяцев (политика, экономика, права человека): бесплатное обучение и стипендия; требования к гражданству зависят от программы",
    "deadline_uz": "2027-yil 31-yanvar, 23:00 (Bishkek vaqti)",
-   "deadline_ru": "31 января 2027, 23:00 по Бишкеку"
+   "deadline_ru": "31 января 2027, 23:00 по Бишкеку",
+   "due": "2027-01-31"
   },
   {
    "id": "eiffel",
@@ -487,7 +499,8 @@
    "cover_uz": "Magistratura va PhD uchun oylik stipendiya va yo‘l xarajati. O‘zingiz topshira olmaysiz: fransuz universiteti sizni tavsiya qiladi",
    "cover_ru": "Ежемесячная стипендия и дорога. Подать самому нельзя: номинирует французский вуз",
    "deadline_uz": "Universitetlar 2027-yil 6-yanvargacha topshiradi; sizga muddat undan oldin",
-   "deadline_ru": "Вузы подают до 6 января 2027; ваш срок раньше"
+   "deadline_ru": "Вузы подают до 6 января 2027; ваш срок раньше",
+   "due": "2027-01-06"
   },
   {
    "id": "jj-wbgsp",
@@ -505,7 +518,8 @@
    "cover_uz": "Rivojlanish sohalarida magistratura; ish tajribasi va ro‘yxatdagi dasturdan shartsiz qabul xati kerak",
    "cover_ru": "Магистратура по развитию; нужны опыт работы и безусловное зачисление на программу из списка",
    "deadline_uz": "2027-yil 18-yanvar – 26-fevral yoki 29-mart – 21-may",
-   "deadline_ru": "18 января – 26 февраля или 29 марта – 21 мая 2027"
+   "deadline_ru": "18 января – 26 февраля или 29 марта – 21 мая 2027",
+   "due": "2027-02-26"
   },
   {
    "id": "adb-japan",
@@ -543,7 +557,8 @@
    "cover_uz": "Yaponiyada 2 oylik miya fani amaliyoti yoki 5 kunlik kurs, asosan magistr va PhD talabalari uchun. Maktab o‘quvchilari topshira olmaydi",
    "cover_ru": "Двухмесячная стажировка или 5-дневный курс по нейронаукам в Японии, в основном для магистрантов и аспирантов. Школьникам нельзя",
    "deadline_uz": "2027-yil 8-yanvar, 9:00 (Yaponiya vaqti)",
-   "deadline_ru": "8 января 2027, 9:00 по Японии"
+   "deadline_ru": "8 января 2027, 9:00 по Японии",
+   "due": "2027-01-08"
   },
   {
    "id": "aalto-asci",
@@ -563,7 +578,8 @@
    "cover_uz": "Finlyandiyada 12 haftalik haq to‘lanadigan ilmiy amaliyot, butun dunyodagi bakalavr va magistr talabalari uchun",
    "cover_ru": "Оплачиваемая 12-недельная исследовательская стажировка в Финляндии для бакалавров и магистров со всего мира",
    "deadline_uz": "2027-yil 31-yanvar (ariza 7-yanvarda ochiladi)",
-   "deadline_ru": "31 января 2027 (приём с 7 января)"
+   "deadline_ru": "31 января 2027 (приём с 7 января)",
+   "due": "2027-01-31"
   },
   {
    "id": "fusep",
@@ -583,7 +599,8 @@
    "cover_uz": "Xefeyda yozgi ilmiy amaliyot: bakalavrning kamida 2 kursini tugatgan talabalar uchun",
    "cover_ru": "Летняя исследовательская программа в Хэфэе для окончивших минимум 2 курса",
    "deadline_uz": "2027-yil 20-mart",
-   "deadline_ru": "20 марта 2027"
+   "deadline_ru": "20 марта 2027",
+   "due": "2027-03-20"
   },
   {
    "id": "skoll",
@@ -601,7 +618,8 @@
    "cover_uz": "Ijtimoiy tadbirkorlar uchun MBA to‘lovi va yashash xarajati; Oxford MBA arizasi bilan birga topshiriladi",
    "cover_ru": "Оплата MBA и проживания для социальных предпринимателей; подаётся вместе с заявкой на Oxford MBA",
    "deadline_uz": "2027-yil 6-yanvar, 23:59 (Britaniya vaqti)",
-   "deadline_ru": "6 января 2027, 23:59 по Великобритании"
+   "deadline_ru": "6 января 2027, 23:59 по Великобритании",
+   "due": "2027-01-06"
   },
   {
    "id": "sfi-ucr",
@@ -620,7 +638,8 @@
    "deadline": "13 January 2027, 4:00 pm Mountain Time",
    "deadline_uz": "2027-yil 13-yanvar, 16:00 (AQSh tog‘ vaqti)",
    "deadline_ru": "13 января 2027, 16:00 (горное время США)",
-   "url": "https://www.santafe.edu/engage/learn/programs/undergraduate-complexity-research"
+   "url": "https://www.santafe.edu/engage/learn/programs/undergraduate-complexity-research",
+   "due": "2027-01-13"
   },
   {
    "id": "vbc-summer",
@@ -640,7 +659,8 @@
    "deadline": "11 January 2027, 23:00 CET",
    "deadline_uz": "2027-yil 11-yanvar, 23:00 (CET)",
    "deadline_ru": "11 января 2027, 23:00 (CET)",
-   "url": "https://training.vbc.ac.at/summer-school/"
+   "url": "https://training.vbc.ac.at/summer-school/",
+   "due": "2027-01-11"
   }
  ]
 }
