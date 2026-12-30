@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "items": [
   {
    "id": "techyouth",
@@ -201,7 +201,7 @@
    "minAge": 16,
    "maxAge": 34,
    "cover": "Tuition, stipend, housing, flight. Age limits differ by degree",
-   "deadline": "Usually January–February; 2027 dates not confirmed yet",
+   "deadline": "Usually 10 January – 20 February; 2027 dates not confirmed yet",
    "url": "https://www.turkiyeburslari.gov.tr",
    "levels": [
     "bachelor",
@@ -210,8 +210,8 @@
    ],
    "cover_uz": "O‘qish, stipendiya, yotoqxona va parvoz. Yosh chegarasi darajaga qarab farq qiladi",
    "cover_ru": "Обучение, стипендия, жильё, перелёт. Возраст зависит от уровня",
-   "deadline_uz": "Odatda yanvar–fevral; 2027 sanalari hali tasdiqlanmagan",
-   "deadline_ru": "Обычно январь–февраль; даты 2027 не подтверждены"
+   "deadline_uz": "Odatda 10-yanvar – 20-fevral; 2027-yil sanalari hali tasdiqlanmagan",
+   "deadline_ru": "Обычно 10 января – 20 февраля; даты 2027 года ещё не подтверждены"
   },
   {
    "id": "hungaricum",
@@ -702,6 +702,85 @@
    "deadline_ru": "Приём с 4 января, до 3 февраля 2027, 17:00 (время Гонконга)",
    "url": "https://gradsch.hku.hk/news_and_events/news_and_future_events/summer-research-programme-2027",
    "due": "2027-02-03"
+  },
+  {
+   "id": "hansen",
+   "name": "Hansen Leadership Institute",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "University students and recent graduates",
+   "minAge": 20,
+   "maxAge": 25,
+   "cover": "Fully funded 3 weeks in San Diego, 29 June – 20 July 2027: airfare, room and board. Aged 20–25 on 1 July 2027, with at least one year of university (or a 2025–2026 graduate)",
+   "cover_uz": "San-Diegoda 3 haftalik to‘liq moliyalashtirilgan dastur, 2027-yil 29-iyun – 20-iyul: aviachipta, turar joy va ovqat. 2027-yil 1-iyulda yosh 20–25, universitetda kamida 1 yil o‘qigan (yoki 2025–2026 bitiruvchisi)",
+   "cover_ru": "Полностью оплачиваемые 3 недели в Сан-Диего, 29 июня – 20 июля 2027: перелёт, жильё и питание. Возраст 20–25 на 1 июля 2027, минимум год в вузе (или выпускник 2025–2026)",
+   "deadline": "15 January 2027, 11:55 pm PT (references too)",
+   "deadline_uz": "2027-yil 15-yanvar, 23:55 (Tinch okeani vaqti), tavsiyalar ham shu kungacha",
+   "deadline_ru": "15 января 2027, 23:55 (тихоокеанское время), рекомендации тоже",
+   "url": "https://hansenleadershipinstitute.org/apply-now/",
+   "due": "2027-01-15"
+  },
+  {
+   "id": "amgen-kyoto",
+   "name": "Amgen Scholars, Kyoto University",
+   "country": "Japan",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates at universities in Asia",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Research summer 4 June – 5 August 2027: 180,000 yen, travel and accommodation covered, about 10 places. At least one year of university; IELTS 5.5 or similar",
+   "cover_uz": "Yozgi ilmiy dastur, 2027-yil 4-iyun – 5-avgust: 180 000 iyena, yo‘l va turar joy qoplanadi, taxminan 10 o‘rin. Osiyodagi universitetda kamida 1 yil o‘qigan bakalavrlar uchun; IELTS 5.5 yoki shunga teng",
+   "cover_ru": "Летняя научная программа, 4 июня – 5 августа 2027: 180 000 иен, дорога и жильё оплачены, около 10 мест. Для бакалавров вузов Азии после минимум года учёбы; IELTS 5.5 или аналог",
+   "deadline": "1 February 2027, 3:00 pm JST (recommendation letters too)",
+   "deadline_uz": "2027-yil 1-fevral, 15:00 (Yaponiya vaqti), tavsiyanomalar ham",
+   "deadline_ru": "1 февраля 2027, 15:00 (время Японии), рекомендации тоже",
+   "url": "https://www.kugd.k.kyoto-u.ac.jp/en/amgenscholars/",
+   "due": "2027-02-01"
+  },
+  {
+   "id": "caltech-surf",
+   "name": "Caltech SURF (summer research)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates, GPA 2.5/4.0 or higher",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "$8,354 for 10 weeks of research at Caltech; no extra funding beyond the award. You must first find a Caltech mentor and write a project proposal together",
+   "cover_uz": "Caltech’da 10 haftalik ilmiy ish uchun $8 354; bundan tashqari mablag‘ berilmaydi. Avval Caltech’dan ilmiy rahbar topib, u bilan loyiha yozish kerak",
+   "cover_ru": "$8 354 за 10 недель исследований в Caltech; других выплат нет. Сначала нужно найти наставника в Caltech и вместе написать проект",
+   "deadline": "22 February 2027",
+   "deadline_uz": "2027-yil 22-fevral",
+   "deadline_ru": "22 февраля 2027",
+   "url": "https://sfp.caltech.edu/undergraduate-research/programs/surf/application_information",
+   "due": "2027-02-22"
+  },
+  {
+   "id": "twente-uts",
+   "name": "University of Twente Scholarship (UTS)",
+   "country": "Netherlands",
+   "levels": [
+    "master"
+   ],
+   "level": "Master's students from outside the EU/EEA",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Scholarship for excellent master's students starting September 2027; you need an admission letter first, so apply to the programme early. See the official page for the amount",
+   "cover_uz": "2027-yil sentabrda boshlaydigan a’lochi magistrantlar uchun grant. Avval qabul xati kerak, shuning uchun dasturga erta hujjat topshiring. Miqdorini rasmiy saytdan ko‘ring",
+   "cover_ru": "Стипендия для сильных магистрантов с началом в сентябре 2027. Сначала нужно письмо о зачислении, поэтому подавайте на программу заранее. Сумму смотрите на официальном сайте",
+   "deadline": "1 April 2027, 16:00 CET",
+   "deadline_uz": "2027-yil 1-aprel, 16:00 (Markaziy Yevropa vaqti)",
+   "deadline_ru": "1 апреля 2027, 16:00 (центральноевропейское время)",
+   "url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
+   "due": "2027-04-01"
   }
  ]
 }
