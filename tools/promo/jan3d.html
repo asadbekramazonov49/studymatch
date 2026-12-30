@@ -1,0 +1,106 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {TTFLoader} from 'three/addons/loaders/TTFLoader.js';
+import {Font} from 'three/addons/loaders/FontLoader.js';
+import {TextGeometry} from 'three/addons/geometries/TextGeometry.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+const W=1080,H=1920,BG=0x12061f;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(BG);sc.fog=new THREE.Fog(BG,30,70);
+sc.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;sc.environmentIntensity=.55;
+const cam=new THREE.PerspectiveCamera(40,W/H,.1,200);
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.3,.45,.95);comp.addPass(bloom);comp.addPass(new OutputPass());
+const gold=new THREE.MeshStandardMaterial({color:0xff7a5c,metalness:.85,roughness:.26});
+const ivory=new THREE.MeshStandardMaterial({color:0xd9d3c4,metalness:.25,roughness:.42});
+const navy=new THREE.MeshStandardMaterial({color:0x3b1a6b,metalness:.7,roughness:.3});
+const glow=new THREE.MeshStandardMaterial({color:0xffb29c,emissive:0xff5e40,emissiveIntensity:.55,roughness:.4});
+const dim=new THREE.MeshStandardMaterial({color:0x2a1450,metalness:.6,roughness:.4});
+const font=new Font(await new Promise((a,b)=>Object.assign(new TTFLoader(),{reversed:true}).load('f.otf',a,undefined,b)));
+const cache={};
+function geo(s){return cache[s]||(cache[s]=(()=>{const g=new TextGeometry(s,{font,size:10,depth:2.2,curveSegments:8,bevelEnabled:true,bevelThickness:.28,bevelSize:.14,bevelSegments:4});g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.max.x+b.min.x)/2,-(b.max.y+b.min.y)/2,-1.1);g.userData.w=b.max.x-b.min.x;return g})())}
+function txt(s,width,mat,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geo(s),mat);width*=.93;const k=width/m.geometry.userData.w;m.userData={k,width};m.scale.setScalar(k);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+const C=x=>Math.min(1,Math.max(0,x)),out=x=>1-Math.pow(1-C(x),4),io=x=>{x=C(x);return x<.5?16*x**5:1-Math.pow(-2*x+2,5)/2},back=x=>{x=C(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+// dust in the whole corridor
+{const n=2600,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(rnd()-.5)*50;p[i*3+1]=(rnd()-.5)*60;p[i*3+2]=30-rnd()*320}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+sc.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xe9c8ff,size:.09,transparent:true,opacity:.8})))}
+// gold rings the camera flies through between stations
+const rings=[];for(let i=1;i<6;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(11,.14,12,120),gold);m.position.z=-i*55+38;sc.add(m);rings.push(m)}
+const st=i=>{const g=new THREE.Group();g.position.z=-i*55;sc.add(g);return g};
+
+const teal=new THREE.MeshStandardMaterial({color:0x54e0d0,metalness:.6,roughness:.25,emissive:0x0c5c54,emissiveIntensity:.35});
+const add=(p,g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+// 0 hook with an hourglass
+const s0=st(0);const h1=txt('4 TA GRANT',8.8,ivory,s0,0,.2),h2=txt('YOPILYAPTI',9.2,gold,s0,0,-2.6),h3=txt('yanvarning boshida',6.6,ivory,s0,0,-4.8);
+const glass=new THREE.MeshPhysicalMaterial({color:0xd9c8ff,metalness:0,roughness:.08,transparent:true,opacity:.28});
+const hour=new THREE.Group();s0.add(hour);
+{const prof=[];for(let i=0;i<=40;i++){const y=-2.3+i*.115,r=.16+Math.pow(Math.abs(y)/2.3,.8)*1.35*(Math.abs(y)>2.05?1-(Math.abs(y)-2.05)*.9:1);prof.push(new THREE.Vector2(r,y))}
+const g=new THREE.Mesh(new THREE.LatheGeometry(prof,64),glass);hour.add(g);for(const y of [-2.45,2.45])add(hour,new THREE.CylinderGeometry(1.75,1.75,.3,64),gold,0,y);
+for(let k=0;k<3;k++){const a=k*2.094+.5;add(hour,new THREE.CylinderGeometry(.09,.09,4.7,16),gold,Math.cos(a)*1.6,0,Math.sin(a)*1.6)}}
+const sandTop=add(hour,new THREE.ConeGeometry(.95,1.3,48),glow,0,.85);sandTop.rotation.x=Math.PI;const sandBot=add(hour,new THREE.ConeGeometry(1.15,1.2,48),glow,0,-1.6);
+const grains=[];for(let i=0;i<40;i++)grains.push(add(hour,new THREE.SphereGeometry(.045,8,6),glow));
+// shared date header for the four grants
+const head=(g,day,name,line,who)=>({d:txt(day,day.length>1?5.2:2.9,gold,g,0,1.1),m:txt('YANVAR',5.4,ivory,g,0,-1.6),n:txt(name,8.2,ivory,g,0,-3.7),l:txt(line,7,gold,g,0,-5.2),w:txt(who,6.4,ivory,g,0,-6.4)});
+// 1 DKU: a globe with an orbit
+const s1=st(1),H1=head(s1,'4','Duke Kunshan','grant: to‘liqgacha','bakalavr, Xitoy');
+const globe=new THREE.Group();s1.add(globe);add(globe,new THREE.SphereGeometry(1.55,48,32),navy);
+for(let i=0;i<6;i++){const r=add(globe,new THREE.TorusGeometry(1.57,.022,8,90),teal);r.rotation.y=i*Math.PI/6}for(const y of [-.8,0,.8]){const r=add(globe,new THREE.TorusGeometry(Math.sqrt(1.57**2-y*y),.022,8,90),teal,0,y);r.rotation.x=Math.PI/2}
+const orbit=add(globe,new THREE.TorusGeometry(2.45,.06,10,120),gold);orbit.rotation.set(1.25,.3,0);const moon=add(globe,new THREE.SphereGeometry(.24,24,16),glow);
+// 2 NYU Abu Dhabi: towers rising at sunset
+const s2=st(2),H2=head(s2,'5','NYU Abu Dhabi','ehtiyojga qarab grant','bakalavr, BAA');
+const sun=add(s2,new THREE.SphereGeometry(1.5,48,32),glow,0,4.6,-2);const towers=[];
+[1.6,2.7,2.1,3.6,2.4,3.1,1.8].forEach((h,i)=>{const t=add(s2,new RoundedBoxGeometry(.8,h,.8,3,.08),i%2?teal:navy,(i-3)*.95,0,0);t.userData.h=h;towers.push(t);for(let y=.35;y<h-.2;y+=.42){const w=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.02),glow);w.position.set(0,y-h/2,.41);t.add(w)}});
+// 3 Yale: a stack of books
+const s3=st(3),H3=head(s3,'6','Yale YYGS','yozgi dastur','moddiy yordam bor');
+const books=[];[[teal,3.9],[gold,3.4],[navy,4.1],[glow,3],[teal,3.5]].forEach(([m,w],i)=>{const b=new THREE.Group();s3.add(b);add(b,new RoundedBoxGeometry(w,.52,2.4,3,.09),m);add(b,new THREE.BoxGeometry(w-.14,.34,2.3),ivory,.14,0,.08);books.push(b)});
+// 4 Vienna BioCenter: a turning helix
+const s4=st(4),H4=head(s4,'11','Vienna BioCenter','pullik lab yozi','2+ yil o‘qigan talabalar');
+const dna=new THREE.Group();s4.add(dna);for(let i=0;i<22;i++){const a=i*.48,y=2.6+(i-10.5)*.23,x=Math.cos(a)*1.5,z=Math.sin(a)*1.5;add(dna,new THREE.SphereGeometry(.2,20,14),gold,x,y,z);add(dna,new THREE.SphereGeometry(.2,20,14),teal,-x,y,-z);const r=add(dna,new THREE.CylinderGeometry(.045,.045,3,8),ivory,0,y,0);r.rotation.z=Math.PI/2;r.rotation.y=-a}
+// 5 call to action
+const s5=st(5);const fa=txt('SAQLAB QO‘Y',8.8,gold,s5,0,1.2),fb=txt('Arizalarimga qo‘sh',7.8,ivory,s5,0,-1.2),fc=txt('necha kun qolganini ko‘rasan',7.4,ivory,s5,0,-2.8),fu=txt('studymatch.website',8.4,gold,s5,0,-5);
+const tick=new THREE.Group();tick.position.y=4.6;s5.add(tick);add(tick,new THREE.TorusGeometry(1.7,.2,20,90),gold);
+{const l=add(tick,new RoundedBoxGeometry(1,.34,.5,3,.12),teal,-.5,-.25);l.rotation.z=-.8;const r=add(tick,new RoundedBoxGeometry(2,.34,.5,3,.12),teal,.34,.12);r.rotation.z=.8}
+// floor-less backdrop that catches shadows, plus moving lights
+for(const s of [s0,s1,s2,s3,s4,s5]){const p=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.45}));p.position.z=-3.5;p.receiveShadow=true;s.add(p)}
+const key=new THREE.DirectionalLight(0xfff1d8,2.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-14,right:14,top:18,bottom:-18,near:1,far:60});key.shadow.radius=4;sc.add(key,key.target);
+const blue=new THREE.PointLight(0x8a3dff,560,45),warm=new THREE.PointLight(0xff5a78,260,40);sc.add(blue,warm);
+// timing, in seconds, matched to the music
+const T=[0,2,4,6,8,10],D=23;
+function camZ(t){let i=0;T.forEach((v,k)=>{if(t>=v-.3)i=k});if(i===0)return {z:D+7*(1-out(t/1.6))-t*.5,i:0};const p=io((t-(T[i]-.3))/.6),from=-(i-1)*55+D-1.6,to=-i*55+D-Math.max(0,t-T[i])*.65+1.0;return {z:from+(to-from)*p,i,p}}
+window.scene=t=>{const c=camZ(t),i=c.i,l=t-T[i];
+ const kick=Math.exp(-((t%.5))*16)*(t<2?.22:.06);
+ cam.position.set(Math.sin(t*1.3)*1.5+Math.sin(t*70)*kick*.4,Math.cos(t*.9)*.9+Math.sin(t*90)*kick,c.z);
+ cam.lookAt(Math.sin(t*1.3)*.25,0,c.z-D);cam.rotation.z+=c.p>0&&c.p<1?Math.sin(c.p*Math.PI)*.22*(i%2?1:-1):0;
+ cam.fov=40+(c.p>0&&c.p<1?Math.sin(c.p*Math.PI)*16:0);cam.updateProjectionMatrix();
+ const zc=-i*55;key.position.set(9+Math.sin(t)*3,12,zc+18);key.target.position.set(0,0,zc);blue.position.set(-10,4+Math.sin(t*2)*3,zc+6);warm.position.set(9,-8,zc+7);
+ [h1,h2,h3].forEach((m,j)=>{const q=t-[-.25,.4,.9][j],e=back(q/.4);m.visible=q>0;m.position.z=(1-e)*24;m.rotation.x=(1-out(q/.45))*-1.1;m.rotation.y=Math.sin(t*1.8+j)*.08});
+ hour.position.set(0,4.4,0);hour.scale.setScalar(.6+.4*back((t+.2)/.6));hour.rotation.set(Math.sin(t*2)*.06,t*1.1,(1-io((t-.1)/.7))*Math.PI);
+ const run=C((t-.3)/1.7);sandTop.scale.setScalar(1-run*.55);sandTop.position.y=.85-run*.3;sandBot.scale.setScalar(.35+run*.65);sandBot.position.y=-2.3+.6*(.35+run*.65);
+ grains.forEach((g,i)=>g.position.set(Math.sin(i*7)*.03,.2-((t*2.6+i/40)%1)*1.9,Math.cos(i*5)*.03));
+ [H1,H2,H3,H4].forEach((H,k)=>{const q=t-T[k+1];H.d.position.z=(1-back((q+.15)/.45))*22;H.d.rotation.y=(1-out((q+.15)/.6))*-2.6+Math.sin(t*2)*.1;H.m.position.x=(1-back((q-.15)/.4))*-15;
+  H.n.position.x=(1-back((q-.4)/.4))*15;H.l.position.x=(1-back((q-.6)/.4))*-15;H.w.position.x=(1-back((q-.8)/.4))*15});
+ const q1=t-2;globe.position.set(0,4.9,0);globe.scale.setScalar(back((q1+.1)/.5)+1e-4);globe.rotation.set(.3,t*1.3,.15);moon.position.set(Math.cos(t*3.4)*2.45,Math.sin(t*3.4)*.77,Math.sin(t*3.4)*2.3);
+ const q2=t-4;sun.position.y=3+3.2*out(q2/1.6);towers.forEach((m,i)=>{const g=back((q2+.05-i*.07)/.4);m.scale.y=Math.max(.02,g);m.position.y=3+m.userData.h*m.scale.y/2});
+ const q3=t-6;books.forEach((m,i)=>{const g=out((q3+.1-i*.13)/.35);m.visible=g>0;m.position.set(Math.sin(i*2.3)*.28,3.3+i*.55+(1-g)*11,0);m.rotation.set(0,Math.sin(i*3.1)*.3+(1-g)*2+Math.sin(t)*.25,0)});
+ const q4=t-8;dna.rotation.y=t*2.2;dna.scale.set(1,back((q4+.15)/.6)+1e-4,1);dna.position.y=2.6*(1-dna.scale.y);
+ const q5=t-10;fa.position.z=(1-back((q5+.15)/.45))*24;fb.position.x=(1-back((q5-.2)/.45))*15;fc.position.x=(1-back((q5-.45)/.45))*-15;fu.position.y=-5-(1-back((q5-.6)/.5))*12;
+ tick.scale.setScalar(back((q5-.1)/.55)+1e-4);tick.rotation.y=Math.sin(q5*3)*.45+(1-out(q5/.9))*6.28;
+ rings.forEach((m,j)=>m.rotation.z=t*(j%2?1:-1));
+ bloom.strength=.28+(c.p>0&&c.p<1?Math.sin(c.p*Math.PI)*.35:0)+kick*.5;
+ [s0,s1,s2,s3,s4,s5].forEach((g,j)=>g.visible=j===i||(j===i-1&&c.p<.6));
+ return c.p>.02&&c.p<.98};
+// motion blur: average sub-frames into a 2D canvas, only while the camera is flying
+const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');
+const vg=ox.createRadialGradient(W/2,H*.47,H*.22,W/2,H*.5,H*.66);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,4,.62)');
+window.frame=t=>{const fast=scene(t)||(t<1.3&&(t%.5)<.2),n=fast?4:1;for(let s=0;s<n;s++){scene(t+s/(30*n)*.8);comp.render();ox.globalAlpha=1/(s+1);ox.drawImage(R.domElement,0,0)}
+ ox.globalAlpha=1;ox.fillStyle=vg;ox.fillRect(0,0,W,H);return o.toDataURL('image/jpeg',.93)};
+window.ready=true;
+</script>
