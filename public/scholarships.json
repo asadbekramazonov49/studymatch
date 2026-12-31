@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "items": [
   {
    "id": "techyouth",
@@ -781,6 +781,123 @@
    "deadline_ru": "1 апреля 2027, 16:00 (центральноевропейское время)",
    "url": "https://www.utwente.nl/en/education/scholarship-finder/university-of-twente-scholarship/",
    "due": "2027-04-01"
+  },
+  {
+   "id": "each-tartu",
+   "name": "EACH: Excellence in Analytical Chemistry (Erasmus Mundus)",
+   "country": "Europe",
+   "levels": [
+    "master"
+   ],
+   "level": "Master's in analytical chemistry (University of Tartu and partners)",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Best-ranked applicants get participation costs covered and €1,400 a month for up to 24 months. Only this first admission period counts for the scholarship",
+   "cover_uz": "Eng yaxshi nomzodlarga o‘qish xarajatlari to‘lanadi va 24 oygacha oyiga 1400 yevro beriladi. Grant faqat shu birinchi qabul davrida topshirganlarga beriladi",
+   "cover_ru": "Лучшим кандидатам оплачивают участие в программе и дают 1400 евро в месяц до 24 месяцев. На стипендию можно претендовать только в этом первом периоде приёма",
+   "deadline": "5 January 2027",
+   "deadline_uz": "2027-yil 5-yanvar",
+   "deadline_ru": "5 января 2027",
+   "url": "https://each.ut.ee/EACH/admission-requirements/",
+   "due": "2027-01-05"
+  },
+  {
+   "id": "amgen-nus",
+   "name": "Amgen Scholars, National University of Singapore",
+   "country": "Singapore",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates at universities in Asia (biology, biotechnology, biomedical or pharmaceutical sciences)",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Summer research from 31 May 2027. You must have finished your first year and still have at least one semester left; IELTS 5.5 or TOEFL iBT 72. See the official page for the funding",
+   "cover_uz": "2027-yil 31-maydan yozgi ilmiy tadqiqot. Birinchi kursni tugatgan bo‘lishingiz va kamida bir semestr o‘qishingiz qolgan bo‘lishi kerak; IELTS 5.5 yoki TOEFL iBT 72. Nimalar to‘lanishini rasmiy saytdan ko‘ring",
+   "cover_ru": "Летняя исследовательская программа с 31 мая 2027. Нужно окончить первый курс и иметь впереди хотя бы один семестр; IELTS 5.5 или TOEFL iBT 72. Что оплачивается, смотрите на официальном сайте",
+   "deadline": "1 February 2027, 6:00 pm Singapore time",
+   "deadline_uz": "2027-yil 1-fevral, 18:00 (Singapur vaqti)",
+   "deadline_ru": "1 февраля 2027, 18:00 (время Сингапура)",
+   "url": "https://www.dbs.nus.edu.sg/outreach/amgen-scholars-program/",
+   "due": "2027-02-01"
+  },
+  {
+   "id": "rockefeller-surf",
+   "name": "Rockefeller University SURF (summer research)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "2nd and 3rd-year undergraduates, international students included",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "$6,500 for 10 weeks, 7 June – 13 August 2027, and free housing. About 25 places; official transcript and two recommendation letters needed",
+   "cover_uz": "10 hafta uchun 6500 dollar (2027-yil 7-iyun – 13-avgust) va bepul turar joy. 25 ga yaqin o‘rin; rasmiy transkript va ikkita tavsiyanoma kerak",
+   "cover_ru": "6500 долларов за 10 недель (7 июня – 13 августа 2027) и бесплатное жильё. Около 25 мест; нужны официальный транскрипт и два рекомендательных письма",
+   "deadline": "1 February 2027",
+   "deadline_uz": "2027-yil 1-fevral",
+   "deadline_ru": "1 февраля 2027",
+   "url": "https://www.rockefeller.edu/education-and-training/surf/application-information/",
+   "due": "2027-02-01"
+  },
+  {
+   "id": "ghent-dos",
+   "name": "Ghent University Doctoral Scholarships (Global South)",
+   "country": "Belgium",
+   "levels": [
+    "phd"
+   ],
+   "level": "PhD candidates from listed countries, Uzbekistan included",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "24 months at Ghent, about €2,850 a month. The other 24 months must be funded at home by a partner institution, and you need a Ghent professor as supervisor. About 15 places a year",
+   "cover_uz": "Gentda 24 oy, oyiga taxminan 2850 yevro. Qolgan 24 oyni o‘z yurtingizdagi hamkor muassasa moliyalashi shart, Gent professori ilmiy rahbar bo‘lishi kerak. Yiliga 15 ga yaqin o‘rin",
+   "cover_ru": "24 месяца в Генте, около 2850 евро в месяц. Остальные 24 месяца обязательно оплачивает партнёрское учреждение на родине, нужен научный руководитель из Гента. Около 15 мест в год",
+   "deadline": "9 February 2027, 23:59 Belgian time",
+   "deadline_uz": "2027-yil 9-fevral, 23:59 (Belgiya vaqti)",
+   "deadline_ru": "9 февраля 2027, 23:59 (время Бельгии)",
+   "url": "https://www.ugent.be/en/research/funding/bof/dos",
+   "due": "2027-02-09"
+  },
+  {
+   "id": "dubai-dba",
+   "name": "Dubai Business Associates",
+   "country": "United Arab Emirates",
+   "levels": [
+    "master"
+   ],
+   "level": "Graduates with at least a bachelor's degree and under three years of experience, typically aged 23–27, any nationality",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Leadership and business programme for graduates in Dubai. CV, cover letter and a video up to 90 seconds needed. See the official page for what is covered",
+   "cover_uz": "Dubayda bitiruvchilar uchun yetakchilik va biznes dasturi. CV, motivatsion xat va 90 soniyagacha video kerak. Nimalar to‘lanishini rasmiy saytdan ko‘ring",
+   "cover_ru": "Программа по лидерству и бизнесу для выпускников в Дубае. Нужны резюме, мотивационное письмо и видео до 90 секунд. Что оплачивается, смотрите на официальном сайте",
+   "deadline": "Early round 21 February 2027; regular round 1 April 2027",
+   "deadline_uz": "Erta bosqich 2027-yil 21-fevral; asosiy bosqich 1-aprel",
+   "deadline_ru": "Ранний этап 21 февраля 2027; основной 1 апреля 2027",
+   "url": "https://dubaibusinessassociates.ae/apply-now/",
+   "due": "2027-04-01"
+  },
+  {
+   "id": "oist-internship",
+   "name": "OIST Research Internship (Okinawa)",
+   "country": "Japan",
+   "levels": [
+    "bachelor",
+    "master"
+   ],
+   "level": "Last two years of a bachelor's, any year of a master's, or recent graduates",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Research placement between 1 October 2027 and 31 March 2028. See the official page for the funding",
+   "cover_uz": "2027-yil 1-oktabrdan 2028-yil 31-martgacha bo‘lgan davrda ilmiy amaliyot. Nimalar to‘lanishini rasmiy saytdan ko‘ring",
+   "cover_ru": "Исследовательская стажировка в период с 1 октября 2027 по 31 марта 2028. Что оплачивается, смотрите на официальном сайте",
+   "deadline": "15 April 2027, 23:59 JST (the site calls the schedule tentative)",
+   "deadline_uz": "2027-yil 15-aprel, 23:59 (Yaponiya vaqti; sana o‘zgarishi mumkin)",
+   "deadline_ru": "15 апреля 2027, 23:59 (время Японии; дата может измениться)",
+   "url": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
+   "due": "2027-04-15"
   }
  ]
 }
