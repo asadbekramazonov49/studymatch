@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.signal import butter,sosfilt,lfilter
 from scipy.io import wavfile
-SR=48000;T=2.4;D=14.4;N=int(SR*D);OFF=.8;rng=np.random.default_rng(8);dry=np.zeros((N,2));wet=np.zeros((N,2))
+SR=48000;T=2.0;D=12.0;N=int(SR*D);OFF=.8/1.2;rng=np.random.default_rng(8);dry=np.zeros((N,2));wet=np.zeros((N,2))
 f=lambda m:440*2**((m-69)/12)
 def put(b,x,t,g=1,pan=0):
     i=int(round((t-OFF)*SR));k=(np.arange(len(x))+i)%N;np.add.at(b[:,0],k,x*g*np.cos((pan+1)*np.pi/4));np.add.at(b[:,1],k,x*g*np.sin((pan+1)*np.pi/4))
@@ -59,4 +59,4 @@ put(wet,bell(50,3),4*T,.22)                                                     
 for i in range(12):t=tt(.05);put(wet,bp(rng.normal(0,1,len(t)),1500,6000)*np.exp(-t*70),5*T+.2+i*.17,.3,(-1)**i*.5)  # pages
 ir=rng.normal(0,1,(int(1.6*SR),2))*np.exp(-np.arange(int(1.6*SR))/SR*3.6)[:,None];ir=sosfilt(butter(1,[220,6500],'band',fs=SR,output='sos'),ir,axis=0);I=np.zeros((N,2));I[:len(ir)]=ir
 rv=np.stack([np.fft.irfft(np.fft.rfft(wet[:,c]+.35*dry[:,c])*np.fft.rfft(I[:,c]),N) for c in(0,1)],1)
-y=dry+wet*.8+rv*.045;y=np.tanh(y*.95);y*=.9/abs(y).max();wavfile.write('g.wav',SR,(y*32767).astype(np.int16));print('rms',[round(float(np.sqrt((y[int(a*T*SR/2):int((a+1)*T*SR/2)]**2).mean())),3) for a in range(12)])
+y=dry+wet*.8+rv*.045;y=np.tanh(y*.95);y*=.9/abs(y).max();wavfile.write('g3.wav',SR,(y*32767).astype(np.int16));print('rms',[round(float(np.sqrt((y[int(a*T*SR/2):int((a+1)*T*SR/2)]**2).mean())),3) for a in range(12)])
