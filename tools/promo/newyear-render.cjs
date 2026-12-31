@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs');const [,,list,out]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',x=>console.log('ERR',x.message));p.on('console',m=>['error','warning'].includes(m.type())&&console.log(m.text().slice(0,300)));
+await p.goto('http://127.0.0.1:5233/ny.html');await p.waitForFunction(()=>window.ready,null,{timeout:60000});const s=Date.now();const L=list.includes(':')?(([a,m,k])=>Array.from({length:Math.ceil((k-a)/m)},(_,i)=>+a+i*m))(list.split(':').map(Number)):list.split(',').map(Number);
+for(const n of L)fs.writeFileSync(`${out}/${String(n).padStart(4,'0')}.jpg`,Buffer.from((await p.evaluate(n=>frame(n),n)).split(',')[1],'base64'));console.log((Date.now()-s)/L.length|0,'ms/frame');await b.close()})();
