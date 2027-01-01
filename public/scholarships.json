@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "items": [
   {
    "id": "techyouth",
@@ -898,6 +898,125 @@
    "deadline_ru": "15 апреля 2027, 23:59 (время Японии; дата может измениться)",
    "url": "https://www.oist.jp/admissions/research-internship/apply-research-internship",
    "due": "2027-04-15"
+  },
+  {
+   "id": "utsip",
+   "name": "UTSIP Kashiwa, University of Tokyo",
+   "country": "Japan",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates at universities outside Japan who plan graduate study there",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Research internship 21 June – 6 August 2027, about 14 places, scholarship and housing provided. A participation fee may apply, with an exemption available: check the guidelines",
+   "cover_uz": "Ilmiy amaliyot 2027-yil 21-iyun – 6-avgust, 14 ga yaqin o‘rin, stipendiya va turar joy beriladi. Ishtirok to‘lovi bo‘lishi mumkin, undan ozod qilish ham bor: qoidalarni o‘qing",
+   "cover_ru": "Исследовательская стажировка 21 июня – 6 августа 2027, около 14 мест, дают стипендию и жильё. Возможен взнос за участие, есть освобождение от него: смотрите правила",
+   "deadline": "13 January 2027, 5:00 pm Japan time",
+   "deadline_uz": "2027-yil 13-yanvar, 17:00 (Yaponiya vaqti)",
+   "deadline_ru": "13 января 2027, 17:00 (время Японии)",
+   "url": "https://www.k.u-tokyo.ac.jp/en/education/for_undergraduate/utsip/",
+   "due": "2027-01-13"
+  },
+  {
+   "id": "perimeter-summer",
+   "name": "Perimeter Institute Undergraduate Summer School (physics)",
+   "country": "Canada",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates who plan to start a physics graduate programme in 2028 or later",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Two weeks on site, 14–25 June 2027, about 30 places. No fee; travel support, housing and food are provided. Reference letters by 30 January",
+   "cover_uz": "Ikki hafta, 2027-yil 14–25-iyun, 30 ga yaqin o‘rin. Bepul; yo‘l xarajatiga yordam, turar joy va ovqat beriladi. Tavsiyanomalar 30-yanvargacha",
+   "cover_ru": "Две недели, 14–25 июня 2027, около 30 мест. Бесплатно; помогают с дорогой, дают жильё и питание. Рекомендации до 30 января",
+   "deadline": "17 January 2027",
+   "deadline_uz": "2027-yil 17-yanvar",
+   "deadline_ru": "17 января 2027",
+   "url": "https://perimeterinstitute.ca/training/undergraduate-summer-programs/undergraduate-summer-school",
+   "due": "2027-01-17"
+  },
+  {
+   "id": "amgen-utokyo",
+   "name": "Amgen Scholars, University of Tokyo",
+   "country": "Japan",
+   "levels": [
+    "summer",
+    "bachelor"
+   ],
+   "level": "Undergraduates at universities in Asia who have finished their first year (bioscience and biotechnology)",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Research summer 3 June – 5 August 2027; airfare, accommodation and a living allowance are covered. Two recommendation letters by the same deadline",
+   "cover_uz": "Yozgi ilmiy tadqiqot, 2027-yil 3-iyun – 5-avgust; aviachipta, turar joy va yashash xarajatlari qoplanadi. Ikkita tavsiyanoma ham shu muddatgacha",
+   "cover_ru": "Летняя исследовательская программа, 3 июня – 5 августа 2027; оплачивают перелёт, жильё и проживание. Две рекомендации до того же срока",
+   "deadline": "1 February 2027, 3:00 pm JST",
+   "deadline_uz": "2027-yil 1-fevral, 15:00 (Yaponiya vaqti)",
+   "deadline_ru": "1 февраля 2027, 15:00 (время Японии)",
+   "url": "https://www.u-tokyo.ac.jp/en/prospective-students/amgen_program.html",
+   "due": "2027-02-01"
+  },
+  {
+   "id": "ytb-isdb",
+   "name": "YTB and Islamic Development Bank Joint Scholarship",
+   "country": "Turkey",
+   "levels": [
+    "bachelor",
+    "master",
+    "phd"
+   ],
+   "level": "Associate, bachelor's, master's and PhD students from IsDB member countries",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Stipend, tuition, housing support, health insurance, a year of Turkish and one return flight. Part of it is a loan repaid after graduation for associate and bachelor students; read the terms first",
+   "cover_uz": "Stipendiya, o‘qish puli, turar joyga yordam, sug‘urta, bir yillik turk tili kursi va bir marta borish-kelish chiptasi. Bakalavrlar uchun bu qarz shaklida bo‘lib, o‘qishdan keyin qaytariladi: avval shartlarini o‘qing",
+   "cover_ru": "Стипендия, оплата учёбы, помощь с жильём, страховка, год турецкого языка и билет туда и обратно. Для бакалавров это заём, который возвращают после учёбы: сначала прочитайте условия",
+   "deadline": "10 January – 20 February 2027",
+   "deadline_uz": "2027-yil 10-yanvar – 20-fevral",
+   "deadline_ru": "10 января – 20 февраля 2027",
+   "url": "https://turkiyeburslari.gov.tr/announcements/ytb-islamic-development-bank-isdb-joint-scholarship-program-2027-applicaiton-period-128",
+   "due": "2027-02-20"
+  },
+  {
+   "id": "promys",
+   "name": "PROMYS (mathematics, Boston)",
+   "country": "United States",
+   "levels": [
+    "summer",
+    "school"
+   ],
+   "level": "School students who love mathematics, international students included",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Six weeks, 27 June – 7 August 2027. Costs up to $8,500; every applicant is considered for a full scholarship, but aid for international students is limited and decided case by case",
+   "cover_uz": "Olti hafta, 2027-yil 27-iyun – 7-avgust. Narxi 8500 dollargacha; hamma nomzod to‘liq grantga ko‘rib chiqiladi, lekin chet elliklarga yordam cheklangan va alohida hal qilinadi",
+   "cover_ru": "Шесть недель, 27 июня – 7 августа 2027. Стоит до 8500 долларов; всех рассматривают на полную стипендию, но помощь иностранцам ограничена и решается индивидуально",
+   "deadline": "End of February 2027; check the exact day on the site",
+   "deadline_uz": "2027-yil fevral oxiri; aniq kunini saytdan ko‘ring",
+   "deadline_ru": "Конец февраля 2027; точный день смотрите на сайте",
+   "url": "https://promys.org/programs/promys/for-students/application/"
+  },
+  {
+   "id": "rotary-peace",
+   "name": "Rotary Peace Fellowship",
+   "country": "Worldwide",
+   "levels": [
+    "master"
+   ],
+   "level": "Master's (3+ years of relevant work) or certificate (5+ years) in peace and development",
+   "minAge": null,
+   "maxAge": null,
+   "cover": "Fellowship at a Rotary Peace Center for 2028–29. English needed; active Rotary members cannot apply. See the official page for what is covered",
+   "cover_uz": "2028–29-yil uchun Rotary tinchlik markazlaridan birida o‘qish granti. Ingliz tili kerak; faol Rotary a’zolari topshira olmaydi. Nimalar to‘lanishini rasmiy saytdan ko‘ring",
+   "cover_ru": "Стипендия в одном из центров мира Rotary на 2028–29 год. Нужен английский; действующие члены Rotary подать не могут. Что оплачивается, смотрите на официальном сайте",
+   "deadline": "Opens 1 February; deadline 15 May 2027",
+   "deadline_uz": "1-fevralda ochiladi; muddat 2027-yil 15-may",
+   "deadline_ru": "Открывается 1 февраля; срок 15 мая 2027",
+   "url": "https://www.rotary.org/en/get-involved/our-programs/peace-fellowships",
+   "due": "2027-05-15"
   }
  ]
 }
